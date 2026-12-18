@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.dev/
+.env*
+*.log
+.agents/
+*.zip
+
+qa/tune.cjs
+qa/refine.cjs

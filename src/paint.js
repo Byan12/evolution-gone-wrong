@@ -1,0 +1,488 @@
+import {
+  PI,
+  TAU,
+  C,
+  S,
+  h,
+  range,
+  delta,
+  dist,
+  angle,
+  pose,
+  point,
+  genes,
+  ratio,
+  clamp,
+} from "./genes.js";
+export const canvas = document.querySelector("#sea");
+export let c = canvas.getContext("2d"),
+  W,
+  H,
+  now = 0;
+export function resize() {
+  W = innerWidth;
+  H = innerHeight;
+  const d = Math.min(devicePixelRatio, 1.5, 1800 / W);
+  canvas.width = W * d;
+  canvas.height = H * d;
+  c.setTransform(d, 0, 0, d, 0, 0);
+}
+resize();
+addEventListener("resize", resize);
+export function time(t) {
+  now = t;
+}
+export function dot(x, y, r, col, stroke = null, l = 1) {
+  c.beginPath();
+  c.arc(x, y, Math.max(0.01, r), 0, TAU);
+  fill(col, stroke, l);
+}
+export function fill(f, s, l = 1) {
+  if (f) {
+    c.fillStyle = f;
+    c.fill();
+  }
+  if (s) {
+    c.lineWidth = l;
+    c.strokeStyle = s;
+    c.stroke();
+  }
+}
+export function line(x, y, u, v, col, l = 1) {
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(u, v);
+  fill(null, col, l);
+}
+export function radial(x, y, r, ...colors) {
+  let g = c.createRadialGradient(x, y, 0, x, y, Math.max(0.1, r));
+  colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+  return g;
+}
+const glows = new Map();
+export function glow(x, y, r, col, alpha = 0.5) {
+  if (!glows.has(col)) {
+    let a = document.createElement("canvas");
+    a.width = a.height = 128;
+    let b = a.getContext("2d"),
+      g = b.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, col);
+    g.addColorStop(0.34, col + "60");
+    g.addColorStop(1, col + "00");
+    b.fillStyle = g;
+    b.fillRect(0, 0, 128, 128);
+    glows.set(col, a);
+  }
+  let old = c.globalAlpha;
+  c.globalAlpha *= alpha;
+  c.drawImage(glows.get(col), x - r, y - r, 2 * r, 2 * r);
+  c.globalAlpha = old;
+}
+function oval(x, y, rx, ry, a, f, s, l = 1) {
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, a, 0, TAU);
+  fill(f, s, l);
+}
+function curve(x, y, bx, by, u, v, col, l) {
+  c.beginPath();
+  c.moveTo(x, y);
+  c.quadraticCurveTo(bx, by, u, v);
+  fill(null, col, l);
+}
+const chain = new WeakMap();
+function tentacle(o, p, z, electric, phase) {
+  const { root, b, len, scale } = z;
+  let pts =
+    chain.get(o) ||
+    range(12).map((i) => point(root, b, ((len * i) / 12) * 0.7));
+  chain.set(o, pts);
+  const target =
+    o.tx != null
+      ? { x: o.tx, y: o.ty }
+      : point(root, b + 0.39 * S(phase), len * 0.68);
+  let prev = root;
+  for (let i = 1; i < 12; i++) {
+    let f = i / 11,
+      pt = pts[i],
+      wave = S(phase * 1.8 - 6 * f) * len * 0.14 * (o.tx != null ? 0.24 : 1);
+    let x = root.x + (target.x - root.x) * f - S(b) * wave * f,
+      y = root.y + (target.y - root.y) * f + C(b) * wave * f;
+    pt.x += (x - pt.x) * 0.32;
+    pt.y += (y - pt.y) * 0.32;
+    let dis = dist(prev, pt),
+      limit = len / 10;
+    if (dis > limit) {
+      pt.x = prev.x + ((pt.x - prev.x) * limit) / dis;
+      pt.y = prev.y + ((pt.y - prev.y) * limit) / dis;
+    }
+    let r = (8 - 6 * f) * scale,
+      col = electric ? "#77eaff" : "#d0a1ff";
+    line(prev.x, prev.y, pt.x, pt.y, col + "82", r * 2);
+    line(
+      prev.x,
+      prev.y,
+      pt.x,
+      pt.y,
+      electric ? "#22799f" : "#764a99",
+      r * 1.25,
+    );
+    dot(pt.x, pt.y, r * 0.49, "#faffef");
+    prev = pt;
+  }
+  if (electric) {
+    glow(prev.x, prev.y, 22 * scale, "#49cfff");
+    dot(prev.x, prev.y, 4 * scale, "#edffff");
+  }
+}
+export function organ(o, p, preview = false) {
+  let z = pose(p, o),
+    { root, a, b, scale } = z,
+    k = o.k,
+    t = now + o.id * 2,
+    v = o.pulse || 0,
+    col = genes[k].color;
+  c.save();
+  c.lineCap = "round";
+  if (k === 3) tentacle(o, p, z, p.combo.includes(1), t);
+  c.translate(root.x, root.y);
+  c.rotate(b);
+  c.scale(scale, scale);
+  if (k === 0) {
+    c.beginPath();
+    c.moveTo(-6, -10);
+    c.quadraticCurveTo(12, -10, 50, -3);
+    c.quadraticCurveTo(16, 4, -6, 11);
+    fill(radial(32, 0, 46, "#ffffdc", "#ffa466", "#a43d62"), "#ffdfae", 1);
+    line(4, 1, 43, -3, "#fff8ce", 1.6);
+    if (o.lv === 3)
+      for (let i = 0; i < 5; i++) {
+        c.beginPath();
+        c.moveTo(i * 6, 5 - i);
+        c.lineTo(i * 6 - 4, 14 - i * 2);
+        c.lineTo(i * 6 + 6, 4 - i);
+        fill("#ff6554");
+      }
+  } else if (k === 1 || k === 2) {
+    if (k === 2) {
+      c.scale(
+        p.combo.includes(2) ? 1.9 : 1.35,
+        p.combo.includes(2) ? 1.9 : 1.35,
+      );
+      glow(16, 0, 40, "#ff5140", 0.45);
+      for (let i = 0; i < 5; i++)
+        dot(22 + (1 - ((t + i / 5) % 1)) * 38, S(i * 7) * 17, 1.1, "#ffcd95");
+    }
+    oval(5, 0, 15, 17, 0, "#681338", "#ef566d", 2);
+    for (let j of [-1, 1]) {
+      c.save();
+      c.scale(1, j);
+      c.rotate(0.17 * S(t * 3) - v * 1.7);
+      c.beginPath();
+      c.moveTo(-4, 2);
+      c.quadraticCurveTo(20, 33, 37, 6);
+      c.quadraticCurveTo(18, 14, 0, -4);
+      fill("#f76b67", "#ffc998", 1.4);
+      for (let i = 0; i < 4; i++) {
+        c.beginPath();
+        c.moveTo(9 + i * 7, 11);
+        c.lineTo(15 + i * 7, 12);
+        c.lineTo(13 + i * 7, 2 - i * 0.6);
+        fill("#fff7c1");
+      }
+      c.restore();
+    }
+  } else if (k === 6) {
+    c.beginPath();
+    c.moveTo(0, -13);
+    c.bezierCurveTo(10, -17, 20, -3, 32, -11);
+    c.lineTo(32, 11);
+    c.bezierCurveTo(20, 3, 10, 17, 0, 13);
+    fill("#067588", "#88ffeb", 1.8);
+    for (let i = 0; i < 4; i++)
+      oval(3 + i * 7, 0, 3, 12 - i, 0, null, "#a2ffff98", 1.3);
+    glow(35, 0, 24, "#33ffef");
+    for (let i = 0; i < 4; i++)
+      curve(
+        30,
+        i - 2,
+        45,
+        S(3 * t + i) * 7,
+        55 + S(t * 7 + i) * 10,
+        S(t * 6 + i) * 10,
+        "#94fff286",
+        1.8,
+      );
+  } else if (k === 8) {
+    for (let i = -2; i <= 2; i++) {
+      c.save();
+      c.rotate(i * 0.32);
+      oval(
+        15,
+        0,
+        10,
+        9,
+        0,
+        v ? "white" : radial(19, -5, 22, "#ddfff9", "#4677a3", "#0d2552"),
+        "#b4ddff",
+        1.3,
+      );
+      c.restore();
+    }
+  } else if (k === 7) {
+    for (let i = 0; i < 3; i++) {
+      c.beginPath();
+      c.arc(6, 0, 8 + i * 4, 4 * t + i, 4 * t + i + 5.4);
+      fill(null, i === 1 ? "#fffde1" : col, 3);
+    }
+  } else {
+    let x = k === 3 ? 0 : 14,
+      r = (k === 3 ? 8 : 13) + S(t * 3) * 1.3;
+    glow(x, 0, r * 2.5, col, 0.6);
+    if (k === 4)
+      for (let j of [-1, 1]) curve(0, 0, 26, 30 * j, 30, 5 * j, "#bdfcff", 3.4);
+    if (k === 9)
+      for (let j = -1; j <= 1; j++)
+        oval(10, 10 * j, 15, 6, j * 0.6, "#4ab480", "#c2ff86");
+    if (k === 5) {
+      for (let j of [-1, 1])
+        curve(1, 7 * j, 22, 18 * j, 37, j * 2, "#a5ef42", 3);
+    }
+    if (k === 10) {
+      for (let j of [-1, 1]) dot(11, j * 10, 10, col + "88", "#ffa4ee", 2);
+    }
+    dot(
+      x,
+      0,
+      r,
+      radial(x - 3, -3, r * 1.3, "#ffffff", col, col + "24"),
+      col,
+      1.3,
+    );
+    if (k === 11 || k === 5)
+      for (let i = 0; i < 7; i++)
+        dot(
+          x + C(2.4 * i) * 8,
+          S(i * 2.4) * 8,
+          3,
+          k === 11 ? "#ac4778" : "#487124",
+          "#faffba",
+          0.7,
+        );
+    if (k === 4)
+      for (let i = 0; i < 4; i++)
+        line(
+          3 + i * 6,
+          4 * S(i * 4 + t * 10),
+          10 + i * 6,
+          5 * S(i * 4 + 4 + t * 10),
+          "#ffffff",
+          1.4,
+        );
+  }
+  for (let i = 1; i < o.lv; i++) dot(-1, i * 5 - 7, 2, "#ffffff");
+  c.restore();
+}
+function contour(p, a, t) {
+  let d = delta(a - p.a),
+    stretch =
+      (p.dash > 0 ? 0.27 : Math.min(0.09, h(p.vx, p.vy) * 0.00035)) * C(d * 2);
+  let n =
+    1 +
+    0.04 * S(a * 5 + t * 2) +
+    0.026 * C(a * 8 - t * 1.8) +
+    0.035 * S(a * 3 + t) +
+    0.035 * S(t * 3) +
+    stretch +
+    (p.swallow || 0) * 0.57;
+  if (p.hit > 0) n -= p.hit * Math.exp(-7 * delta(a - p.ha) ** 2);
+  for (let o of p.o)
+    n +=
+      0.13 *
+      o.g *
+      Math.max(0, 1 - Math.abs(delta(a - p.a - p.spin - o.a)) * 2.7);
+  return n;
+}
+function tint(p) {
+  let v = [68, 244, 211],
+    l = 1;
+  for (let o of p.o) {
+    let n = parseInt(genes[o.k].color.slice(1), 16);
+    l += o.g;
+    v[0] += (n >> 16) * o.g;
+    v[1] += ((n >> 8) & 255) * o.g;
+    v[2] += (n & 255) * o.g;
+  }
+  return (
+    "#" +
+    v
+      .map((n) =>
+        Math.floor(n / l)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+export function creature(p, hero = false) {
+  let t = now + p.x * 0.001,
+    r = p.r,
+    ink = p.combo.includes(1) ? "#68d7ff" : tint(p);
+  c.save();
+  c.lineJoin = c.lineCap = "round";
+  glow(p.x, p.y, r * 2.5, ink, 0.3);
+  // flagella with graduated translucent spines
+  for (let j = 0; j < (hero ? 11 : 3); j++) {
+    let a = p.a + PI + (j - (hero ? 5 : 1)) * 0.17,
+      last = point(p, a, r * 0.69);
+    for (let i = 0; i < 21; i++) {
+      let f = i / 21,
+        v = point(p, a, r * (0.72 + f * (hero ? 2.4 + 0.6 * S(j * 4) : 1.58)));
+      let wave = S(6 * f - 3 * t + j * 0.7) * r * f * 0.38;
+      v.x += S(a) * wave;
+      v.y -= C(a) * wave;
+      line(last.x, last.y, v.x, v.y, ink + "a0", r * (0.1 - 0.088 * f));
+      if (i % 3 === 0) dot(v.x, v.y, r * 0.022, "#effffc");
+      last = v;
+    }
+  }
+  if (countVisual(p, 7)) {
+    dot(p.x, p.y, r * 1.11, null, "#ffbe6866", r * 0.13);
+    for (let i = 0; i < 14; i++) {
+      let a = p.a + p.spin + (i * TAU) / 14,
+        v = point(p, a, r * 1.1);
+      dot(v.x, v.y, r * 0.042, "#fff5bc");
+    }
+  }
+  for (let o of p.o) organ(o, p);
+  c.save();
+  c.translate(p.x, p.y);
+  c.scale(r, r);
+  let pts = range(64).map((i) => {
+    let a = (i * TAU) / 64,
+      n = contour(p, a, t);
+    return [C(a) * n, S(a) * n];
+  });
+  function membrane(s) {
+    c.beginPath();
+    for (let [x, y] of pts) c.lineTo(x * s, y * s);
+    c.closePath();
+  }
+  membrane(1);
+  fill(
+    radial(-0.15, -0.24, 1.42, "#154e6c", "#072c4dee", ink + "c0", "#e8fffb"),
+    p.hit > 0 ? "#ff7784" : "#d5fff9",
+    0.037,
+  );
+  c.save();
+  c.clip();
+  for (let i = 0; i < (hero ? 165 : 34); i++) {
+    let a = i * 2.399 + t * 0.14 * S(i),
+      d = 0.27 + 0.67 * (((i * 47) % 101) / 101),
+      x = C(a) * d,
+      y = S(a) * d,
+      l = 0.018 + 0.036 * (1 + S(i * 55));
+    oval(
+      x,
+      y,
+      l * 1.48,
+      l,
+      a + PI / 2,
+      i % 7 === 0 ? "#fec494a8" : ink + "55",
+      "#eaffff86",
+      0.008,
+    );
+    if (i % 3 === 0) dot(x, y, l * 0.39, "#fffed8");
+  }
+  for (let i = 0; i < 12; i++) {
+    let a = (TAU * i) / 12 + t * 0.17;
+    curve(
+      C(a) * 0.28,
+      S(a) * 0.28,
+      C(a + 0.55) * 0.58,
+      S(a + 0.55) * 0.58,
+      C(a) * 0.89,
+      S(a) * 0.89,
+      ink + "62",
+      0.022,
+    );
+  }
+  if (p.combo.includes(3))
+    for (let i = 0; i < 9; i++)
+      dot(
+        0.67 * C(i * 0.69),
+        0.67 * S(i * 0.69),
+        0.155,
+        "#ff70ca72",
+        "#ffd8ef",
+        0.014,
+      );
+  c.restore();
+  membrane(0.92);
+  fill(null, ink, 0.038);
+  membrane(0.86);
+  fill(null, "#f3ffff56", 0.018);
+  for (let i = 0; i < 64; i++) {
+    let [x, y] = pts[i];
+    line(x * 0.94, y * 0.94, x * 1.02, y * 1.02, "#dbfff9aa", 0.012);
+  }
+  const core = 0.335 + 0.034 * S(t * 4);
+  glow(0, 0, 0.77, "#ff47a6", 0.69);
+  dot(0, 0, core * 1.2, "#81135d70", "#ffadee", 0.019);
+  dot(
+    0,
+    0,
+    core,
+    radial(-0.1, -0.1, 0.46, "#fff8b9", "#ff777c", "#a92181", "#540d70"),
+    "#ffb9ce",
+    0.023,
+  );
+  for (let i = 0; i < 9; i++)
+    dot(
+      C(i * 0.7 + t) * core * 0.68,
+      S(i * 0.7 + t) * core * 0.68,
+      0.032,
+      "#ffdee8b0",
+    );
+  dot(-0.08, -0.11, 0.078, "#fff8ea");
+  c.rotate(p.a);
+  for (let j of [1, -1]) {
+    c.save();
+    c.scale(1, j);
+    curve(0.7, 0.06, 1, 0.52, 1.26, 0.12 + p.bite * 0.34, "#ffdfaa", 0.085);
+    dot(0.78, 0.37, 0.089, "#023542", "#affffa", 0.018);
+    dot(0.8, 0.35, 0.035, "white");
+    c.restore();
+  }
+  c.restore();
+  c.restore();
+}
+function countVisual(p, k) {
+  return p.o.some((o) => o.k === k);
+}
+export function preview(el, k) {
+  const old = c;
+  c = el.getContext("2d");
+  c.clearRect(0, 0, 160, 112);
+  c.translate(0, 0);
+  let p = { x: 42, y: 56, a: 0, r: 28, spin: 0, m: [], combo: [] };
+  glow(68, 56, 70, genes[k]?.color || "#97ffc8", 0.34);
+  if (k < 12) {
+    dot(32, 56, 24, "#14555d", "#64f4d8", 2);
+    organ({ id: k, k, g: k === 3 ? 0.66 : 1.28, a: 0, d: 0, lv: 1 }, p, true);
+  } else {
+    for (let i = 0; i < (k === 15 ? 2 : 1); i++) {
+      let x = k === 15 ? 55 + i * 50 : 80,
+        r = [44, 15, 29, 24][k - 12];
+      dot(x, 56, r, "#114462", "#acffd9", 2);
+      dot(x, 56, r * 0.49, k === 14 ? "#ff7c59" : "#ff98cc");
+      for (let j = 0; j < 9; j++)
+        dot(
+          x + C(j * 0.69) * r * 0.8,
+          56 + S(j * 0.69) * r * 0.8,
+          2,
+          "#adfffa",
+        );
+    }
+  }
+  c = old;
+}

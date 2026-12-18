@@ -1,0 +1,21 @@
+{
+  "name": "evolution-gone-wrong",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.js dev && node serve.js",
+    "build": "node build.js",
+    "preview": "node serve.js prod",
+    "test": "node qa/core.js",
+    "verify": "iuiu verify"
+  },
+  "dependencies": {
+    "@iuiu-game/sdk": "0.1.2"
+  },
+  "devDependencies": {
+    "@iuiu-game/cli": "0.3.2",
+    "esbuild": "0.28.2",
+    "playwright-core": "^1.66.0"
+  }
+}

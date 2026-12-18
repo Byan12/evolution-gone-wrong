@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>失控的进化 · 游戏实测</title
+><style>
+  body {
+    color: #d9fffa;
+    background: #061c2d;
+    margin: 4vw;
+    font: 16px system-ui;
+  }
+  a {
+    color: #83ebcc;
+  }
+  main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+    gap: 2vw;
+  }
+  img {
+    width: 100%;
+    border-radius: 14px;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    padding: 0.7em 0;
+  }
+</style>
+<h1>失控的进化 · V0.1</h1>
+<a href="/">进入游戏</a>　<a href="/Evolution.zip">项目压缩包</a>
+<p>
+  Edge 浏览器实机截图。四种构筑与精英场景使用开发版 F2
+  生成，结算测试使用加速模式，胜利局开启无敌。
+</p>
+<main></main>
+<script>
+  for (let [f, s] of Object.entries({
+    menu: "主菜单",
+    english: "English",
+    cell: "初始细胞",
+    cards: "进化选择",
+    install: "器官安装",
+    blender: "生物绞肉机",
+    jelly: "雷电水母",
+    maw: "深渊吞噬者",
+    plague: "瘟疫母体",
+    boss: "原初捕食者",
+    lobby: "真实双人房间",
+    coop: "游客合作测试",
+    mobile: "移动端横屏模拟",
+    touch: "多点触控模拟",
+    victory: "胜利结算",
+    defeat: "失败结算",
+  }))
+    document
+      .querySelector("main")
+      .insertAdjacentHTML(
+        "beforeend",
+        '<figure><a href="shots/' +
+          f +
+          '.png"><img loading="lazy" src="shots/' +
+          f +
+          '.png"></a><figcaption>' +
+          s +
+          "</figcaption></figure>",
+      );
+</script>

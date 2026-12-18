@@ -1,0 +1,34 @@
+{
+  "$schema": "https://11i.xyz/schemas/iuiu-manifest.v1.json",
+  "name": "Evolution Gone Wrong",
+  "shortName": "Evolution",
+  "tagline": "Start as a cell. End as a mistake.",
+  "description": "Assemble living organs, hunt in the microscopic sea and defeat the First Predator alone or with friends.",
+  "controls": "WASD / arrows or touch to swim, Space to dash, Q to burst, R to rotate a new organ.",
+  "genre": "arcade",
+  "tags": [
+    "iuiu-jam",
+    "arcade",
+    "co-op",
+    "survival",
+    "evolution"
+  ],
+  "orientation": "any",
+  "ageRating": "everyone",
+  "themeColor": "#0a0a0a",
+  "splashBgColor": "#070910",
+  "assets": {
+    "icon": "./public/icon.svg"
+  },
+  "build": {
+    "dir": "./dist",
+    "entryFile": "index.html",
+    "uiMode": "custom",
+    "autoInjectSdk": true
+  },
+  "distribute": {
+    "channels": "all_enabled",
+    "runPreflight": true,
+    "autoDistribute": true
+  }
+}
