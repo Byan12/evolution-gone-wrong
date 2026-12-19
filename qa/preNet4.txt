@@ -1,0 +1,14 @@
+first 4533
+quick real room PASS
+{
+  up: 5537,
+  down: 50875,
+  rtt: 277,
+  inputs: 61,
+  frames: 36,
+  last: 13484.800000000047,
+  retries: 0,
+  delay: 0,
+  jitter: false
+}
+public link, ping, scheduled exchange, synergy, shared victory, photo and lobby PASS
