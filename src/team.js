@@ -403,7 +403,8 @@ export function synergy(w, a, b, i) {
   w.cool[key] = w.t + [3, 2, 2, 4, 6, 5, 3, 2][i];
   a.assists++;
   b.assists++;
-  w.comboCount++;
+  w.chain=w.t-(w.chainAt??-10)<4?(w.chain||0)+1:1;w.chainAt=w.t;w.bestChain=Math.max(w.bestChain||0,w.chain)
+ w.comboCount++;
   notify(w, "sync", a.id, b.id, i);
   fx(w, "arc", a, a.color, b);
   fx(w, "wave", b, b.color);

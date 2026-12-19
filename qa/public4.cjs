@@ -5,7 +5,7 @@ require("./base.cjs")(async (page, wait, shot) => {
     errors = [];
   for (let p of [a, b]) p.on("pageerror", (e) => errors.push(e.message));
   await wait(2200);
-  let t = Date.now();
+  let stop=await require("./record4.cjs")(a,"multi");let t=Date.now();
   await a.click("#quick"); await shot(a,process.argv[2]+"Search");
   await a.waitForSelector("#lv");
   console.log("first", Date.now() - t);
@@ -117,7 +117,7 @@ require("./base.cjs")(async (page, wait, shot) => {
     }
   });
   for (let p of [a, b]) await p.keyboard.press("q");
-  await b.waitForSelector("#photo");
+  await stop();await b.waitForSelector("#photo");
   await a.waitForSelector("#photo");
   for (let p of [a, b])
     assert.equal(await p.evaluate(() => evoWorld().result), "win");
@@ -134,4 +134,5 @@ require("./base.cjs")(async (page, wait, shot) => {
   );
   assert.deepEqual(errors, []);
 });
+
 

@@ -73,7 +73,7 @@ function open(id) {
   if (id === "codex") ui.codexIcons();
   resetInput();
 }
-function failure(s = "") {
+let retryCode;function failure(s = "") {retryCode=room?.roomCode;
   pending?.abort();
   leave();
   dialog = "error";
@@ -83,7 +83,7 @@ function failure(s = "") {
       busy: "Late joins closed|已停止中途加入",
       ended: "Round ended|对局已结束",
       expired: "Room expired|房间已过期",
-      offline: "Reconnect timed out|重连超时",
+      offline: "Connection lost|连接已断开",
     }[s] ||
     (/full|capacity/i.test(s)
       ? "Room full|房间已满"
@@ -94,7 +94,7 @@ function failure(s = "") {
     "<h2>" +
     t(msg) +
     "</h2>" +
-    btn("quick", "Retry|重新匹配", "main") +
+    (retryCode?btn("retry","Retry|重新连接","main"):btn("quick","Retry|重新匹配","main")) +
     btn("createRoom", "Create room|创建房间") +
     btn("solo", "Solo|单机") +
     btn("home", "Home|返回主菜单");
@@ -199,7 +199,7 @@ document.addEventListener("click", async (e) => {
     case "skipGuide":ui.tutorial(false);break;case "tutorial":ui.tutorial(true);key="";close();break;case "turn":inspect.angle+=PI/4;break
  case "zoom":inspect.zoom=inspect.zoom>=1.6?.8:inspect.zoom+.3;break
  case "full":try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast("Fullscreen unavailable|当前浏览器不支持全屏")}break
- case "quick":
+ case "retry":connect({code:retryCode});break;case "quick":
       connect({ quick: true });
       break;
     case "netlab":
@@ -629,13 +629,13 @@ function frame(ms) {
     if (room && !room.isHost) {
       const view = { ...w, p: {} };
       for (let a of Object.values(w.p)) {
-        let f = Math.min(1, dt * 17);
+        let f=1-Math.exp(-dt*(Math.hypot((a.rx??a.x)-a.x,(a.ry??a.y)-a.y)>80?29:16));
         a.rx = (a.rx ?? a.x) * (1 - f) + a.x * f;
         a.ry = (a.ry ?? a.y) * (1 - f) + a.y * f;
         a.ra = (a.ra ?? a.a) + delta(a.a - (a.ra ?? a.a)) * f;
         let lead = Math.min(
-          0.12,
-          (performance.now() - net.metrics.last) / 1000 + 0.04,
+          0.15,
+          (performance.now() - net.metrics.last) / 1000 + Math.min(.065,(net.metrics.rtt||90)/2000),
         );
         view.p[a.id] = {
           ...a,

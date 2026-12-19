@@ -1,4 +1,4 @@
-import { t, names, desc } from "./text.js";
+import { combos,t, names, desc } from "./text.js";
 import { btn, $ } from "./editor.js";
 import * as net from "./online.js";
 import { room, settings, members, me } from "./online.js";
@@ -350,7 +350,9 @@ export function update(w, p) {
       save: "Revived|救援成功",
     }[v.type];
     msg = [a?.name, t(label), b?.name].filter(Boolean).map(escape).join(" · ");
-    if (last !== w.key + "/" + v.id) {
+    if(v.type==="join"&&a?.o.length)msg+=" · "+t(combos[a.combo.at(-1)]||names[a.o[0].k])
+ if(v.type==="sync")msg=t(label)+"!  "+escape(a?.name)+" × "+escape(b?.name)
+ if (last !== w.key + "/" + v.id) {
       last = w.key + "/" + v.id;
       sound(
         v.type === "sync"
@@ -364,7 +366,7 @@ export function update(w, p) {
               "burst",
               "combo",
             ][v.k]
-          : "grow",
+          : ({save:"rescue",join:"join",vote:"event"}[v.type]||"grow"),
       );
     }
   } else if (!list.length && w.t < 5)
@@ -401,7 +403,7 @@ export function result(w) {
       sum("exchanges"),
       w.comboCount,
       w.saved || 0,
-      w.peak,
+      w.peak,w.bestChain||0,
     ]
       .map(
         (v, i) =>
@@ -413,7 +415,7 @@ export function result(w) {
               "Trades|交换",
               "Synergies|协同",
               "Saves|救援",
-              "Peak brood|子代峰值",
+              "Peak brood|子代峰值","Best chain|最高连锁",
             ][i],
           ) +
           " " +

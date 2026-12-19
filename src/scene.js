@@ -1,6 +1,6 @@
 import {depth,quality} from "./depth.js";
 import { phrases } from "./social.js";
-import { t } from "./text.js";
+import { t,combos,names } from "./text.js";
 import {
   c,
   W,
@@ -546,7 +546,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       c.beginPath();
       c.arc(q.x, q.y, 24, 0, ((q.rescue || 0) * TAU) / 3);
       fill(null, "#fff", 4);
-    } else creature(q);
+    } else {if(w.team&&q.id!==p.id){dot(q.x,q.y,q.r*1.16,null,q.color,2.5);c.globalAlpha=.84}creature(q);c.globalAlpha=1}
     if (q.inv > 0.4 || q.choices.length || q.rage > 0)
       dot(q.x, q.y, q.r + 10, null, q.rage > 0 ? "#ff946a" : "#8ffffe", 2);
     if (w.online) {
@@ -568,7 +568,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
           (q.hp <= 0 ? "✚ SOS " : "") +
           (q.name || q.id.slice(-5)) +
           "  ·  " +
-          q.l,
+          q.l+(q.id!==p.id&&q.o.length?" · "+t(combos[q.combo.at(-1)]||names[q.o[0].k]):""),
         q.x,
         top,
       );

@@ -5,7 +5,7 @@ import { choose, draft, auto, pick } from "./genes.js";
 import { admit, action, setup } from "./team.js";
 import { encode, decode } from "./wire.js";
 export const sdk = createGameClient(cfg),
-  version = __DEV__ ? "EGW03D" : "EGW03",
+  version = __DEV__ ? "EGW04D" : "EGW04",
   metrics = {
     up: 0,
     down: 0,
@@ -254,7 +254,7 @@ async function find(options, signal) {
           a.roomCode.localeCompare(b.roomCode),
       );
       for (let v of rooms.slice(0, 5)) {
-        if (signal.aborted) return;
+        if (signal.aborted) return; if(now()-started>3300)break;
         try {
           let r = await sdk.rooms.join(v.roomCode, params);
           if (!valid(r, true)) return r;
@@ -429,7 +429,7 @@ function attach(r, options, fail) {
       request();
       return;
     }
-    let arr = (parts[i] ??= []);
+    if(Object.keys(parts).length>5){parts={};request()}let arr=(parts[i]??=[]);
     arr[j] = d;
     if (arr.filter(Boolean).length !== n) return;
     try {
@@ -578,7 +578,7 @@ export function poll() {
         !settings.returned &&
         members().some((p) => p.state.seeking) &&
         !settings.quick) ||
-      (settings.quick && (members().length >= 4 || now() - started >= 4300)) ||
+      (settings.quick && (members().length >= 4 || now() - started >= 3400)) ||
       (settings.auto && !settings.quick && members().length >= 2)
     )
       begin();
