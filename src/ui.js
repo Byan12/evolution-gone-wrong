@@ -247,29 +247,8 @@ export function dialogBody(id, p) {
       "<h2>" +
       t("Settings|设置") +
       "</h2>" +
-      Object.keys(opt)
-        .map(
-          (k, i) =>
-            "<label>" +
-            t(
-              [
-                "Music|音乐",
-                "Ambience|环境音",
-                "Effects|音效",
-                "Damage numbers|伤害数字",
-                "Reduce shake|减少震动",
-                "Reduce flashes|减少闪烁",
-              ][i],
-            ) +
-            '<input id="' +
-            k +
-            '" ' +
-            (i < 3
-              ? 'type="range" min="0" max="1" step=".01" value="' + opt[k] + '"'
-              : 'type="checkbox" ' + (opt[k] ? "checked" : "")) +
-            "></label>",
-        )
-        .join("") +
+Object.entries({master:"Master|总音量",music:"Music|音乐",water:"Ambience|环境音",fx:"Combat|战斗音效",ui:"Interface|界面音效",mute:"Mute|静音",intensity:"Visual effects|特效强度",numbers:"Damage numbers|伤害数字",shake:"Reduce shake|减少震动",flash:"Reduce flashes|减少闪烁"}).map(([k,label])=>'<label>'+t(label)+'<input id="'+k+'" '+(typeof opt[k]==="number"?'type="range" min="0" max="1" step=".01" value="'+opt[k]+'"':'type="checkbox" '+(opt[k]?'checked':''))+'></label>').join("")+
+ '<label>'+t("Graphics|画质")+'<select id="quality">'+['auto','low','medium','high'].map((k,i)=>'<option value="'+k+'" '+(opt.quality===k?'selected':'')+'>'+t(['Auto|自动','Low|低','Medium|中','High|高'][i])+'</option>').join("")+'</select></label>'+
       language() +
       btn("recipes", "Recipes|组合配方") +
       (p ? btn("home", "Quit|退出") : "");

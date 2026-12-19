@@ -20,7 +20,7 @@ import {
 } from "./editor.js";
 import * as net from "./online.js";
 import { room, me, round } from "./online.js";
-import { opt, save, unlock, sound } from "./audio.js";
+import { opt, save, unlock, sound, score } from "./audio.js";
 import { flags, showLab } from "./lab.js";
 import * as ui from "./ui.js";
 const modal = $("dialog"),
@@ -153,7 +153,7 @@ function lab() {
 document.addEventListener("click", async (e) => {
   let id = e.target.closest("button")?.id;
   if (!id) return;
-  unlock();
+  unlock();sound("click");
   let p = player();
   let match = id.match(/^(vote|plan|trade|upgrade|ping)(\d+)$/);
   if (match) {
@@ -317,7 +317,7 @@ document.addEventListener("click", async (e) => {
 modal.oninput = (e) => {
   let el = e.target;
   if (el.id in opt) {
-    opt[el.id] = el.type === "checkbox" ? el.checked : +el.value;
+    opt[el.id] = el.id==="quality"?el.value:el.type === "checkbox" ? el.checked : +el.value;
     save();
   }
 };
@@ -371,7 +371,7 @@ window.onkeyup = (e) => {
   if (e.code === "Tab" && dialog === "signals") close();
 };
 window.onpointerdown = (e) => {
-  unlock();
+  unlock();slow=0;
   if (screen !== "play" || dialog || e.target.closest("aside")) return;
   let b = e.target.closest("button");
   if (b) {
@@ -454,7 +454,7 @@ function track(w, p) {
   if (genes !== oldGenes) {
     oldGenes = genes;
     if (genes) {
-      sound("grow");
+      sound(p.m.length&&p.l%5===0?"rare":"grow");
       effect({ k: "wave", x: p.x, y: p.y, c: "#85ffdf" });
     }
   }
@@ -467,7 +467,7 @@ function track(w, p) {
             .map((v) => t(combos[v]))
             .join(" + "),
       );
-      sound("combo");
+      sound(i>=12?"hidden":"combo");
       if (i >= 12) {
         sound("win");
         for (let j = 0; j < 8; j++)
@@ -568,7 +568,7 @@ function frame(ms) {
       " / 4";
   const w = game(),
     p = player();
-  if (w && p) {
+  score(w,p);if (w && p) {
     track(w, p);
     if (!w.result) {
       if (!p.choices.length && !dialog) input(w);
@@ -582,7 +582,7 @@ function frame(ms) {
             ? net.metrics.testSpeed || 1
             : 1
           : dbg.speed;
-        if (!room && slow > 0) rate *= 0.35;
+        if (!room && slow > 0 && !opt.flash) rate *= 0.35;
         clock += dt * rate;
         while (clock >= 1 / 60) {
           step(w);
@@ -591,7 +591,7 @@ function frame(ms) {
       }
       for (let ev of w.fx) {
         effect(ev);
-        sound(ev.k);
+        sound(ev.k==="eat"&&ev.c==="#ffe78c"?"devour":ev.k==="hurt"&&p.o.some(o=>o.k===8)?"armor":ev.k);
         if (ev.k === "hurt" || ev.n > 35) shock = 5;
         if (ev.n > 60 && !room) slow = Math.max(slow, 0.056);
       }

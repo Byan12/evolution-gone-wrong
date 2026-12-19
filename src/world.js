@@ -175,8 +175,7 @@ function player(w, p) {
     let d = dist(p, v);
     if (d > p.r + (w.event === 0 || w.t >= 330 ? 125 : 76)) continue;
     let force = dt * (d < p.r + 60 ? 9 : 2.6);
-    v.x += (p.x - v.x) * force;
-    v.y += (p.y - v.y) * force;
+    let dx=p.x-v.x,dy=p.y-v.y,curl=v.id%2?.46:-.46;v.x+=(dx-dy*curl)*force;v.y+=(dy+dx*curl)*force;
     if (d < p.r + 4) {
       award(w, p, v.n * (w.xpRate || 1));
       p.ingest = angle(p, v);

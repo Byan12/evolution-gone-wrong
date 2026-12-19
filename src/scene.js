@@ -321,7 +321,7 @@ function effects(opt) {
       pool.push(...particles.splice(i, 1));
       continue;
     }
-    c.globalAlpha = (1 - a) * (opt.flash ? 0.58 : 1);
+    c.globalAlpha = (.2+.8*opt.intensity)*(1 - a) * (opt.flash ? 0.58 : 1);
     let { x, y, x2, y2, k } = v;
     if (k === "arc") {
       let u = x,
@@ -336,7 +336,13 @@ function effects(opt) {
         z = d;
       }
     } else if (k === "wave") dot(x, y, a * 215, null, v.c, 7 * (1 - a));
-    else if (k === "cut" || k === "jet" || k === "eat")
+    else if(k==="eat"){
+ let u=1-(1-a)**3;for(let j=0;j<4;j++){let f=Math.max(0,u-j*.09);dot(x+(x2-x)*f+S(PI*f)*6,y+(y2-y)*f,4-j*.8,v.c)}}
+ else if(k==="cut"||k==="jet"){
+ let g=c.createLinearGradient(x,y,x2,y2);g.addColorStop(0,v.c+"00");g.addColorStop(1,v.c);line(x,y,x2,y2,g,10*(1-a));line(x,y,x2,y2,"#fffad6",1.6)}
+ else if(k==="dash")dot(x,y,55*a,null,"#a0fff5",4*(1-a))
+ else if(k==="toxin")for(let i=0;i<6;i++)dot(x+45*a*C(i),y+45*a*S(i),a*9,"#baff7060","#dcffa4")
+ else if(k==="pierce")
       line(x, y, x2, y2, v.c, k === "jet" ? 3 : 1.7);
     else {
       if (opt.numbers && v.n) {
@@ -344,7 +350,7 @@ function effects(opt) {
         c.fillStyle = "#fff";
         c.fillText(v.n, x + 6, y - a * 49);
       }
-      let n = k === "burst" ? 17 : 6;
+      let n=Math.ceil((k==="burst"?14:5)*opt.intensity);
       for (let j = 0; j < n; j++) {
         let d = (12 + j * 4) * a;
         dot(x + d * C(j * 2.4), y + d * S(j * 2.4), 4 * (1 - a), v.c);
@@ -400,7 +406,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       if (!dense) dot(v.x - 1, y - 1, r * 0.47, "#ffffd5");
     }
   for (let v of w.z) {
-    c.globalAlpha = Math.min(1, v.life);
+    if(!seen(v,v.r+40))continue;c.globalAlpha = Math.min(1, v.life)*(v.id&&v.id!==p.id?.46:1);if(v.id)for(let i=0;i<6;i++){let a=i*2.4+now*.7;dot(v.x+C(a)*v.r*.66,v.y+S(a)*v.r*.66,4+3*S(now*4+i),null,"#e6ff9d99")}
     glow(v.x, v.y, v.r * 1.35, v.id ? genes[v.k ?? 5].color : "#fe4757", 0.82);
     dot(v.x, v.y, v.r, null, v.id ? "#bbed5470" : "#ff7985aa", 2);
     c.globalAlpha = 1;
