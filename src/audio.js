@@ -32,7 +32,7 @@ export function score(w, p) {
   moving = !!p && Math.hypot(p.vx, p.vy) > 70;
   let id = String(w?.key) + phase;
   if (id !== prev) {
-    if (phase === 4) sound("boss");
+    beat = 0;
     prev = id;
   }
   if (p && p.hp > 0 && p.hp < p.max * 0.25 && performance.now() - last > 1400) {
@@ -48,14 +48,17 @@ export function save() {
       ctx.currentTime,
       0.03,
     );
-    ui.gain.value = opt.ui;
-    music.gain.value = opt.music;
-    water.gain.value = opt.water;
-    fx.gain.value = opt.fx;
+    for (let [bus, key] of [
+      [ui, "ui"],
+      [music, "music"],
+      [water, "water"],
+      [fx, "fx"],
+    ])
+      bus.gain.setTargetAtTime(opt[key], ctx.currentTime, 0.04);
   }
 }
 function tone(hz, end, len, wave, gain, offset = 0, out = fx) {
-  if (!ctx || voices >= 48) return;
+  if (!ctx || voices >= (out === fx ? 32 : 48)) return;
   voices++;
   let a = ctx.currentTime + offset,
     g = ctx.createGain(),
@@ -95,7 +98,13 @@ export function unlock() {
   const d = buffer.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   master = ctx.createGain();
-  master.connect(ctx.destination);
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -13;
+  limiter.knee.value = 8;
+  limiter.ratio.value = 16;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.18;
+  master.connect(limiter).connect(ctx.destination);
   const channel = () => {
     let g = ctx.createGain();
     g.connect(master);
@@ -165,14 +174,20 @@ const table = {
 let played = {},
   streak = {};
 export function sound(k) {
-  if (!ctx || !table[k] || ctx.currentTime - played[k] < 0.09) return;
+  if (
+    !ctx ||
+    !table[k] ||
+    ctx.currentTime - played[k] <
+      ({ eat: 0.125, hit: 0.17, burst: 0.21, cut: 0.16, arc: 0.17 }[k] || 0.09)
+  )
+    return;
   streak[k] =
     ctx.currentTime - played[k] < 0.65 ? Math.min(7, (streak[k] || 0) + 1) : 0;
   played[k] = ctx.currentTime;
   let [a, b, d] = table[k];
   if (k === "eat" || k === "burst") {
-    a *= 1 + streak[k] * 0.12;
-    b *= 1 + streak[k] * 0.12;
+    a *= 1 + streak[k] * 0.056;
+    b *= 1 + streak[k] * 0.056;
   }
   let detune = 0.96 + Math.random() * 0.08;
   a *= detune;
@@ -197,7 +212,8 @@ export function sound(k) {
       : ["bite", "armor", "cut"].includes(k)
         ? "triangle"
         : "sine",
-    0.13 + Math.random() * 0.055,
+    (k === "eat" ? 0.115 : k === "hit" || k === "burst" ? 0.08 : 0.14) *
+      (1 + Math.random() * 0.15),
   );
   tone(a * 3, b * 1.6, d * 0.92, "water", k === "dash" ? 0.84 : 0.31);
   if (d > 0.42)

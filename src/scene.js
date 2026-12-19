@@ -1,4 +1,4 @@
-import { sprite, remote, resize } from "./paint.js";
+import { outline, sprite, remote, resize } from "./paint.js";
 import { depth, quality, loadLevel } from "./depth.js";
 import { phrases } from "./social.js";
 import { t, combos, names } from "./text.js";
@@ -41,7 +41,7 @@ const dust = range(360).map((i) => [
 ]);
 const mod = (x, m) => ((x % m) + m) % m;
 export const camera = { x: 0, y: 0, z: 1 };
-export function sea(x, y) {
+export function sea(x, y, noise = 0) {
   let g = c.createLinearGradient(0, 0, W * 0.76, H);
   g.addColorStop(0, "#073846");
   g.addColorStop(0.42, "#051c34");
@@ -86,7 +86,7 @@ export function sea(x, y) {
     fill(null, "#06183640", 9);
   }
   c.restore();
-  for (let i = 0; i < [45, 110, 205][quality()]; i++) {
+  for (let i = 0; i < [45, 110, 205][quality()] * (1 - 0.78 * noise); i++) {
     let [u, v, d] = dust[i],
       px = mod(u * (W + 260) - x * d * 0.38 + now * d * 5, W + 260) - 130,
       py =
@@ -130,6 +130,29 @@ export function enemy(e) {
     t = now * 3 + e.id;
   c.save();
   c.translate(e.x, e.y);
+  if (k === 5 && e.arms && (e.retract > 0 || (e.action === 3 && e.wind > 0))) {
+    let reach =
+      e.retract > 0 ? e.retract / 0.43 : clamp(1.25 - e.wind * 1.18, 0.15, 1);
+    for (let [i, u] of e.arms.entries()) {
+      let x = (u.x - e.x) * reach,
+        y = (u.y - e.y) * reach,
+        b = 65 * S(i + now * 6) * (1.15 - reach);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.bezierCurveTo(
+        0.25 * x - b,
+        0.3 * y + b,
+        0.67 * x + b,
+        0.69 * y - b,
+        x,
+        y,
+      );
+      fill(null, "#511e50", 17);
+      fill(null, "#cf4265", 11);
+      fill(null, "#ffc698", 2);
+      dot(x, y, 8, "#ff9064", "#ffefbf", 2);
+    }
+  }
   if (e.wind > 0) {
     if (e.action === 3) {
       for (let u of e.arms) {
@@ -300,7 +323,19 @@ export function enemy(e) {
     for (let j = 0; j < 5; j++)
       line(0, 0, C(j * 1.25), S(j * 1.25), "#ffdf7e", 0.05);
   }
-  let x = k === 5 ? -0.62 : 0.12;
+  if (k === 5) {
+    for (let i = 0; i < 12; i++) {
+      let a = (i * TAU) / 12 + t * 0.05;
+      let f = 0.73 + 0.07 * S(t + i);
+      dot(C(a) * f, S(a) * f, 0.11, "#751d49", "#ff9585", 0.026);
+    }
+    for (let j = 0; j < 3; j++) {
+      c.beginPath();
+      c.arc(e.stage === 3 ? 0 : -0.62, 0, 0.31 + j * 0.09, t + j, t + j + 4.65);
+      fill(null, "#ffd85b", 0.035);
+    }
+  }
+  let x = k === 5 ? (e.stage === 3 ? 0 : -0.62) : 0.12;
   dot(x, 0, k === 5 ? 0.39 : 0.42, col + "77", "#ffe7d5", 0.045);
   dot(x, 0, 0.26, k === 5 ? "#fff59d" : "#300e36");
   dot(x + 0.06, -0.08, 0.1, "#fff");
@@ -313,10 +348,13 @@ export function effect(v) {
   let life =
     v.k === "arc" ? 0.2 : v.k === "cut" ? 0.14 : v.k === "wave" ? 0.56 : 0.37;
   particles.push(
-    Object.assign(pool.pop() || {}, { n: 0 }, v, { start: now, life }),
+    Object.assign(pool.pop() || {}, { n: 0, owner: null }, v, {
+      start: now,
+      life,
+    }),
   );
 }
-function effects(opt) {
+function effects(opt, p, noise) {
   for (let i = particles.length - 1; i >= 0; i--) {
     let v = particles[i],
       a = (now - v.start) / v.life;
@@ -325,7 +363,11 @@ function effects(opt) {
       continue;
     }
     c.globalAlpha =
-      (0.2 + 0.8 * opt.intensity) * (1 - a) * (opt.flash ? 0.58 : 1);
+      (v.owner && v.owner !== p.id ? 0.32 : 1) *
+      (1 - noise * 0.5) *
+      (0.2 + 0.8 * opt.intensity) *
+      (1 - a) *
+      (opt.flash ? 0.58 : 1);
     let { x, y, x2, y2, k } = v;
     if (k === "arc") {
       let u = x,
@@ -387,13 +429,29 @@ let lastQuality = -1;
 export function scene(w, p, opt, dbg = {}, shake = 0) {
   let m = camera,
     dense = w.team && w.size > 3;
+  const noise = clamp(
+    Math.max(
+      (w.t - 135) / 205,
+      (w.en.length +
+        particles.length * 0.54 +
+        w.b.length +
+        w.z.length * 2 -
+        24) /
+        88,
+      (p.l - 10) / 14,
+      dense ? 0.68 : 0,
+    ),
+    0,
+    1,
+  );
+  const dusk = clamp((w.t - 348) / 12, 0, 1);
   loadLevel(dense);
   if (lastQuality !== quality()) {
     lastQuality = quality();
     resize();
   }
-  if (dense && particles.length > 85)
-    particles.splice(0, particles.length - 85);
+  if (dense && particles.length > 52)
+    particles.splice(0, particles.length - 52);
   m.x += (p.x - m.x) * 0.15;
   m.y += (p.y - m.y) * 0.15;
   m.z +=
@@ -402,10 +460,14 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       w.boss ? 0.6 : 0.82,
       1.65,
     ) *
+      (1 + 0.2 * clamp(1 - w.t / 30, 0, 1)) *
+      (1 - (w.boss ? 0 : 0.24 * dusk)) *
       Math.min(1, Math.sqrt(38 / p.r)) -
       m.z) *
     0.04;
-  sea(m.x, m.y);
+  sea(m.x, m.y, noise);
+  c.fillStyle = "rgba(1,6,23," + (0.48 * dusk + 0.15 * noise) + ")";
+  c.fillRect(0, 0, W, H);
   c.save();
   c.translate(W / 2 + shake * S(now * 98), H / 2 + shake * C(now * 75));
   c.scale(m.z, m.z);
@@ -431,7 +493,9 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       let col = v.n > 1 ? "#ffd462" : "#6cffb0",
         r = v.n > 1 ? 7 : 4,
         y = v.y + S(v.id + now * 2) * 2;
-      let gem = gems[+(v.n > 1)];
+      c.globalAlpha = v.n > 1 ? 1 : 1 - 0.63 * noise;
+      let kind = v.n > 1 ? 3 : v.id % 9 === 0 ? 2 : v.id % 5 === 0 ? 1 : 0;
+      let gem = gems[kind];
       if (!gem) {
         gem = document.createElement("canvas");
         gem.width = gem.height = 48;
@@ -442,13 +506,49 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
         );
         b.fillStyle = f;
         b.fillRect(0, 0, 48, 48);
-        gems[+(v.n > 1)] = gem;
+        if (kind) {
+          b.clearRect(0, 0, 48, 48);
+          b.translate(24, 24);
+          b.lineWidth = 2;
+          b.fillStyle = ["", "#39aeb6", "#a077c4", "#bd692b"][kind];
+          b.strokeStyle = ["", "#92fff8", "#efceff", "#ffdf7d"][kind];
+          for (let i = 0; i < (kind === 1 ? 3 : 1); i++) {
+            b.beginPath();
+            b.ellipse(
+              i === 1 ? 8 : i === 2 ? -6 : 0,
+              i === 2 ? 6 : i === 1 ? 4 : -3,
+              kind === 1 ? 6 : 10,
+              kind === 1 ? 7 : 14,
+              0.55,
+              0,
+              TAU,
+            );
+            b.fill();
+            b.stroke();
+          }
+          if (kind === 2)
+            for (let j = -1; j < 2; j++) {
+              b.beginPath();
+              b.moveTo(-3, 5);
+              b.quadraticCurveTo(-10, 13, 9 * j, 23);
+              b.stroke();
+            }
+          b.fillStyle = kind === 3 ? "#fff69f" : "#cffffd";
+          b.beginPath();
+          b.arc(-2, -5, kind === 3 ? 6 : 3, 0, TAU);
+          b.fill();
+        }
+        gems[kind] = gem;
       }
-      c.drawImage(gem, v.x - r * 4, y - r * 4, r * 8, r * 8);
+      let d = kind === 3 ? 16 : kind ? 11 : 16 - 5 * noise;
+      c.drawImage(gem, v.x - d, y - d, d * 2, d * 2);
+      c.globalAlpha = 1;
     }
   for (let v of w.z) {
     if (!seen(v, v.r + 40)) continue;
-    c.globalAlpha = Math.min(1, v.life) * (v.id && v.id !== p.id ? 0.46 : 1);
+    c.globalAlpha =
+      Math.min(1, v.life) *
+      (v.id && v.id !== p.id ? 0.27 : v.id ? 1 - 0.5 * noise : 1);
     if (v.id)
       for (let i = 0; i < 6; i++) {
         let a = i * 2.4 + now * 0.7;
@@ -465,12 +565,15 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     c.globalAlpha = 1;
   }
   for (let v of w.b) {
-    let col = genes[v.k].color;
+    const ally = v.id && v.id !== p.id;
+    c.globalAlpha = ally ? 0.42 : 1 - 0.22 * noise;
+    let col = ally ? w.p[v.id]?.color || "#5fd6ed" : genes[v.k].color;
     if ([0, 13, 17].includes(v.k))
       line(v.x, v.y, v.x - 18 * C(v.a), v.y - 18 * S(v.a), col, 3);
     else dot(v.x, v.y, 6 + S(now * 9), col, "#ffffdf");
   }
 
+  c.globalAlpha = 1;
   for (let e of w.en)
     if (seen(e, e.r * 4 + 100)) {
       if (
@@ -524,12 +627,36 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       let f = (w.t - v.t) / 1.5,
         a = w.p[v.a],
         b = w.p[v.b];
-      if (f >= 1 || !a || !b) continue;
+      if (
+        !(f >= 0 && f < 1) ||
+        !a ||
+        !b ||
+        (dense && a.id !== p.id && b.id !== p.id)
+      )
+        continue;
       for (let j = 0; j < 13; j++) {
         let u = (f + j * 0.03) % 1,
           x = a.x + (b.x - a.x) * u,
           y = a.y + (b.y - a.y) * u + Math.sin(u * 6 + j) * 16;
         dot(x, y, (1 - f) * 5, j % 2 ? a.color : b.color);
+      }
+      if (v.type === "sync" && (v.k === 0 || v.k === 2)) {
+        c.save();
+        c.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
+        c.globalAlpha = (1 - f) * 0.85;
+        for (let i = 0; i < 7; i++) {
+          c.rotate(TAU / 7);
+          if (v.k === 0) {
+            line(35, 0, 73, -12, a.color, 2);
+            line(73, -12, 94, 9, b.color, 3);
+            dot(92, 10, 6, null, b.color, 2);
+          } else {
+            c.beginPath();
+            c.arc(0, 0, 68 + 20 * f, now * 5, now * 5 + 0.7);
+            fill(null, i % 2 ? a.color : b.color, 5);
+          }
+        }
+        c.restore();
       }
       if (v.type === "sync")
         for (let j = 0; j < 5; j++) {
@@ -561,11 +688,21 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     }
   }
   let labels = [];
-  for (let q of Object.values(w.p)) {
+  let squad = Object.values(w.p).filter((q) => !q.off);
+  for (let i = 0; i < squad.length; i++)
+    for (let j = 0; j < i; j++) {
+      let a = squad[i],
+        b = squad[j];
+      if (dist(a, b) > 230 || !a.hp || !b.hp) continue;
+      let u = (now * 0.77) % 1;
+      line(a.x, a.y, b.x, b.y, "#7fffee69", 1.6);
+      dot(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 4, a.color, b.color, 2);
+    }
+  for (let q of squad.sort((a, b) => +(a.id === p.id) - +(b.id === p.id))) {
     if (q.off || !seen(q, 330)) continue;
     if (q.hp <= 0) c.globalAlpha = 0.2;
     if (q.dash > 0)
-      for (let j = 1; j < 6; j++)
+      for (let j = 1; j < 6 - noise * 4; j++)
         glow(
           q.x - q.vx * j * 0.022,
           q.y - q.vy * j * 0.022,
@@ -574,7 +711,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
           0.5,
         );
     if (h(q.vx, q.vy) > 50)
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 9 - noise * 6; i++) {
         let a = now * 2 + i / 9;
         a -= Math.floor(a);
         dot(
@@ -594,9 +731,13 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     } else {
       if (w.team && q.id !== p.id) {
         dot(q.x, q.y, q.r * 1.16, null, q.color, 2.5);
-        c.globalAlpha = 0.84;
+        c.globalAlpha = dist(p, q) < p.r + q.r ? 0.35 : 0.82 - 0.28 * noise;
       }
-      if (dense && q.id !== p.id && !quality() && !q.o.some((o) => o.parent))
+      if (
+        q.id !== p.id &&
+        (dense || noise > 0.48) &&
+        !q.o.some((o) => o.parent)
+      )
         remote(q);
       else creature(q);
       c.globalAlpha = 1;
@@ -604,40 +745,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     if (q.inv > 0.4 || q.choices.length || q.rage > 0)
       dot(q.x, q.y, q.r + 10, null, q.rage > 0 ? "#ff946a" : "#8ffffe", 2);
     if (w.online) {
-      c.fillStyle = q.color || "#c3fff6";
-      c.textAlign = "center";
-      c.font = "bold 14px Arial";
-      let top = q.y - q.r - 22;
-      while (
-        labels.some(
-          (v) => Math.abs(v.x - q.x) < 158 && Math.abs(v.top - top) < 23,
-        )
-      )
-        top -= 26;
-      labels.push({ top, x: q.x });
-      c.shadowColor = "#001722";
-      c.shadowBlur = 5;
-      c.fillText(
-        (q.id === p.id ? "▼ " : "") +
-          (q.hp <= 0 ? "✚ SOS " : "") +
-          (q.name || q.id.slice(-5)) +
-          "  ·  " +
-          q.l +
-          (q.id !== p.id && q.o.length
-            ? " · " + t(combos[q.combo.at(-1)] || names[q.o[0].k])
-            : ""),
-        q.x,
-        top,
-      );
-      line(q.x - 31, top + 8, q.x + 31, top + 8, "#001632", 5);
-      line(
-        q.x - 31,
-        top + 8,
-        q.x - 31 + (62 * q.hp) / q.max,
-        top + 8,
-        q.color,
-        4,
-      );
+      if (seen(q, 0)) labels.push(q);
       if (q.ping && w.t - q.ping.t < 4) {
         let v = q.ping,
           obj =
@@ -653,17 +761,21 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     }
     c.globalAlpha = 1;
   }
-  effects(opt);
-  for (let e of w.en)
-    if (e.wind > 0 && (e.k === 5 || e.elite || e.k === 3) && seen(e, 420)) {
-      c.save();
-      c.setLineDash([8, 5]);
-      if (e.action === 1 || e.action === 4)
-        dot(e.x, e.y, e.action === 4 ? 300 : 235, null, "#ffdfaa", 2.6);
-      else if (!e.action)
-        line(e.x, e.y, e.x + C(e.a) * 410, e.y + S(e.a) * 410, "#ff9366", 4);
-      c.restore();
+  effects(opt, p, noise);
+  if (p.meal && w.t - p.meal.t < 0.86) {
+    let f = clamp((w.t - p.meal.t) / 0.86, 0, 1),
+      u = (1 - f) ** 2;
+    let x = p.x + (p.meal.x - p.x) * u,
+      y = p.y + (p.meal.y - p.y) * u - 14 * S(f * PI);
+    dot(x, y, 11 * (1 - f), "#f6c576", "#fff6c4", 1.3);
+    c.beginPath();
+    c.arc(x, y, 17 * (1 - f), f * 5, f * 5 + TAU * Math.min(1, f * 3));
+    fill(null, "#85ffdd", 3);
+    for (let i = 0; i < 6; i++) {
+      let a = i * 1.047 + now * 3;
+      dot(x + C(a) * 16 * (1 - f), y + S(a) * 16 * (1 - f), 2, "#f7ffab");
     }
+  }
   if (dbg.box) dot(p.x, p.y, p.r, null, "yellow");
   if (dbg.nodes)
     for (let a of nodes(p)) {
@@ -722,7 +834,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     line(-12, 8, 0, 0, "#ff866b", 4);
     c.restore();
   }
-  depth(c, m.x, m.y, W, H, now, true);
+  if (noise < 0.55) depth(c, m.x, m.y, W, H, now, true);
   if (w.event === 5) {
     c.fillStyle = radial(
       W / 2,
@@ -745,6 +857,109 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     );
     c.fillRect(0, 0, W, H);
   }
+  c.save();
+  c.translate(W / 2, H / 2);
+  c.scale(m.z, m.z);
+  c.translate(-m.x, -m.y);
+  if (p.hp > 0) outline(p, m.z);
+  c.restore();
+  if (labels.length) nameplates(labels, p, m);
+  // Draw the full hit geometry last, including the six separate arm strikes.
+  c.save();
+  c.translate(W / 2, H / 2);
+  c.scale(m.z, m.z);
+  c.translate(-m.x, -m.y);
+  for (let e of w.en)
+    if (e.wind > 0 && seen(e, 510)) {
+      let ring = (x, y, r) => {
+        dot(x, y, r, null, "#340c25", 6 / m.z);
+        dot(x, y, r, null, "#ff694e", 3.7 / m.z);
+        c.setLineDash([9 / m.z, 7 / m.z]);
+        dot(x, y, r, null, "#fff3ba", 2 / m.z);
+        c.setLineDash([]);
+      };
+      if (e.action === 3) for (let u of e.arms) ring(u.x, u.y, 54);
+      else if (e.action === 1 || e.action === 4)
+        ring(
+          e.x,
+          e.y,
+          e.k === 9 ? 155 : e.k === 10 || e.action === 4 ? 300 : 235,
+        );
+      else if (!e.action) {
+        c.save();
+        c.translate(e.x, e.y);
+        c.rotate(e.a);
+        let length = e.k === 5 ? 410 : 265;
+        for (let sign of [-1, 1]) {
+          line(0, e.r * sign, length, e.r * sign, "#4c172a", 6 / m.z);
+          line(0, e.r * sign, length, e.r * sign, "#ff9872", 3 / m.z);
+          for (let j = 0; j < 4; j++) {
+            let x = length * (0.18 + j * 0.22);
+            line(x - 11, sign * 10, x, 0, "#ffefae", 2.8 / m.z);
+          }
+        }
+        c.restore();
+      }
+    }
+  c.restore();
+}
+function nameplates(labels, p, m) {
+  c.save();
+  let small = W < 580,
+    used = [],
+    height = small ? 19 : 22;
+  c.font = "bold " + (small ? 11 : 12) + "px system-ui";
+  c.textAlign = "center";
+  for (let q of labels.reverse()) {
+    let u = (q.x - m.x) * m.z + W / 2,
+      v = (q.y - m.y) * m.z + H / 2;
+    let text =
+      (q.id === p.id ? "◆ " : q.hp <= 0 ? "✚ " : "◇ ") +
+      Array.from(q.name || q.id)
+        .slice(0, small ? 9 : 15)
+        .join("") +
+      " · " +
+      q.l;
+    let width = Math.ceil(c.measureText(text).width) + 16,
+      x = clamp(u, width / 2 + 4, W - width / 2 - 4),
+      y = 0;
+    let found = false;
+    for (let i = 0; i < 28; i++) {
+      y =
+        v +
+        (i % 2 ? 1 : -1) * (q.r * m.z + 22 + Math.floor(i / 2) * (height + 3));
+      if (
+        y < 61 ||
+        y > H - 42 ||
+        used.some(
+          (r) =>
+            Math.abs(r.y - y) < height + 2 &&
+            Math.abs(r.x - x) < (width + r.width) / 2 + 4,
+        )
+      )
+        continue;
+      found = true;
+      break;
+    }
+    if (!found) continue;
+    used.push({ x, y, width });
+    let col = q.color || "#9effec";
+    line(u, v + Math.sign(y - v) * q.r * m.z, x, y, col + "88", 1);
+    c.beginPath();
+    c.roundRect(x - width / 2, y - height / 2, width, height, 7);
+    fill("#031423e6", col, 1);
+    c.fillStyle = col;
+    c.fillText(text, x, y + 4);
+    line(
+      x - width * 0.35,
+      y + height / 2,
+      x - width * 0.35 + (width * 0.7 * q.hp) / q.max,
+      y + height / 2,
+      col,
+      2,
+    );
+  }
+  c.restore();
 }
 export let inspect = { angle: 0, zoom: 1 };
 let aim = 0;
@@ -865,5 +1080,41 @@ export function showcase(p = specimen) {
     p.swallow = phase < 0.35 ? 0.28 - phase * 0.8 : 0;
   }
   creature(p, true);
+  c.restore();
+}
+
+export function dissolve(e, f) {
+  sea(camera.x, camera.y, 1);
+  c.save();
+  c.translate(
+    W / 2 + (e.x - camera.x) * camera.z * (1 - f),
+    H / 2 + (e.y - camera.y) * camera.z * (1 - f),
+  );
+  c.scale(camera.z, camera.z);
+  c.rotate(e.a);
+  for (let i = 0; i < 23; i++) {
+    let a = i * 2.4,
+      r = (e.r * (i % 7)) / 7 + f * f * (180 + i * 14);
+    c.save();
+    c.translate(r * C(a), r * S(a));
+    c.rotate(a + f * 6);
+    let l = e.r * 0.54 * (1 - f);
+    c.beginPath();
+    c.moveTo(-l, 0);
+    c.quadraticCurveTo(l, -l, 1.7 * l, 0);
+    c.quadraticCurveTo(0, l, -l, 0);
+    fill("#99264b", "#ff967c", 1.5);
+    c.restore();
+  }
+  for (let i = 0; i < 94; i++) {
+    let r = (1 - (1 - f) ** 2) * (e.r + i * 4);
+    dot(
+      r * C(i * 2.4),
+      r * S(i * 2.4),
+      1 + (i % 6) * S(f * PI),
+      i % 3 ? "#e7ca6a" : "#77edbf",
+    );
+  }
+  dot(0, 0, e.r * 0.34 * (1 - f), "#ffda68");
   c.restore();
 }

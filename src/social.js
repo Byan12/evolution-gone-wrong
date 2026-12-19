@@ -209,7 +209,7 @@ export const hud = () =>
   "<div id=mates></div><div id=offer></div><div id=alert></div><div id=status></div><div id=actions>" +
   btn("signals", "Tab ◌") +
   btn("copy", "Invite|邀请") +
-  (__DEV__ ? btn("netlab", "F2") : "") +
+  "" +
   "</div>";
 function avatar(canvas, p) {
   let c = canvas.getContext("2d");
@@ -260,7 +260,8 @@ export function update(w, p) {
           '" max="' +
           q.max +
           '"></meter><small>' +
-          available.join(" · ") +
+          available.slice(0, 1).join("") +
+          (available.length > 1 ? " +" + (available.length - 1) : "") +
           "</small></div>" +
           (linked
             ? btn("unlink", "×")
@@ -342,6 +343,8 @@ export function update(w, p) {
     let a = w.p[v.a],
       b = w.p[v.b];
     let label = {
+      rally:
+        "Resonance · Gather to recharge shields|共鸣潮汐 · 靠近队友恢复护盾",
       join: "A new species has arrived!|新的物种加入了生态系统！",
       link: "Bio-link|生物连接",
       trade: names[v.k],
@@ -352,8 +355,27 @@ export function update(w, p) {
     msg = [a?.name, t(label), b?.name].filter(Boolean).map(escape).join(" · ");
     if (v.type === "join" && a?.o.length)
       msg += " · " + t(combos[a.combo.at(-1)] || names[a.o[0].k]);
-    if (v.type === "sync")
-      msg = t(label) + "!  " + escape(a?.name) + " × " + escape(b?.name);
+    if (
+      v.type === "sync" ||
+      v.type === "link" ||
+      v.type === "save" ||
+      v.type === "trade"
+    ) {
+      const chip = (q) =>
+        q
+          ? '<b style="color:' +
+            (/^#[0-9a-f]{6}$/i.test(q.color) ? q.color : "#aaffef") +
+            '">' +
+            escape(q.name) +
+            "</b>"
+          : "";
+      msg =
+        (v.type === "trade" ? t("Gene Exchange · |基因交换 · ") : "") +
+        t(label) +
+        "!  " +
+        chip(a) +
+        (b ? " × " + chip(b) : "");
+    }
     if (last !== w.key + "/" + v.id) {
       last = w.key + "/" + v.id;
       sound(
@@ -381,9 +403,16 @@ export function update(w, p) {
       ? t("Core · Stay near allies |细胞核 · 靠近队友 ") +
         Math.round(((p.rescue || 0) / 3) * 100) +
         "%"
-      : w.global
-        ? t(globalNames[w.global.k]) + " " + Math.ceil(w.global.end - w.t) + "s"
-        : "";
+      : w.rally > w.t
+        ? t("Stay close · Shields |靠近队友 · 回盾 ") +
+          Math.ceil(w.rally - w.t) +
+          "s"
+        : w.global
+          ? t(globalNames[w.global.k]) +
+            " " +
+            Math.ceil(w.global.end - w.t) +
+            "s"
+          : "";
 }
 export function result(w) {
   let list = Object.values(w.p),

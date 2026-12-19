@@ -277,6 +277,7 @@ function foe(w, e, players) {
       }
     }
   }
+  if (boss && e.retract > 0) e.retract -= dt;
   if (boss) {
     e.stage = angry ? 3 : e.hp <= 0.7 * e.max ? 2 : 1;
     if (e.stage >= 2 && !e.copy)
@@ -394,6 +395,7 @@ function foe(w, e, players) {
         } else if (e.action === 2) {
           for (let i = 0; i < 4; i++) spawn(w, 2, point(e, i * 1.57, 113));
         } else if (e.action === 3) {
+          e.retract = 0.43;
           for (let node of e.arms)
             for (let q of players)
               if (dist(q, node) < q.r + 54) {
@@ -438,6 +440,16 @@ function foe(w, e, players) {
     speed = 125;
   }
   if (e.k < 2 && !prey?.n && e.flock != null && d > 160) aim = e.flock;
+  if (e.k < 2 && d < 136 && d > p.r + 10) {
+    aim = angle(p, e) + S(e.id + e.age * 5) * 0.48;
+    speed = e.k ? 141 : 87;
+    turn = 6;
+  }
+  if (w.t >= 352 && w.t < 363 && !boss && !e.node) {
+    aim = angle(p, e);
+    speed = 212;
+    turn = 7;
+  }
   if (e.fear > 0) {
     aim = angle(p, e) + PI;
     speed = 170;
@@ -540,7 +552,11 @@ export function step(w) {
   populate(w, alive);
   if (w.frame % 15 === 1) hunt(w);
 
-  for (let p of alive) player(w, p);
+  for (let p of alive) {
+    w.actor = p.id;
+    player(w, p);
+  }
+  delete w.actor;
   companions(w);
   for (let e of w.en) {
     if (e.hp > 0) foe(w, e, alive);
@@ -548,6 +564,15 @@ export function step(w) {
     const p = w.p[e.by];
     if (p) {
       p.kills++;
+      if (
+        e.k < 2 &&
+        dist(p, e) < p.r + 96 &&
+        (!p.meal || w.t - p.meal.t > 1.4)
+      ) {
+        p.meal = { x: e.x, y: e.y, t: w.t, k: e.k, first: !p.meal };
+        p.swallow = 0.31;
+        p.ingest = angle(p, e);
+      }
       award(w, p, (e.k === 1 ? 4 : 2) * (w.xpRate || 1));
       if (w.global?.k === 6) p.hp = Math.min(p.max, p.hp + 4);
       if (p.m.includes(31) && (p.growth || 0) < 0.35) {
@@ -591,7 +616,10 @@ export function step(w) {
       }
     }
     if (e.k === 4) fog(w, e, null);
-    if (e.k === 5) w.result = "win";
+    if (e.k === 5) {
+      w.remains = { x: e.x, y: e.y, r: e.r, a: e.a };
+      w.result = "win";
+    }
     fx(
       w,
       "burst",

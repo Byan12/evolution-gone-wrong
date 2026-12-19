@@ -61,8 +61,9 @@ export function setup(w, players) {
     cool: {},
     log: [],
     eid: 0,
-    nextTrade: 60,
-    nextVote: 90,
+    nextTrade: 30,
+    nextVote: 52,
+    nextRally: 90,
     peak: 0,
     comboCount: 0,
     size: players.length,
@@ -339,12 +340,16 @@ function schedule(w, spawn) {
     !(w.breakUntil > w.t) &&
     !live(w).some((p) => p.choices.length || p.plan)
   ) {
-    if (w.t >= w.nextVote && w.nextVote <= 270) {
+    if (w.t >= w.nextRally && live(w).length > 1) {
+      w.nextRally = 999;
+      w.rally = w.t + 12;
+      notify(w, "rally");
+    } else if (w.t >= w.nextVote && w.nextVote <= 270) {
       prompt(w, "vote");
       w.nextVote += 90;
     } else if (w.t >= w.nextTrade) {
       prompt(w, "trade");
-      w.nextTrade += 60;
+      w.nextTrade += w.nextTrade === 30 ? 78 : 60;
     }
   }
   let k = w.global?.k;
@@ -609,6 +614,13 @@ export function teamTick(w, spawn) {
       p.timer = Math.min(p.timer, Math.max(0, p.lock - w.t));
     } else p.lock = null;
     if (!active(p)) continue;
+    if (
+      w.rally > w.t &&
+      alive.some((q) => q !== p && active(q) && dist(p, q) < 240)
+    ) {
+      p.shield = Math.min(p.max * 0.3, (p.shield || 0) + dt * 3);
+      p.q = Math.max(0, p.q - dt * 0.5);
+    }
     if (w.global?.k === 6) p.hp = Math.max(0, p.hp - dt * 0.9);
     if (w.global?.k === 9) p.spin += dt * 7;
     if (p.charge > w.t && w.frame % 6 === 0)

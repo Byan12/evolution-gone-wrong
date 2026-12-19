@@ -1,0 +1,3 @@
+7 icons and 20 entries PASS
+boss bass 36.71Hz PASS
+outro bass 73.415Hz PASS

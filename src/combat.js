@@ -19,7 +19,16 @@ import {
 export const dt = 1 / 60;
 export function fx(w, k, p, c = "#81ffdf", to = null, n = 0) {
   if (w.fx.length < 130)
-    w.fx.push({ k, x: p.x, y: p.y, c, x2: to?.x, y2: to?.y, n });
+    w.fx.push({
+      owner: w.actor,
+      k,
+      x: p.x,
+      y: p.y,
+      c,
+      x2: to?.x,
+      y2: to?.y,
+      n,
+    });
 }
 export function push(p, a, v) {
   p.vx += C(a) * v;

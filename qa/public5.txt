@@ -1,0 +1,15 @@
+first 3980
+quick real room PASS
+{
+  up: 7913,
+  down: 83673,
+  rtt: 182,
+  inputs: 89,
+  frames: 54,
+  last: 14393.300000000745,
+  retries: 0,
+  delay: 0,
+  jitter: false
+}
+coop5 [ 'running', 44100, 0.5904162526130676, 0.04964118211027711 ] 485 12.927572965621948
+public link, ping, scheduled exchange, synergy, shared victory, photo and lobby PASS

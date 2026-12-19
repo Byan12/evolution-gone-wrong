@@ -1,6 +1,6 @@
-# 失控的进化 · LIFE UNLEASHED V0.4
+# 失控的进化 · V0.5
 
-[测试与开发记录](V04_PROGRESS.md) · [游戏](http://127.0.0.1:4190/) · [实录和版本对照](http://127.0.0.1:4190/life.html)
+[本地生产预览](http://127.0.0.1:4191/) · [实机音画与版本对照](http://127.0.0.1:4190/focus.html) · [封测报告](V05_PROGRESS.md)
 
 Node 24、pnpm 11。运行 pnpm install --frozen-lockfile 和 pnpm dev。修改代码后运行 node build.js dev。生产预览运行 pnpm run build 和 pnpm preview，或用下载包里的 dist 直接运行 node serve.js prod。pnpm test 运行规则测试。联机脚本会使用真实 iuiu 游客和临时房间。
 

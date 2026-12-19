@@ -60,13 +60,16 @@ export function choices(p) {
       return (
         '<button id="pick' +
         k +
-        '" class="gene" style="--ink:' +
+        '" class="gene" data-grade="' +
+        (genes[k]?.rarity ?? 3) +
+        '" style="--ink:' +
         (genes[k]?.color || "#d698ff") +
         '"><small>' +
         (!seen().includes("g" + k) ? t("NEW · |新 · ") : "") +
+        "◆".repeat(1 + (genes[k]?.rarity ?? 3)) +
+        " " +
         t(rarity[genes[k]?.rarity ?? 3]) +
-        " · ×" +
-        count(p, k) +
+        (count(p, k) ? " · ×" + count(p, k) : "") +
         '</small><canvas width="160" height="112"></canvas><b>' +
         t(names[k]) +
         "</b><span>" +
@@ -87,7 +90,14 @@ export function choices(p) {
         (combo >= 0 && missing(p, combo).length === 1
           ? "<em class=ready>✦ "
           : "<em>") +
-        (combo >= 0 ? list(p, combo) : "") +
+        (combo >= 0
+          ? missing(p, combo).length === 1
+            ? t("Unlock · |解锁 · ") + t(combos[combo])
+            : t("After fitting · |安装后 · ") +
+              list({ ...p, o: [...p.o, { k }] }, combo)
+          : k < 24
+            ? t("Independent trait|独立性状")
+            : "") +
         "</em></button>"
       );
     })
@@ -180,7 +190,20 @@ export function options(p, mode) {
       if (mode === "move") return btn("move" + o.id, label);
       if (o.k !== edit.k || o.path) return "";
       return o.lv < 3
-        ? btn("up" + i, label + " → " + (o.lv + 1))
+        ? btn(
+            "up" + i,
+            label +
+              " → " +
+              (o.lv + 1) +
+              " · " +
+              t(perk[o.k]) +
+              " · " +
+              t("Scale |尺寸 ") +
+              Math.round((1 + 0.22 * (o.lv - 1)) * 100) +
+              "% → " +
+              Math.round((1 + 0.22 * o.lv) * 100) +
+              "%",
+          )
         : (paths[o.k] || [])
             .map((s, j) => btn("up" + i + "-" + (j + 1), label + " → " + t(s)))
             .join("");
@@ -287,23 +310,43 @@ export function paintEditor(p) {
         : point(q, s.a, q.r * 1.28),
   );
   let bound = Math.max(
-    q.r * 2.3,
-    ...points.map((u) => h(u.x, u.y) + 18),
+    q.r * 1.28,
+    ...points.map((u) => h(u.x, u.y) + 3),
     ...q.o.map((o) => {
       let u = pose(q, o);
       return h(u.root.x, u.root.y) + Math.min(u.len, 90);
     }),
   );
   let scale = Math.min(
-    (r.width * 0.46) / bound,
-    (r.width * 0.46) / (h(z.root.x, z.root.y) + Math.min(155, z.len)),
-    (r.height * 0.46) / bound,
+    (innerHeight * 0.225) / q.r,
+    (r.height * 0.49) / bound,
+    (r.width * 0.48) / bound,
+  );
+  const tipReach = Math.min(z.len, [0, 1, 2, 3, 12].includes(v.k) ? 135 : 52);
+  scale = Math.min(
+    scale,
+    (innerWidth * 0.48) / (Math.abs(z.root.x) + Math.abs(C(z.b)) * tipReach),
+    (innerHeight * 0.35) / (Math.abs(z.root.y) + Math.abs(S(z.b)) * tipReach),
   );
   edit.points = points.map((pt) => ({ x: pt.x * scale, y: pt.y * scale }));
   c.save();
   c.translate(r.left + r.width / 2, r.top + r.height / 2);
   c.scale(scale, scale);
+  c.save();
+  c.beginPath();
+  c.setLineDash([2 / scale, 7 / scale]);
+  c.arc(0, 0, q.r * 1.28, 0, TAU);
+  c.strokeStyle = "#63efdb73";
+  c.lineWidth = 1.6 / scale;
+  c.stroke();
+  c.restore();
   creature(q);
+  for (let o of q.o)
+    if ([7, 22, 11, 3].includes(o.k)) {
+      let { tip } = pose(q, o);
+      dot(tip.x, tip.y, 7 / scale, null, "#c89aff", 2 / scale);
+    }
+
   c.save();
   c.setLineDash([5 / scale, 4 / scale]);
   c.beginPath();
@@ -318,13 +361,17 @@ export function paintEditor(p) {
   c.stroke();
   c.restore();
   organ(v, q);
+  dot(z.root.x, z.root.y, 11 / scale, null, "#ffe387", 2 / scale);
+  let end = point(z.root, z.b, tipReach);
+  dot(end.x, end.y, 4 / scale, "#fff2ba", "#805d2c", 1 / scale);
+
   points.forEach((pt, i) => {
     let s = edit.seats[i],
       on = i === edit.index;
     dot(
       pt.x,
       pt.y,
-      (on ? 9 : 6) / scale,
+      (on ? 12 : 7) / scale,
       on ? "#ffdb75" : s.parent ? "#974dff" : "#096960",
       s.parent ? "#eed5ff" : "#baffed",
       1.7 / scale,

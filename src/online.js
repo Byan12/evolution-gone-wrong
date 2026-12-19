@@ -12,7 +12,7 @@ function platform() {
   }
 }
 export const sdk = platform(),
-  version = __DEV__ ? "EGW04D" : "EGW04",
+  version = __DEV__ ? "EGW05D" : "EGW05",
   metrics = {
     up: 0,
     down: 0,
@@ -226,14 +226,20 @@ function valid(r, quick) {
     return "busy";
   if (s.phase === "play" && r.isHost) return "expired";
 }
+let signingIn;
 export async function guest() {
+  if (signingIn) return signingIn;
   if (!sdk) throw Error("offline");
   let nick =
     localStorage.evoNick ||
     pick(["Wobbly", "Turbo", "Tiny", "Cosmic", "Spicy", "Jolly"]) +
       pick(["Krill", "Squid", "Puff", "Blob", "Manta", "Polyp"]) +
       Math.floor(Math.random() * 100);
-  return sdk.auth.ensureSession({ displayName: nick });
+  return (signingIn = sdk.auth
+    .ensureSession({ displayName: nick })
+    .finally(() => {
+      signingIn = null;
+    }));
 }
 async function find(options, signal) {
   let quick = options.quick,

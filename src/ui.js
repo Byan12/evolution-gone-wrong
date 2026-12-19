@@ -32,7 +32,7 @@ export const timer = (n) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 export function menu() {
   return (
-    '<div class="menu"><div class="eyebrow">LIFE UNLEASHED　 /　 0.4</div>' +
+    '<div class="menu"><div class="eyebrow">LIFE UNLEASHED　 /　 0.5</div>' +
     (zh
       ? '<h1 class="zh">失控的<br><b>进化</b></h1>'
       : "<h1>EVOLUTION<br><b>GONE WRONG</b></h1>") +
@@ -115,7 +115,7 @@ export function hud() {
     "</div>" +
     (!guide.skip ? btn("skipGuide", "Skip|跳过引导") : "") +
     (room ? social.hud() : "") +
-    (__DEV__ && !room ? btn("lab", "F2 LAB") : "")
+    ""
   );
 }
 export function result(w, p) {
@@ -213,12 +213,7 @@ export function update(w, p) {
     $("#limit").textContent = room ? Math.ceil(p.timer) + "s" : "";
   if (!$("#hp")) return;
   const until = (p.nextLevel ?? 5.8) - p.age;
-  $("#lv").textContent =
-    "LV " +
-    p.l +
-    (p.xp >= need(p) && until > 0 && !w.boss
-      ? " · " + Math.ceil(until) + "s"
-      : "");
+  $("#lv").textContent = "LV " + p.l;
   $("#hp").textContent =
     (p.shield > 1 ? "◇" + Math.floor(p.shield) + "  " : "") +
     Math.ceil(p.hp) +
@@ -228,19 +223,23 @@ export function update(w, p) {
   $("#xp").style.width = Math.min(100, (p.xp / need(p)) * 100) + "%";
   let boss = w.en.find((e) => e.k === 5);
   $(".clock").innerHTML =
-    timer(w.boss ? w.t : Math.ceil(360 - w.t)) +
+    timer(w.boss ? Math.max(0, w.t - 360) : Math.max(0, Math.ceil(360 - w.t))) +
     "<small>" +
-    (w.event >= 0
-      ? t(events[w.event]) + " " + Math.ceil(w.until - w.t) + "s"
-      : w.when - w.t <= 3 && w.t < 360
-        ? t(events[w.upcoming]) + " · " + Math.ceil(w.when - w.t)
-        : boss
-          ? ""
-          : t(
-              phases[
-                [30, 90, 150, 210, 270, 330, Infinity].findIndex((n) => w.t < n)
-              ],
-            ) + (w.t >= 330 ? " · " + Math.ceil(360 - w.t) + "s" : "")) +
+    (boss
+      ? ""
+      : w.event >= 0
+        ? t(events[w.event]) + " " + Math.ceil(w.until - w.t) + "s"
+        : w.when - w.t <= 3 && w.t < 360
+          ? t(events[w.upcoming]) + " · " + Math.ceil(w.when - w.t)
+          : boss
+            ? ""
+            : t(
+                phases[
+                  [30, 90, 150, 210, 270, 330, Infinity].findIndex(
+                    (n) => w.t < n,
+                  )
+                ],
+              )) +
     "</small>" +
     (boss
       ? "<small>" +
@@ -252,10 +251,7 @@ export function update(w, p) {
         '%"></i></div>'
       : "");
   $("#kills").textContent = t("Kills |击杀 ") + p.kills;
-  $(".kit").textContent = [
-    ...new Set(p.o.map((o) => t(names[o.k]))),
-    ...p.combo.map((i) => t(combos[i])),
-  ].join(" · ");
+  rack(p);
   $(".hint").textContent = !connected
     ? t("Reconnecting…|正在重连…")
     : p.hp <= 0
@@ -363,6 +359,7 @@ export function dialogBody(id, p) {
       "<h2>" +
       species(p) +
       "</h2>" +
+      p.combo.map((i) => t(combos[i])).join(" · ") +
       p.o
         .map(
           (o) =>
@@ -546,4 +543,49 @@ export function exportImage(w, p) {
 export function codexIcons() {
   for (let canvas of document.querySelectorAll("[data-g]"))
     preview(canvas, +canvas.dataset.g);
+}
+
+function rack(p) {
+  const box = $(".kit"),
+    sig = p.combo.join() + "/" + p.o.map((o) => o.k + "." + o.lv).join();
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const stacks = new Map();
+  for (let o of p.o) {
+    let v = stacks.get(o.k) || { k: o.k, n: 0, score: 0 };
+    v.n++;
+    v.score += o.lv;
+    stacks.set(o.k, v);
+  }
+  let icons = [
+    ...p.combo.map((i) => ({ i })),
+    ...[...stacks.values()].sort((a, b) => b.score - a.score),
+  ];
+  box.innerHTML = icons.length
+    ? '<button id="details" aria-label="' +
+      t("Anatomy|身体细节") +
+      '">' +
+      icons
+        .slice(0, 7)
+        .map(({ i, k, n }) =>
+          i != null
+            ? '<i class="comboGlyph" title="' +
+              t(combos[i]) +
+              '">' +
+              "⚙ϟ◉✣✧⬡✲➤❧◌✤☄❖✿◈"[i] +
+              "</i>"
+            : '<i title="' +
+              t(names[k]) +
+              '"><canvas width=160 height=112></canvas>' +
+              (n > 1 ? "<b>" + n + "</b>" : "") +
+              "</i>",
+        )
+        .join("") +
+      "<strong>" +
+      (icons.length > 7 ? "+" + (icons.length - 7) : "⋯") +
+      "</strong></button>"
+    : "";
+  let j = 0;
+  for (let { k } of icons.slice(0, 7))
+    if (k != null) preview(box.querySelectorAll("canvas")[j++], k);
 }

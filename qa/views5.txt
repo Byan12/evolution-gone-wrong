@@ -1,0 +1,6 @@
+menu 14 checked
+en 14 checked
+cards 14 checked
+editor 14 checked
+360 move+dash, rotate, fit and burst PASS
+800 move+dash, rotate, fit and burst PASS

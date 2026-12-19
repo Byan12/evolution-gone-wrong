@@ -1,0 +1,7 @@
+{
+  normal: 0.02398324595514934,
+  off: 0,
+  low: 0.0034340348995480882,
+  state: 'running'
+}
+production F2 pass

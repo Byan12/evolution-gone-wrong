@@ -1,0 +1,24 @@
+life5
+  Duration: 00:00:35.28, start: 0.000000, bitrate: 4436 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1280x720 [SAR 1:1 DAR 16:9], 4272 kb/s, 24 fps, 24 tbr, 12288 tbn (default)
+  Stream #0:1[0x2](eng): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 159 kb/s (default)
+[Parsed_volumedetect_0 @ 0000000000796200] n_samples: 0
+[Parsed_volumedetect_0 @ 0000000000796900] n_samples: 3386880
+[Parsed_volumedetect_0 @ 0000000000796900] mean_volume: -25.7 dB
+[Parsed_volumedetect_0 @ 0000000000796900] max_volume: -4.6 dB
+history5
+  Duration: 00:00:10.27, start: 0.000000, bitrate: 823 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1280x720 [SAR 1:1 DAR 16:9], 655 kb/s, 24 fps, 24 tbr, 12288 tbn (default)
+  Stream #0:1[0x2](eng): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 159 kb/s (default)
+[Parsed_volumedetect_0 @ 00000000006c5a40] n_samples: 0
+[Parsed_volumedetect_0 @ 00000000006c4d40] n_samples: 985152
+[Parsed_volumedetect_0 @ 00000000006c4d40] mean_volume: -32.8 dB
+[Parsed_volumedetect_0 @ 00000000006c4d40] max_volume: -13.8 dB
+coop5
+  Duration: 00:00:12.96, start: 0.000000, bitrate: 2159 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1280x720 [SAR 1:1 DAR 16:9], 1993 kb/s, 24 fps, 24 tbr, 12288 tbn (default)
+  Stream #0:1[0x2](eng): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 157 kb/s (default)
+[Parsed_volumedetect_0 @ 00000000007361c0] n_samples: 0
+[Parsed_volumedetect_0 @ 00000000007356c0] n_samples: 1243136
+[Parsed_volumedetect_0 @ 00000000007356c0] mean_volume: -26.1 dB
+[Parsed_volumedetect_0 @ 00000000007356c0] max_volume: -4.8 dB

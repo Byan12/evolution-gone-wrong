@@ -1292,3 +1292,313 @@ button:active {
     bottom: 18%;
   }
 }
+.kit {
+  max-width: none;
+  top: auto;
+  bottom: max(16px, 3vh);
+  left: max(18px, 3vw);
+}
+.kit #details {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  background: #031425bd;
+  padding: 5px;
+  border-radius: 16px;
+  min-height: 44px;
+}
+.kit i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #164357a0;
+  border: 1px solid #77f8ed48;
+  border-radius: 11px;
+  width: 39px;
+  height: 39px;
+  font-size: 22px;
+  font-style: normal;
+}
+.kit canvas {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.kit b {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font: bold 11px Arial;
+  background: #69ffca;
+  color: #041421;
+  padding: 2px 4px;
+  border-radius: 7px;
+}
+.kit .comboGlyph {
+  background: radial-gradient(#824640, #2d1f41);
+  color: #ffdb91;
+  border-color: #ffd288a8;
+}
+.kit strong {
+  padding: 0 6px;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+  max-width: 36vw;
+}
+.clock small {
+  white-space: normal;
+  line-height: 1.2;
+}
+.clock .bar {
+  width: min(31vw, 390px);
+  height: 10px;
+  margin: 6px auto;
+  border: 1px solid #ffc3a85e;
+}
+#alert {
+  max-width: 65vw;
+  overflow-wrap: anywhere;
+}
+.gene {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      color-mix(in srgb, var(--ink) 19%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(160deg, #102b40fc, #041729f7);
+  border-top: 3px solid var(--tier);
+  --tier: #8ee6d6;
+}
+.gene[data-grade="1"] {
+  --tier: #6dbaff;
+}
+.gene[data-grade="2"] {
+  --tier: #dc9eff;
+}
+.gene[data-grade="3"] {
+  --tier: #ffd17c;
+}
+.gene > small:first-child {
+  color: var(--tier);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+.gene canvas {
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    transparent 0 19px,
+    #a9ffed18 20px,
+    transparent 21px 26px
+  );
+  border-radius: 40%;
+  mask-image: radial-gradient(ellipse, #000 58%, transparent 78%);
+}
+.gene em {
+  border-top: 1px solid #e3fffc29;
+  padding-top: 0.6em;
+  width: 100%;
+  line-height: 1.35;
+}
+.gene:has(.ready) {
+  background: radial-gradient(ellipse at 50% 32%, #695232, #102338 68%);
+  box-shadow: 0 0 24px #e3b85026;
+}
+.overlay.fit {
+  gap: 1.4vh;
+  background: radial-gradient(
+    ellipse at center,
+    #16485a5e,
+    #05142855 48%,
+    #020e1dab 85%
+  );
+}
+.fit .editor {
+  height: 62vh;
+  width: min(94vw, 114vh);
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+}
+.fit h3 {
+  margin: 0;
+}
+#socket {
+  color: #b8fce1;
+}
+@media (pointer: coarse), (max-width: 800px) {
+  .kit {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .kit i {
+    width: 29px;
+    height: 29px;
+    font-size: 18px;
+  }
+  .kit #details {
+    gap: 3px;
+    padding: 3px;
+  }
+  .kit b {
+    font-size: 10px;
+  }
+  .kit strong {
+    padding: 0 3px;
+  }
+  .clock small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 480px) {
+  .fit .editor {
+    height: 54vh;
+  }
+  .gene em {
+    padding-top: 2px;
+  }
+  .kit {
+    bottom: 4px;
+  }
+  .kit i {
+    width: 24px;
+    height: 24px;
+  }
+  .hint:not(:empty) {
+    bottom: 16%;
+  }
+  #skipGuide {
+    bottom: 26%;
+  }
+}
+@media (orientation: portrait) {
+  .kit {
+    top: auto;
+    bottom: 5px;
+  }
+  .controls {
+    bottom: 9%;
+  }
+  .fit .editor {
+    height: 49vh;
+  }
+  .gene em {
+    padding-top: 0.15em;
+  }
+  .gene canvas {
+    mask-image: none;
+  }
+  .clock {
+    max-width: 31vw;
+  }
+}
+#history:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse, #104051 0%, #061c32 45%, #020d1d 90%);
+  pointer-events: auto;
+  z-index: 12;
+  text-align: center;
+  padding: 12px;
+  gap: 1vh;
+}
+#history h2 {
+  letter-spacing: 0.06em;
+  color: #c0ffee;
+  font-size: clamp(22px, 4vh, 46px);
+  margin: 0;
+}
+#history small {
+  color: #79cdbd;
+  letter-spacing: 0.1em;
+}
+#history canvas {
+  width: min(100vw, 115vh);
+  height: min(55vh, 65vw);
+  object-fit: contain;
+  min-height: 0;
+}
+#history strong {
+  font-size: clamp(14px, 2.2vh, 23px);
+  color: #fff3bc;
+}
+#stages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  max-width: 96vw;
+}
+#stages button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+#stages .active,
+#replay {
+  background: #a6ffde;
+  color: #052737;
+}
+#history nav {
+  display: flex;
+  gap: 6px;
+  margin-top: 1vh;
+}
+#playHistory {
+  position: fixed;
+  right: 3%;
+  bottom: 3%;
+  z-index: 4;
+}
+#history[hidden] {
+  display: none;
+}
+body:has(#history:not([hidden])) output,
+body:has(#history:not([hidden])) #playHistory {
+  display: none;
+}
+@media (max-width: 800px) {
+  #playHistory {
+    top: 2%;
+    right: 2%;
+    bottom: auto;
+    font-size: 11px;
+  }
+  #history nav button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 455px) {
+  #history small {
+    display: none;
+  }
+  #history nav button {
+    padding: 6px 12px;
+  }
+  #stages button {
+    padding: 4px 7px;
+  }
+}
+canvas#sea {
+  width: 100%;
+  height: 100%;
+}
+#mates small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 130px;
+}
+#history {
+  isolation: isolate;
+}
+#history button {
+  touch-action: manipulation;
+}

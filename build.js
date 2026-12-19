@@ -17,6 +17,7 @@ console.log(outdir, "ready");
 if (dev) fs.copyFileSync("gallery.html", ".dev/gallery.html");
 if (dev)
   for (let [name, version, heading] of [
+    ["focus", "05", "## V0.5"],
     ["chaos", "03", "## 怎样试玩"],
     ["life", "04", "## 10 · 验收"],
   ]) {

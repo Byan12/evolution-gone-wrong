@@ -121,6 +121,17 @@ function tentacle(o, p, z, electric, phase) {
       pt.y = prev.y + ((pt.y - prev.y) * limit) / dis;
     }
     if (i === 11) Object.assign(pt, target);
+    if (quality() === 2) {
+      let off = 1.9 * scale * S(f * 17 - phase * 3);
+      line(
+        prev.x,
+        prev.y,
+        pt.x + S(b) * off,
+        pt.y - C(b) * off,
+        "#befffe",
+        scale * (0.7 + 0.45 * S(phase * 6 - i)),
+      );
+    }
     let r = (8 - 6 * f) * scale,
       col = electric ? "#77eaff" : "#d0a1ff";
     line(prev.x, prev.y, pt.x, pt.y, col + "82", r * 2);
@@ -554,6 +565,62 @@ function tint(p) {
       .join("")
   );
 }
+// Refract a scrolling cytoplasm texture in strips, avoiding GPU readback.
+let tissue;
+function refract(t, ink) {
+  if (!tissue) {
+    tissue = document.createElement("canvas");
+    tissue.width = tissue.height = 192;
+    const b = tissue.getContext("2d");
+    for (let i = 0; i < 54; i++) {
+      b.beginPath();
+      for (let x = 0; x < 192; x += 3)
+        b.lineTo(
+          x,
+          i * 4 -
+            12 +
+            Math.sin(x / 19 + i * 0.19) * 10 +
+            Math.sin(x / 8 + i * 0.32) * 3,
+        );
+      b.strokeStyle = i % 5 ? "#81e8ef5b" : "#f8ecc9ac";
+      b.lineWidth = i % 5 ? 0.85 : 2;
+      b.stroke();
+    }
+  }
+  c.save();
+  c.rotate(t * 0.13);
+  c.globalAlpha *= 0.44;
+  for (let i = 0; i < 24; i++) {
+    let y = i / 12 - 1,
+      edge = y * y;
+    c.drawImage(
+      tissue,
+      13 + 9 * S(y * 5 + t) + edge * 13,
+      11 + i * 7 + 6 * C(t + y * 3),
+      162 - edge * 22,
+      8,
+      -1,
+      y,
+      2,
+      0.087,
+    );
+  }
+  c.restore();
+}
+export function outline(p, zoom) {
+  c.save();
+  c.translate(p.x, p.y);
+  c.beginPath();
+  for (let i = 0; i < 48; i++) {
+    let a = (i * TAU) / 48,
+      r = p.r * contour(p, a, now + p.x * 0.001) + 2 / zoom;
+    c.lineTo(C(a) * r, S(a) * r);
+  }
+  c.closePath();
+  fill(null, "#041f32", 4 / zoom);
+  fill(null, p.hp < p.max * 0.27 ? "#ffce90" : "#a7ffec", 2 / zoom);
+  c.restore();
+}
 export function creature(p, hero = false) {
   let t = now + p.x * 0.001,
     r = p.r,
@@ -630,6 +697,39 @@ export function creature(p, hero = false) {
   );
   c.save();
   c.clip();
+  if (quality() === 2) {
+    refract(t, ink);
+    // Grazing view angles transmit less light along the membrane.
+    membrane(1);
+    fill(
+      radial(
+        0,
+        0,
+        1.13,
+        "#ffffff00",
+        "#ffffff00",
+        "#ffffff00",
+        "#ffffff00",
+        ink + "22",
+        "#cdfaff9a",
+      ),
+      null,
+    );
+    for (let o of p.o)
+      if (!o.parent) {
+        let a = p.a + p.spin + o.a;
+        oval(
+          0.81 * C(a),
+          0.81 * S(a),
+          0.31,
+          0.122,
+          a,
+          genes[o.k].color + "55",
+          "#d6fff84a",
+          0.012,
+        );
+      }
+  }
   for (let i = 0; i < (hero ? 113 : 14 + quality() * 5); i++) {
     let a = i * 2.399 + t * 0.14 * S(i),
       d = 0.27 + 0.67 * (((i * 47) % 101) / 101),
@@ -833,15 +933,56 @@ export function preview(el, k) {
   c = el.getContext("2d");
   c.clearRect(0, 0, 160, 112);
   c.translate(0, 0);
+  let cycle = (now * 0.78) % 1,
+    fire = Math.max(0, 1 - Math.abs(cycle - 0.46) * 5);
   let p = { x: 32, y: 56, a: 0, r: 28, age: now, spin: 0, m: [], combo: [] };
   glow(68, 56, 70, genes[k]?.color || "#97ffc8", 0.34);
   if (k < 24) {
-    dot(32, 56, 24, "#14555d", "#64f4d8", 2);
+    let ink = genes[k].color;
+    dot(
+      32,
+      56,
+      24,
+      radial(28, 51, 31, "#39837f", "#103142", ink),
+      "#64f4d8",
+      1.5,
+    );
+    dot(32, 56, 17, null, ink + "92", 1.2);
+    dot(32, 56, 8, "#fa8d89", "#ffd8ab");
+    if ([4, 5, 13, 14, 15, 18, 20].includes(k) && cycle > 0.46) {
+      let u = (cycle - 0.46) / 0.54;
+      if (k === 4) {
+        for (let j = 0; j < 4; j++)
+          line(
+            80 + j * 17,
+            56 + S(j + now * 10) * 7,
+            97 + j * 17,
+            56 + S(j + 1 + now * 10) * 7,
+            ink,
+            2,
+          );
+      } else
+        dot(
+          82 + u * 69,
+          56 - S(u * PI) * 10,
+          5.5 * (1 - u * 0.45),
+          ink,
+          "#fff",
+        );
+    }
+
     organ(
       {
         id: k,
         k,
-        g: k === 3 ? 0.66 : k === 12 ? 0.98 : 1.2 + 0.06 * S(now * 3),
+        pulse: fire * 0.28,
+        cd: Math.abs(cycle - 0.36),
+        g:
+          k === 3
+            ? 0.45 + 0.26 * fire
+            : k === 12
+              ? 0.98
+              : 1.14 + 0.06 * S(now * 3) + 0.13 * fire,
         a: 0,
         d: 0,
         lv: 1,
@@ -874,10 +1015,13 @@ export function remote(q) {
     if (atlas.size >= 6) atlas.delete(atlas.keys().next().value);
     let el = document.createElement("canvas");
     el.width = el.height = 480;
-    r = { el, t: -1 };
+    r = { el, t: -1, offset: atlas.size / 6 };
     atlas.set(q.id, r);
   }
-  if (now - r.t > 0.087 || r.n !== q.o.length) {
+  if (
+    Math.floor(now * 8 + r.offset) !== Math.floor(r.t * 8 + r.offset) ||
+    r.n !== q.o.length
+  ) {
     let ctx = c;
     c = r.el.getContext("2d");
     c.clearRect(0, 0, 480, 480);

@@ -1,3 +1,4 @@
+import * as historyView from "./history.js";
 import { inspect } from "./scene.js";
 import * as social from "./social.js";
 import { networkLab } from "./networkLab.js";
@@ -7,7 +8,7 @@ import { spawn as testSpawn, food as testFood, world, step } from "./world.js";
 import { PI, h, delta } from "./genes.js";
 import { zh, t, swap, combos } from "./text.js";
 import { c, W, H, time, resize } from "./paint.js";
-import { scene, effect, showcase, camera } from "./scene.js";
+import { dissolve, scene, effect, showcase, camera } from "./scene.js";
 import {
   seen,
   options,
@@ -160,6 +161,7 @@ document.addEventListener("click", async (e) => {
   if (!id) return;
   unlock();
   sound("click");
+  if (historyView.action(id)) return;
   let p = player();
   let match = id.match(/^(vote|plan|trade|upgrade|ping)(\d+)$/);
   if (match) {
@@ -229,9 +231,7 @@ document.addEventListener("click", async (e) => {
     case "quick":
       connect({ quick: true });
       break;
-    case "netlab":
-      lab();
-      break;
+
     case "auto":
     case "unlink":
     case "wake":
@@ -320,9 +320,7 @@ document.addEventListener("click", async (e) => {
         toast(location.href);
       }
       break;
-    case "lab":
-      lab();
-      break;
+
     case "undo":
       edit.k = -1;
       break;
@@ -393,7 +391,7 @@ window.onkeydown = (e) => {
     if (!dialog) open("signals");
     return;
   }
-  if (e.code === "F2" && __DEV__) {
+  if (__DEV__ && e.code === "F2") {
     e.preventDefault();
     lab();
     return;
@@ -622,9 +620,12 @@ function render(w, p) {
   if (next === "choose" || next === "edit")
     ui.overlay(p, install, () => toast("Aim for a socket|请指向膜上的挂点"));
   else $("#ui").innerHTML = next === "play" ? ui.hud() : ui[next](w, p);
+  if (next === "result")
+    $("#ui").insertAdjacentHTML("beforeend", historyView.markup());
   uiTime = 0;
 }
-let uiTime = 0;
+let uiTime = 0,
+  lastMeal = -1;
 function frame(ms) {
   const dt = Math.min(0.1, (ms - then) / 1000);
   then = ms;
@@ -643,6 +644,12 @@ function frame(ms) {
   score(w, p);
   if (w && p) {
     track(w, p);
+    if (p.meal && lastMeal !== p.meal.t) {
+      lastMeal = p.meal.t;
+      sound("devour");
+      if (p.meal.first)
+        toast("First prey · Energy absorbed|首次捕食 · 能量回流");
+    }
     if (!w.result) {
       if (!p.choices.length && !dialog) input(w);
       else net.input(w, 0, 0, false, false);
@@ -685,24 +692,14 @@ function frame(ms) {
       w.fx.length = 0;
     }
   }
+  if (w && p) historyView.record(w, p);
   render(w, p);
   if (!w) showcase();
   else if (w.result) {
-    showcase(p);
-    if (w.result === "win" && !opt.flash && ms - victoryAt < 1250) {
-      let f = Math.max(0, (ms - victoryAt) / 1250);
-      c.save();
-      c.globalAlpha = (1 - f) * opt.intensity;
-      c.translate(W * (W / H < 1 ? 0.51 : 0.72), H * 0.47);
-      for (let i = 0; i < 36; i++) {
-        let a = i * 2.4,
-          d = (1 - (1 - f) ** 3) * (115 + i * 11);
-        c.beginPath();
-        c.arc(Math.cos(a) * d, Math.sin(a) * d, 2 + (i % 6), 0, PI * 2);
-        c.fillStyle = i % 2 ? "#fff6ab" : "#8dfbe2";
-        c.fill();
-      }
-      c.restore();
+    if (!historyView.show(ms)) {
+      if (w.remains && ms - victoryAt < 1150) {
+        dissolve(w.remains, Math.max(0, (ms - victoryAt) / 1150));
+      } else showcase(p);
     }
     if (w.team) social.photo(w);
     else if ($("#score"))

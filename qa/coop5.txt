@@ -1,0 +1,30 @@
+2 private independent PASS
+3 distinct builds + motion PASS
+5 single pickup [ [ 1, 6.0606060606060606 ], [ 0, 4.848484848484849 ] ]
+5 single pickup [ [ 1, 6.061 ], [ 0, 4.848 ] ]
+4/5 [
+  false,
+  [ 16, 0, 2, 9.090909090909092 ],
+  [ 15, 1, 2, 8.363636363636363 ]
+]
+4/5 [ false, [ 16, 0, 2, 9.091 ], [ 15, 1, 2, 8.364 ] ]
+6 toxic storm PASS
+7 rescue PASS
+8 exchange PASS
+9 vote PASS 7
+10 catchup PASS
+12 reconnect PASS
+11 migration PASS
+nodes [
+  361.79999999999836,
+  [
+    [ 4144.793584515585, 3, undefined ],
+    [ 160.92000000000002, undefined, 1 ],
+    [ 200, undefined, 2 ],
+    [ 189, undefined, 3 ]
+  ]
+]
+13 victory PASS
+15 rematch PASS
+14 loss PASS
+16 localized Extinction Event 物种灭绝
