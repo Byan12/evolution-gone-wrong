@@ -241,6 +241,25 @@ export async function guest() {
       signingIn = null;
     }));
 }
+export async function publicRooms() {
+  await guest();
+  const prefix = version + " · ";
+  return (await sdk.rooms.listPublic())
+    .filter(
+      (v) => v.isPublic && v.name?.startsWith(prefix) && v.playerCount > 0,
+    )
+    .map((v) => ({
+      ...v,
+      title: v.name.slice(prefix.length),
+      full: v.playerCount >= v.maxPlayers,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.full) - Number(b.full) ||
+        b.playerCount - a.playerCount ||
+        a.roomCode.localeCompare(b.roomCode),
+    );
+}
 async function find(options, signal) {
   let quick = options.quick,
     session = await guest(),

@@ -1602,3 +1602,147 @@ canvas#sea {
 #history button {
   touch-action: manipulation;
 }
+dialog:has(.directory) {
+  width: 760px;
+  padding: clamp(15px, 3vw, 32px);
+  background:
+    radial-gradient(ellipse at 80% -30%, #105558, transparent 65%), #061f32;
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+.directory header,
+.directory footer,
+.entryCode,
+.listHead,
+.roomEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.directory h2 {
+  margin: 0;
+  font-size: 1.9em;
+}
+.directory header small {
+  letter-spacing: 0.13em;
+  color: #82ffe1;
+}
+.directory button {
+  margin: 0;
+  flex: none;
+  padding: 0.6em 1em;
+}
+.entryCode {
+  margin: 1.35em 0 1em;
+  padding: 0.4em;
+  border-radius: 16px;
+  background: #00142288;
+  border: 1px solid #6ab9c23d;
+}
+.entryCode input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.55em 0.75em;
+}
+.entryCode input::placeholder {
+  color: #89abb9;
+}
+.listHead span,
+.directory button.plain {
+  color: #82ebd4;
+}
+#roomResults {
+  min-height: 8em;
+  max-height: 38dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0.45em 0 1em;
+}
+.roomEntry,
+.emptyRooms {
+  border: 1px solid #75e2da2e;
+  background: #10384b99;
+  border-radius: 17px;
+  padding: 1em;
+  margin-bottom: 7px;
+}
+.roomTitle {
+  flex: 1;
+  min-width: 0;
+}
+.roomTitle strong,
+.directory small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.directory small,
+.emptyRooms p {
+  color: #9bc1cf;
+}
+.directory footer small {
+  white-space: normal;
+}
+.roomEntry span {
+  font-variant-numeric: tabular-nums;
+}
+.colony {
+  display: grid;
+  grid-template-columns: repeat(2, 8px);
+  gap: 4px;
+  padding: 0.65em;
+  border-radius: 50%;
+  background: #06333c;
+}
+.colony i {
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  border: 1px solid #68cac6a1;
+}
+.colony .occupied {
+  background: #82ffe1;
+  box-shadow: 0 0 8px #70ffcb80;
+}
+.emptyRooms {
+  text-align: center;
+  padding: 2em 0.6em;
+}
+.emptyRooms p {
+  margin: 0.4em 0 0;
+  font-size: 0.9em;
+}
+@media (max-width: 530px) {
+  .directory .colony {
+    display: none;
+  }
+  .directory button {
+    padding: 0.6em 0.76em;
+  }
+  .roomEntry {
+    padding: 0.86em 0.72em;
+    gap: 8px;
+  }
+  .directory h2 {
+    font-size: 1.55em;
+  }
+  .directory header small {
+    font-size: 0.67em;
+  }
+}
+@media (max-height: 520px) {
+  #roomResults {
+    max-height: none;
+    min-height: 0;
+  }
+  .entryCode {
+    margin: 0.45em 0;
+  }
+  .directory header small {
+    display: none;
+  }
+}

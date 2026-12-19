@@ -73,14 +73,14 @@ export function form(id) {
       btn("create", "Create|创建", "main")
     );
   if (id === "online")
-    return (
-      "<h2>" +
-      t("Join Room|加入房间") +
-      '</h2><input id=code maxlength=12 placeholder="' +
-      t("Room code|房间码") +
-      '">' +
-      btn("join", "Join|加入", "main")
-    );
+    return `<section class="directory">
+<header><div><small>CO-OP　/　2 – 6</small><h2>${t("Room lobby|房间大厅")}</h2></div>
+${btn("publicCreate", "+ Public room|＋ 创建公开房", "main")}</header>
+<div class="entryCode"><input id="code" aria-label="${t("Room code|房间码")}" maxlength="12" autocomplete="off" placeholder="${t("Enter a room code|输入房间码，加入指定房间")}">${btn("join", "Join|加入")}</div>
+<div class="listHead"><strong>${t("Public rooms|公开房间")} <span id="roomCount"></span></strong>${btn("refreshRooms", "↻ Refresh|↻ 刷新", "plain")}</div>
+<div id="roomResults" aria-live="polite"></div>
+<footer><small id="listInfo"></small>${btn("hallQuick", "Quick play →|快速匹配 →", "plain")}</footer>
+</section>`;
   if (id === "leader")
     return (
       "<h2>" +
@@ -535,4 +535,53 @@ export function photo(w) {
       ? "Score submitted|成绩已提交"
       : "Local results|本地结算",
   );
+}
+
+export async function refreshRooms() {
+  const target = $("#roomResults"),
+    button = $("#refreshRooms");
+  if (!target || button.disabled || document.hidden) return;
+  button.disabled = true;
+  if (!target.children.length)
+    target.textContent = t("Searching…|正在获取公开房间…");
+  let timeout;
+  try {
+    const rooms = await Promise.race([
+      net.publicRooms(),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(Error("timeout")), 9000);
+      }),
+    ]);
+    if (!target.isConnected) return;
+    $("#roomCount").textContent = rooms.length;
+    const list =
+      rooms
+        .map(
+          (r, i) => `<div class="roomEntry">
+ <div class="colony" aria-hidden="true">${Array.from({ length: Math.min(r.maxPlayers, 6) }, (_, j) => '<i class="' + (j < r.playerCount ? "occupied" : "") + '"></i>').join("")}</div>
+ <div class="roomTitle"><strong>${escape(r.title)}</strong><small>#${escape(r.roomCode)}</small></div>
+ <span>${r.playerCount} / ${r.maxPlayers}</span>
+ <button id="enterRoom${i}" data-code="${escape(r.roomCode)}" ${r.full ? "disabled" : 'class="main"'}>${t(r.full ? "Full|已满" : "Join|加入")}</button></div>`,
+        )
+        .join("") ||
+      `<div class="emptyRooms"><strong>${t("No public rooms yet|暂时没有公开房间")}</strong><p>${t("Create one for others to join, or try quick play.|创建公开房等待队友，或直接快速匹配。")}</p></div>`;
+    if (target.lastList !== list) {
+      target.innerHTML = list;
+      target.lastList = list;
+    }
+    $("#listInfo").textContent = t(
+      "Updates every 8s · Join to check eligibility|每 8 秒更新 · 进入时确认能否中途加入",
+    );
+  } catch {
+    if (!target.isConnected) return;
+    target.lastList = "";
+    target.textContent = t(
+      "Unable to load rooms. Refresh or use a room code.|房间列表加载失败，请刷新或输入房间码。",
+    );
+    $("#roomCount").textContent = "";
+    $("#listInfo").textContent = t("Network unavailable|网络暂不可用");
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+  }
 }

@@ -1,3 +1,4 @@
+import { adapt } from "./depth.js";
 import * as historyView from "./history.js";
 import { inspect } from "./scene.js";
 import * as social from "./social.js";
@@ -56,12 +57,15 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($("output").textContent = ""), 2200);
 }
+let roomTimer;
 function close() {
+  clearInterval(roomTimer);
   dialog = "";
   modal.close();
   modal.innerHTML = "";
 }
 function open(id) {
+  clearInterval(roomTimer);
   dialog = id;
   modal.innerHTML =
     id === "connecting"
@@ -71,6 +75,10 @@ function open(id) {
         : ui.dialogBody(id, player());
   modal.showModal();
   modal.scrollTop = 0;
+  if (id === "online") {
+    social.refreshRooms();
+    roomTimer = setInterval(social.refreshRooms, 8000);
+  }
   if (id === "codex") ui.codexIcons();
   resetInput();
 }
@@ -100,6 +108,7 @@ function failure(s = "") {
     (retryCode
       ? btn("retry", "Retry|重新连接", "main")
       : btn("quick", "Retry|重新匹配", "main")) +
+    btn("online", "Room lobby|房间大厅") +
     btn("createRoom", "Create room|创建房间") +
     btn("solo", "Solo|单机") +
     btn("home", "Home|返回主菜单");
@@ -162,6 +171,10 @@ document.addEventListener("click", async (e) => {
   unlock();
   sound("click");
   if (historyView.action(id)) return;
+  if (id.startsWith("enterRoom") && dialog === "online") {
+    connect({ code: e.target.closest("button").dataset.code });
+    return;
+  }
   let p = player();
   let match = id.match(/^(vote|plan|trade|upgrade|ping)(\d+)$/);
   if (match) {
@@ -228,6 +241,15 @@ document.addEventListener("click", async (e) => {
     case "retry":
       connect({ code: retryCode });
       break;
+    case "publicCreate":
+      open("createRoom");
+      $("#opt0").checked = true;
+      $("#roomName").select();
+      break;
+    case "refreshRooms":
+      social.refreshRooms();
+      break;
+    case "hallQuick":
     case "quick":
       connect({ quick: true });
       break;
@@ -310,6 +332,7 @@ document.addEventListener("click", async (e) => {
     case "join": {
       let code = $("#code").value.trim().toUpperCase();
       if (code) connect({ code });
+      else $("#code").focus();
       break;
     }
     case "copy":
@@ -385,6 +408,11 @@ window.onblur = resetInput;
 document.onvisibilitychange = resetInput;
 window.onkeydown = (e) => {
   unlock();
+  if (e.target.id === "code" && e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    $("#join").click();
+    return;
+  }
   if (["INPUT", "SELECT"].includes(e.target.tagName)) return;
   if (e.code === "Tab" && room && screen === "play") {
     e.preventDefault();
@@ -628,17 +656,22 @@ let uiTime = 0,
   lastMeal = -1;
 function frame(ms) {
   const dt = Math.min(0.1, (ms - then) / 1000);
+  if (then && adapt(ms - then, !!(round?.team && round.size > 3))) resize();
   then = ms;
   time(ms / 1000);
   slow -= dt;
   shock = Math.max(0, shock - dt * 24);
   net.poll();
-  if ($("#matchTime"))
-    $("#matchTime").textContent =
-      Math.floor((ms - searchStart) / 1000) +
+  const matchTime = $("#matchTime");
+  if (matchTime) {
+    const message =
+      Math.max(0, Math.floor((ms - searchStart) / 1000)) +
       "s　 ·　" +
       net.members().length +
-      " / 4";
+      " / " +
+      (net.settings.max || 6);
+    if (matchTime.textContent !== message) matchTime.textContent = message;
+  }
   const w = game(),
     p = player();
   score(w, p);

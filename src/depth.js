@@ -1,11 +1,47 @@
 import { opt } from "./audio.js";
-let pressure = false;
-export function loadLevel(dense) {
+// Adapt to measured frame delivery, including browsers using software rasterization.
+let tier = 3,
+  pressure = false,
+  elapsed = 0,
+  samples = 0,
+  steady = 0,
+  lastMode;
+export function adapt(ms, dense) {
+  const previous = budget();
   pressure = dense;
+  if (lastMode !== opt.quality) {
+    lastMode = opt.quality;
+    tier = innerWidth < 900 ? 2 : 3;
+    elapsed = samples = steady = 0;
+  }
+  if (opt.quality === "auto" && !document.hidden && ms > 0 && ms < 1000) {
+    elapsed += ms;
+    samples++;
+    if (elapsed >= 600) {
+      const mean = elapsed / samples;
+      if (mean > 21) {
+        tier = Math.max(0, tier - (mean > 44 ? 2 : 1));
+        steady = 0;
+      } else if (mean < 17.5 && !dense) {
+        steady += elapsed;
+        if (steady > 10000) {
+          tier = Math.min(3, tier + 1);
+          steady = 0;
+        }
+      } else steady = 0;
+      elapsed = samples = 0;
+    }
+  }
+  return previous !== budget();
 }
+export function budget() {
+  return opt.quality === "auto" && tier === 0 ? 0 : quality() + 1;
+}
+
+const modes = { low: 0, medium: 1, high: 2 };
 export const quality = () =>
-  ({ low: 0, medium: 1, high: 2 })[opt.quality] ??
-  (pressure ? 0 : innerWidth < 900 ? 1 : 2);
+  modes[opt.quality] ??
+  (pressure ? 0 : Math.min(innerWidth < 900 ? 1 : 2, Math.max(0, tier - 1)));
 const tiles = [];
 function kelp(i) {
   if (tiles[i]) return tiles[i];

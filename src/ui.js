@@ -42,7 +42,7 @@ export function menu() {
     btn("quick", "Quick Play|快速匹配", "main") +
     btn("solo", "Solo Survival|单人生存", "single") +
     btn("createRoom", "Create Room|创建房间") +
-    btn("online", "Join Room|加入房间") +
+    btn("online", "Room Lobby|房间大厅") +
     btn("leader", "Leaderboard|排行榜") +
     btn("codex", "Evolution Codex|进化图鉴") +
     '</div></div><div class="top">' +
@@ -341,19 +341,7 @@ export function dialogBody(id, p) {
       btn("tutorial", "Restart tips|重新开启引导") +
       btn("recipes", "Recipes|组合配方") +
       (p ? btn("home", "Quit|退出") : "");
-  } else if (id === "online")
-    html =
-      "<h2>" +
-      t("Co-op test|联机测试") +
-      "</h2><p>" +
-      t("One shared ocean. No account needed.|共享海域，无需注册。") +
-      "</p>" +
-      btn("create", "Create room|创建房间", "main") +
-      '<hr><input id="code" maxlength="10" placeholder="' +
-      t("Room code|房间码") +
-      '">' +
-      btn("join", "Join|加入");
-  else if (id === "codex") html = codex();
+  } else if (id === "codex") html = codex();
   else if (id === "details")
     html =
       "<h2>" +

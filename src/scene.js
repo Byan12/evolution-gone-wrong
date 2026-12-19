@@ -1,5 +1,5 @@
-import { outline, sprite, remote, resize } from "./paint.js";
-import { depth, quality, loadLevel } from "./depth.js";
+import { outline, sprite, remote, onLayer } from "./paint.js";
+import { depth, quality } from "./depth.js";
 import { phrases } from "./social.js";
 import { t, combos, names } from "./text.js";
 import {
@@ -41,7 +41,38 @@ const dust = range(360).map((i) => [
 ]);
 const mod = (x, m) => ((x % m) + m) % m;
 export const camera = { x: 0, y: 0, z: 1 };
+const water = document.createElement("canvas"),
+  layer = water.getContext("2d", { alpha: false });
+let painted = -1,
+  prevQuality = -1,
+  bgX = 0,
+  bgY = 0;
 export function sea(x, y, noise = 0) {
+  const q = quality(),
+    scale = Math.min(1, [440, 720, 1050][q] / Math.max(W, H));
+  const width = Math.max(1, Math.round(W * scale)),
+    height = Math.max(1, Math.round(H * scale));
+  if (
+    water.width !== width ||
+    water.height !== height ||
+    prevQuality !== q ||
+    now - painted >= 1 / [8, 14, 24][q] ||
+    Math.abs(x - bgX) + Math.abs(y - bgY) > 130
+  ) {
+    if (water.width !== width || water.height !== height) {
+      water.width = width;
+      water.height = height;
+    }
+    layer.setTransform(width / W, 0, 0, height / H, 0, 0);
+    onLayer(layer, () => paintWater(x, y, noise));
+    painted = now;
+    prevQuality = q;
+    bgX = x;
+    bgY = y;
+  }
+  c.drawImage(water, 0, 0, W, H);
+}
+function paintWater(x, y, noise) {
   let g = c.createLinearGradient(0, 0, W * 0.76, H);
   g.addColorStop(0, "#073846");
   g.addColorStop(0.42, "#051c34");
@@ -416,7 +447,9 @@ function effects(opt, p, noise) {
         c.fillStyle = "#fff";
         c.fillText(v.n, x + 6, y - a * 49);
       }
-      let n = Math.ceil((k === "burst" ? 14 : 5) * opt.intensity);
+      let n = Math.ceil(
+        (k === "burst" ? 14 : 5) * opt.intensity * (quality() === 0 ? 0.55 : 1),
+      );
       for (let j = 0; j < n; j++) {
         let d = (12 + j * 4) * a;
         dot(x + d * C(j * 2.4), y + d * S(j * 2.4), 4 * (1 - a), v.c);
@@ -425,7 +458,7 @@ function effects(opt, p, noise) {
     c.globalAlpha = 1;
   }
 }
-let lastQuality = -1;
+
 export function scene(w, p, opt, dbg = {}, shake = 0) {
   let m = camera,
     dense = w.team && w.size > 3;
@@ -445,11 +478,6 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     1,
   );
   const dusk = clamp((w.t - 348) / 12, 0, 1);
-  loadLevel(dense);
-  if (lastQuality !== quality()) {
-    lastQuality = quality();
-    resize();
-  }
   if (dense && particles.length > 52)
     particles.splice(0, particles.length - 52);
   m.x += (p.x - m.x) * 0.15;
@@ -735,7 +763,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       }
       if (
         q.id !== p.id &&
-        (dense || noise > 0.48) &&
+        (dense || noise > 0.48 || quality() === 0) &&
         !q.o.some((o) => o.parent)
       )
         remote(q);
@@ -981,7 +1009,6 @@ for (let [k, a] of [
   o.g = 1;
 }
 export function showcase(p = specimen) {
-  loadLevel(false);
   sea(now * 8, 0);
   if (p === specimen) {
     let phase = Math.floor(now / 9) % 3;

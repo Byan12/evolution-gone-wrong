@@ -1,4 +1,4 @@
-import { quality } from "./depth.js";
+import { quality, budget } from "./depth.js";
 import {
   PI,
   TAU,
@@ -17,25 +17,40 @@ import {
   clamp,
 } from "./genes.js";
 export const canvas = document.querySelector("#sea");
-export let c = canvas.getContext("2d"),
+export let c = canvas.getContext("2d", { alpha: false }),
   W,
   H,
   now = 0;
 export function resize() {
   W = innerWidth;
   H = innerHeight;
+  const level = budget();
   const d = Math.min(
     devicePixelRatio,
-    [1, 1.35, 1.7][quality()],
-    [1152, 1600, 2100][quality()] / W,
-    Math.sqrt(2600000 / (W * H)),
+    [1, 1, 1.25, 1.7][level],
+    [840, 1152, 1600, 2100][level] / Math.max(W, H),
+    Math.sqrt([410000, 800000, 1460000, 2600000][level] / (W * H)),
   );
-  canvas.width = W * d;
-  canvas.height = H * d;
-  c.setTransform(d, 0, 0, d, 0, 0);
+  if (
+    canvas.width !== Math.floor(W * d) ||
+    canvas.height !== Math.floor(H * d)
+  ) {
+    canvas.width = W * d;
+    canvas.height = H * d;
+  }
+  c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 }
 resize();
 addEventListener("resize", resize);
+export function onLayer(layer, paint) {
+  const main = c;
+  try {
+    c = layer;
+    paint();
+  } finally {
+    c = main;
+  }
+}
 export function time(t) {
   now = t;
 }
@@ -672,7 +687,7 @@ export function creature(p, hero = false) {
   c.save();
   c.translate(p.x, p.y);
   c.scale(r, r);
-  let N = hero ? 88 : [24, 36, 52][quality()];
+  let N = hero ? [44, 64, 88][quality()] : [24, 36, 52][quality()];
   let pts = range(N).map((i) => {
     let a = (i * TAU) / N,
       n = contour(p, a, t);
@@ -730,7 +745,11 @@ export function creature(p, hero = false) {
         );
       }
   }
-  for (let i = 0; i < (hero ? 113 : 14 + quality() * 5); i++) {
+  for (
+    let i = 0;
+    i < (hero ? [36, 68, 113][quality()] : 14 + quality() * 5);
+    i++
+  ) {
     let a = i * 2.399 + t * 0.14 * S(i),
       d = 0.27 + 0.67 * (((i * 47) % 101) / 101),
       x = C(a) * d,
