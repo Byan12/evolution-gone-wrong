@@ -1,3 +1,4 @@
+import {depth,quality} from "./depth.js";
 import { phrases } from "./social.js";
 import { t } from "./text.js";
 import {
@@ -83,7 +84,7 @@ export function sea(x, y) {
     fill(null, "#06183640", 9);
   }
   c.restore();
-  for (let i = 0; i < dust.length; i++) {
+  for (let i = 0; i < [45,110,205][quality()]; i++) {
     let [u, v, d] = dust[i],
       px = mod(u * (W + 260) - x * d * 0.38 + now * d * 5, W + 260) - 130,
       py =
@@ -91,7 +92,7 @@ export function sea(x, y) {
           v * (H + 260) - y * d * 0.38 - now * d * 7 + 15 * S(now * 0.47 + i),
           H + 260,
         ) - 130;
-    if (i < 18) {
+    if (i < 6) {
       let r = 14 + d * 64;
       glow(px, py, r * 1.65, i % 2 ? "#05bfbc" : "#667bff", 0.15);
       dot(px, py, r * 0.68, "#65b8f009", "#9bffe516", r * 0.08);
@@ -105,6 +106,7 @@ export function sea(x, y) {
     } else if (i < 58) glow(px, py, d * 14 + 3, "#59fff7", 0.53);
     else dot(px, py, d * 1.92, "#a4f4fa69");
   }
+ depth(c,x,y,W,H,now)
 }
 const palette = [
   "#55f7ab",
@@ -646,7 +648,7 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     line(-12, 8, 0, 0, "#ff866b", 4);
     c.restore();
   }
-  if (w.event === 5) {
+  depth(c,m.x,m.y,W,H,now,true);if (w.event === 5) {
     c.fillStyle = radial(
       W / 2,
       H / 2,
