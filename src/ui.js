@@ -237,7 +237,8 @@ export function update(w, p) {
                 ][boss.action],
               )
             : "";
-  if(!$(".hint").textContent&&!boss)$(".hint").textContent=coach(w,p)
+  if(boss&&!$(".hint").textContent)$(".hint").textContent=w.en.some(e=>e.node)?t("Destroy the three nodes|击破三个护盾节点"):boss.stage===3?t("Core exposed · Strike now|核心暴露 · 全力攻击"):t("Strike the golden spot from behind|绕后攻击金色弱点")
+ if(!$(".hint").textContent&&!boss)$(".hint").textContent=coach(w,p)
  if($("#skipGuide"))$("#skipGuide").hidden=guide.skip||!$(".hint").textContent||!!boss
  for (let id of ["dash", "q"]) {
     let el = $("#" + id),

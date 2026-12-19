@@ -424,7 +424,11 @@ function input(w) {
   );
   dash = q = false;
 }
-function track(w, p) {
+let lastStage=0
+function track(w,p){
+ let stage=w.en.find(e=>e.k===5)?.stage||0
+ if(stage&&stage!==lastStage){toast(t(["","The First One · Target its back|原初生命 · 绕后攻击","Mimicry · Your organs copied|拟态 · 已复制器官","Frenzy · Core exposed|狂暴 · 核心暴露"][stage]));sound("boss");effect({k:"wave",x:p.x,y:p.y,c:"#ff8e74"})}
+ lastStage=stage
   if (notice !== w.key) {
     notice = w.key;
     oldLevel = 1;

@@ -410,7 +410,7 @@ function foe(w, e, players) {
           ? pick([4, 5, 10, 13, 0])
           : e.copy[(e.copySeq = (e.copySeq || 0) + 1) % e.copy.length];
       e.a = aim;
-      e.wind = angry ? 0.57 : 0.94;
+      e.wind = angry ? 0.73 : 1.02;
     } else {
       speed = boss ? (angry ? 126 : 80) : 78;
       turn = 2;
@@ -468,7 +468,7 @@ function populate(w, alive) {
     food(
       w,
       point(p, Math.random() * TAU, 60 + Math.random() * 350),
-      Math.random() < 0.14 ? 3 : 1,
+      Math.random() < (p.y>850?.29:Math.abs(p.x)<520?.19:.11) ? 3 : 1,
     );
   }
   if (w.t >= 360 && !w.boss)
@@ -496,13 +496,16 @@ function populate(w, alive) {
       : w.t < 90
         ? pick([0, 2, 2, 1, 4])
         : pick([0, 1, 2, 2, 3, 4, 6, 7, 8, 9, 10]);
-  let a = rand(PI),
+  if(p.x<-600&&w.t>45&&Math.random()<.34)k=8
+ if(p.x>600&&w.t>50&&Math.random()<.33)k=4
+ if(p.y>850&&w.t>90&&Math.random()<.33)k=3
+ let a = rand(PI),
     n =
       w.t > 150 && !w.boss && Math.random() < (w.t >= 210 ? 0.38 : 0.19)
         ? 5
         : 1;
   for (let i = 0; i < n; i++)
-    spawn(w, k, point(p, a + i * 0.22, k < 2 ? 250 : 430), a + PI);
+{let pos=point(p,a+i*.22,k<2?250:430);if(alive.every(u=>dist(pos,u)>u.r+86))spawn(w,k,pos,a+PI)}
 }
 export function step(w) {
   if (w.result || (!w.online && w.p.self.choices.length)) return;
