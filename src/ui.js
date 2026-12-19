@@ -32,7 +32,7 @@ export const timer = (n) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 export function menu() {
   return (
-    '<div class="menu"><div class="eyebrow">CHAOS TOGETHER　 /　 0.3</div>' +
+    '<div class="menu"><div class="eyebrow">LIFE UNLEASHED　 /　 0.4</div>' +
     (zh
       ? '<h1 class="zh">失控的<br><b>进化</b></h1>'
       : "<h1>EVOLUTION<br><b>GONE WRONG</b></h1>") +
@@ -40,14 +40,14 @@ export function menu() {
     t("Start as a cell. End as a mistake.|始于细胞，终于一场进化事故。") +
     '</p><div class="row">' +
     btn("quick", "Quick Play|快速匹配", "main") +
-    btn("solo", "Solo Survival|单人生存") +
+    btn("solo", "Solo Survival|单人生存","single") +
     btn("createRoom", "Create Room|创建房间") +
     btn("online", "Join Room|加入房间") +
     btn("leader", "Leaderboard|排行榜") +
     btn("codex", "Evolution Codex|进化图鉴") +
     '</div></div><div class="top">' +
     btn("nick", "Nickname|昵称") +
-    btn("settings", "Settings|设置") +
+    btn("settings", "Settings|设置") + btn("full","⛶") +
     language() +
     '</div><div class="footer">' +
     t(
@@ -131,8 +131,8 @@ export function result(w, p) {
           : "A promising accident.|一场潜力十足的意外。",
     ) +
     '</p><div class="row">' +
-    (!room || room.isHost ? btn("again", "Play again|再来一局", "main") : "") +
-    btn("details", "Anatomy|身体细节") +
+    (!room || room.isHost ? btn("again", "Play Again|再次游玩", "main") : "") +
+    btn("turn","↻") + btn("zoom","＋ / −") + btn("details", "Anatomy|身体细节") +
     btn("export", "Save PNG|保存图片") +
     btn("home", "Menu|菜单") +
     '<small id="score"></small>' +
@@ -162,7 +162,7 @@ export function update(w, p) {
   if ($("#limit"))
     $("#limit").textContent = room ? Math.ceil(p.timer) + "s" : "";
   if (!$("#hp")) return;
-  const until = (p.nextLevel ?? 3.6) - p.age;
+  const until = (p.nextLevel ?? 5.8) - p.age;
   $("#lv").textContent =
     "LV " +
     p.l +
@@ -178,7 +178,7 @@ export function update(w, p) {
   $("#xp").style.width = Math.min(100, (p.xp / need(p)) * 100) + "%";
   let boss = w.en.find((e) => e.k === 5);
   $(".clock").innerHTML =
-    timer(w.t) +
+    timer(w.boss?w.t:Math.ceil(360-w.t)) +
     "<small>" +
     (w.event >= 0
       ? t(events[w.event]) + " " + Math.ceil(w.until - w.t) + "s"
@@ -320,7 +320,7 @@ function species(p) {
       ? "Amber |琥珀"
       : "Jade |碧玉"
     : "Clear |透明";
-  return [0, 1]
+  return [Number(zh)]
     .map((i) =>
       [
         tone,

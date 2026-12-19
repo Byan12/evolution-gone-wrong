@@ -1,3 +1,4 @@
+import {inspect} from "./scene.js";
 import * as social from "./social.js";
 import { networkLab } from "./networkLab.js";
 import { mount as testMount } from "./genes.js";
@@ -195,7 +196,10 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (id) {
-    case "quick":
+    case "turn":inspect.angle+=PI/4;break
+ case "zoom":inspect.zoom=inspect.zoom>=1.6?.8:inspect.zoom+.3;break
+ case "full":try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast("Fullscreen unavailable|当前浏览器不支持全屏")}break
+ case "quick":
       connect({ quick: true });
       break;
     case "netlab":

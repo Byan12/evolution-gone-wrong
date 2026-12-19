@@ -60,8 +60,8 @@ export function choices(p) {
       return (
         '<button id="pick' +
         k +
-        '" class="gene"><small>' +
-        (!seen().includes("g" + k) ? "NEW · " : "") +
+        '" class="gene" style="--ink:'+ (genes[k]?.color||"#d698ff")+'"><small>' +
+        (!seen().includes("g" + k) ? t("NEW · |新 · ") : "") +
         t(rarity[genes[k]?.rarity ?? 3]) +
         " · ×" +
         count(p, k) +
@@ -82,7 +82,7 @@ export function choices(p) {
         "<small>" +
         fits +
         "</small>" +
-        "<em>" +
+        (combo>=0&&missing(p,combo).length===1?"<em class=ready>✦ ":"<em>") +
         (combo >= 0 ? list(p, combo) : "") +
         "</em></button>"
       );
@@ -93,7 +93,7 @@ export function choices(p) {
     t(
       p.choices[0] < 24
         ? "Evolve a new organ|选择进化器官"
-        : "Unstable mutation|特殊畸变",
+        : "Mutation|特殊畸变",
     ) +
     '</h2><div class="choices">' +
     html +
@@ -103,7 +103,7 @@ export function choices(p) {
       ? btn("exclude", t("Exclude|排除") + " ×" + (2 - p.ban.length))
       : "") +
     (p.moves && p.o.length
-      ? btn("move", t("Rewire|重构") + " ×" + p.moves)
+      ? btn("move", t("Reconfigure|身体重构") + " ×" + p.moves)
       : "") +
     btn("recipes", "Recipes|组合配方") +
     '<b id="limit"></b></div>'
@@ -155,7 +155,7 @@ export function editor(p) {
     btn("rotate", "↻ R") +
     btn(
       "install",
-      replace ? "Replace|替换" : move ? "Move|移植" : "Fit / Auto|确认安装",
+      replace ? "Replace|替换" : move ? "Move|移植" : "Auto-fit|推荐安装",
       "main",
     ) +
     (!move && eligible.length ? btn("boost", "Upgrade|强化") : "") +
@@ -194,7 +194,7 @@ function pickIndex(e) {
       i = j;
     }
   });
-  if (i >= 0) edit.index = i;
+  if(i>=0){if(edit.index!==i)navigator.vibrate?.(8);edit.index=i}return i
 }
 export function bind(p, install) {
   let button = $("#install");
@@ -212,7 +212,11 @@ export function bind(p, install) {
     el.setPointerCapture(e.pointerId);
     pickIndex(e);
   };
-  el.onpointermove = pickIndex;
+let press=null
+ el.addEventListener("pointerdown",e=>press=[e.clientX,e.clientY,pickIndex(e)])
+ el.onpointercancel=()=>press=null
+ el.onpointerup=e=>{if(press&&press[2]>=0&&h(e.clientX-press[0],e.clientY-press[1])<7&&!edit.replace)install();press=null}
+ el.onpointermove = pickIndex;
   el.onwheel = (e) => {
     e.preventDefault();
     edit.d += (Math.sign(e.deltaY) * PI) / 8;

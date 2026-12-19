@@ -677,6 +677,8 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     c.fillRect(0, 0, W, H);
   }
 }
+export let inspect={angle:0,zoom:1}
+let aim=0;addEventListener("pointermove",e=>aim=(e.clientY/innerHeight-.5)*.45)
 const specimen = cell("hero");
 for (let [k, a] of [
   [3, 1.9],
@@ -691,7 +693,12 @@ for (let [k, a] of [
   o.g = 1;
 }
 export function showcase(p = specimen) {
-  sea(now * 8, 0);
+ sea(now*8,0)
+ if(p===specimen){
+ let phase=Math.floor(now/9)%3;let forms=[[4,5,1,11],[4,4,3,10],[12,8,2,0]]
+ specimen.combo=[ [1,3,0][phase] ]
+ specimen.o.slice(3).forEach((o,i)=>{o.k=forms[phase][i];o.g=Math.min(1,.12+(now%9)*2)})
+ }
   const phone = W / H < 1;
   const x = phone ? W * 0.51 : W * 0.723,
     y = phone ? H * 0.39 : H * 0.49;
@@ -731,7 +738,7 @@ export function showcase(p = specimen) {
           }),
         ),
     );
-  c.scale(z, z);
+  if(p!==specimen){z*=inspect.zoom*1.22;c.rotate(inspect.angle)}else c.rotate(aim);c.scale(z, z);
   c.rotate(0.35 * S(now * 0.54) + (p === specimen ? -0.72 : now * 0.22));
   c.translate(-p.x, -p.y);
   if (p === specimen) {

@@ -1052,3 +1052,21 @@ select {
     font-size: 12px;
   }
 }
+/* Life Unleashed */
+.menu:not(.report) .eyebrow{color:#81efd3;letter-spacing:.28em}
+.menu h1 b{background:repeating-radial-gradient(ellipse at 25% 15%,#ffffff38 0 1px,transparent 2px 8px),linear-gradient(100deg,#ecffcf,#52f8ce 45%,#85dffc);background-clip:text;color:transparent}
+.menu:not(.report) #quick,.menu .single{grid-column:1/-1;letter-spacing:.08em}
+.menu .single{background:linear-gradient(110deg,#125b64c9,#18384cb3);border-color:#8dffe575}
+#quick:before{content:"◉";padding-right:1em}
+.menu #quick{background:linear-gradient(115deg,#9effd8,#57edcd 45%,#74dffe);color:#032435}
+button{transition:background-color .18s,transform .17s,border-color .15s}
+button:active{transform:scale(.96)}
+.gene{border:1px solid color-mix(in srgb,var(--ink) 50%,transparent);background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--ink) 23%,transparent),transparent 61%),#071c2eee;box-shadow:0 15px 50px #0004,inset 0 2px 0 #ffffff10}
+.gene small:first-child,.gene b{color:var(--ink)}
+.gene:has(.ready){border:2px solid #ffe7a9}.ready{color:#ffe7a9}
+#xp,#life{transition:width .21s ease-out}
+#xp{background:linear-gradient(90deg,#7bc3ff,#cc97ff)}
+#lv:before{content:"◉ ";color:#88ffce}
+.hint:not(:empty){background:#001424cf;border:1px solid #87cfdb44;border-radius:22px;padding:7px 16px}
+@media(hover:hover){.gene:hover{transform:translateY(-6px);border-color:var(--ink)}}
+@media(max-height:560px){.menu:not(.report) .row{gap:4px}.menu:not(.report) button{padding:4px 8px;min-height:39px}.menu:not(.report) h1{font-size:9.5vh}.menu:not(.report) .eyebrow{margin-bottom:.35em}}
