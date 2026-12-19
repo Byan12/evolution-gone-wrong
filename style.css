@@ -1070,3 +1070,4 @@ button:active{transform:scale(.96)}
 .hint:not(:empty){background:#001424cf;border:1px solid #87cfdb44;border-radius:22px;padding:7px 16px}
 @media(hover:hover){.gene:hover{transform:translateY(-6px);border-color:var(--ink)}}
 @media(max-height:560px){.menu:not(.report) .row{gap:4px}.menu:not(.report) button{padding:4px 8px;min-height:39px}.menu:not(.report) h1{font-size:9.5vh}.menu:not(.report) .eyebrow{margin-bottom:.35em}}
+#skipGuide{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:12px;padding:6px 13px}.hint:empty{display:none}

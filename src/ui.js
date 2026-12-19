@@ -22,7 +22,7 @@ import {
   bind,
   list,
 } from "./editor.js";
-import { recipes, mass, genes, need } from "./genes.js";
+import { missing,recipes, mass, genes, need } from "./genes.js";
 import { members, room, connected } from "./online.js";
 import { opt } from "./audio.js";
 const esc = (x) =>
@@ -57,6 +57,22 @@ export function menu() {
   );
 }
 export const lobby = social.lobby;
+let guide=JSON.parse(localStorage.evoGuide||"{}")
+export function tutorial(reset){guide=reset?{}:{skip:true};localStorage.evoGuide=JSON.stringify(guide)}
+function coach(w,p){
+ if(guide.skip)return ""
+ function done(key){if(!guide[key]){guide[key]=true;localStorage.evoGuide=JSON.stringify(guide)}}
+ if(Math.hypot(p.vx,p.vy)>40)done("move")
+ if(!guide.move)return t(navigator.maxTouchPoints?"Drag left thumb to swim|左手拖动摇杆游动":"WASD · Swim|WASD · 游动")
+ if(p.eaten>=4&&p.age>3||p.l>1)done("feed")
+ if(!guide.feed)return t("Eat to grow.|吞噬营养，不断成长。")
+ if(p.o.length&&p.kills)done("hunt")
+ if(!guide.hunt&&p.o.length)return t("Approach prey to attack|靠近猎物，器官自动攻击")
+ if(p.cd>0)done("dash")
+ if(!guide.dash&&w.en.some(e=>e.k===3||e.wind>0))return t(navigator.maxTouchPoints?"Tap Dash to dodge|点击冲刺躲避":"Space · Dash to dodge|空格冲刺躲避")
+ if(!guide.combo){let i=recipes.slice(0,12).findIndex((_,j)=>missing(p,j).length===1);if(i>=0){guide.since??=performance.now();if(performance.now()-guide.since>4200)done("combo");return list(p,i)}}
+ return ""
+}
 export function hud() {
   return (
     '<div class="hud"><div class="bars"><b id="lv"></b><b id="hp"></b></div><div class="bar"><i id="life"></i></div><div class="bar xp"><i id="xp"></i></div></div><div class="clock"></div><div class="top"><b id="kills"></b>' +
@@ -66,7 +82,7 @@ export function hud() {
     btn("q", "Q") +
     btn("dash", "Space") +
     "</div>" +
-    (room ? social.hud() : "") +
+    (!guide.skip?btn("skipGuide","Skip|跳过引导"):"") + (room ? social.hud() : "") +
     (__DEV__ && !room ? btn("lab", "F2 LAB") : "")
   );
 }
@@ -210,13 +226,7 @@ export function update(w, p) {
     ? t("Reconnecting…|正在重连…")
     : p.hp <= 0
       ? t("Spectating|观战中")
-      : w.t < 7
-        ? t(
-            "Move to feed · WASD / arrows / drag · Space to dash|移动吞噬 · WASD / 方向键 / 拖动 · 空格冲刺",
-          )
-        : p.l === 2 && w.t < 18
-          ? t("Q · Burst and overcharge all organs|Q · 震荡并超频所有器官")
-          : boss && boss.wind > 0
+      : boss && boss.wind > 0
             ? t(
                 [
                   "Dodge sideways!|侧向躲避！",
@@ -227,14 +237,16 @@ export function update(w, p) {
                 ][boss.action],
               )
             : "";
-  for (let id of ["dash", "q"]) {
+  if(!$(".hint").textContent&&!boss)$(".hint").textContent=coach(w,p)
+ if($("#skipGuide"))$("#skipGuide").hidden=guide.skip||!$(".hint").textContent||!!boss
+ for (let id of ["dash", "q"]) {
     let el = $("#" + id),
       cd = id === "dash" ? p.cd : p.q;
     el.hidden = id === "q" && !p.o.length;
     el.innerHTML =
       (cd > 0 ? cd.toFixed(1) : t(id === "dash" ? "Dash|冲刺" : "Burst|爆发")) +
       "<small>" +
-      (id === "q" ? "Q" : "SPACE") +
+      (navigator.maxTouchPoints?"":id === "q" ? "Q" : "SPACE") +
       "</small>";
   }
 }
@@ -250,7 +262,7 @@ export function dialogBody(id, p) {
 Object.entries({master:"Master|总音量",music:"Music|音乐",water:"Ambience|环境音",fx:"Combat|战斗音效",ui:"Interface|界面音效",mute:"Mute|静音",intensity:"Visual effects|特效强度",numbers:"Damage numbers|伤害数字",shake:"Reduce shake|减少震动",flash:"Reduce flashes|减少闪烁"}).map(([k,label])=>'<label>'+t(label)+'<input id="'+k+'" '+(typeof opt[k]==="number"?'type="range" min="0" max="1" step=".01" value="'+opt[k]+'"':'type="checkbox" '+(opt[k]?'checked':''))+'></label>').join("")+
  '<label>'+t("Graphics|画质")+'<select id="quality">'+['auto','low','medium','high'].map((k,i)=>'<option value="'+k+'" '+(opt.quality===k?'selected':'')+'>'+t(['Auto|自动','Low|低','Medium|中','High|高'][i])+'</option>').join("")+'</select></label>'+
       language() +
-      btn("recipes", "Recipes|组合配方") +
+      btn("tutorial","Restart tips|重新开启引导")+btn("recipes", "Recipes|组合配方") +
       (p ? btn("home", "Quit|退出") : "");
   } else if (id === "online")
     html =

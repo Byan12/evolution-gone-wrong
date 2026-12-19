@@ -196,7 +196,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (id) {
-    case "turn":inspect.angle+=PI/4;break
+    case "skipGuide":ui.tutorial(false);break;case "tutorial":ui.tutorial(true);key="";close();break;case "turn":inspect.angle+=PI/4;break
  case "zoom":inspect.zoom=inspect.zoom>=1.6?.8:inspect.zoom+.3;break
  case "full":try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast("Fullscreen unavailable|当前浏览器不支持全屏")}break
  case "quick":

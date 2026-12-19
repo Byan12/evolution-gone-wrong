@@ -149,7 +149,7 @@ export function editor(p) {
         : "Mint · core　 Violet · organ|薄荷色 · 核心　紫色 · 器官",
     ) +
     "</h3><small>" +
-    t(desc[k]) +
+    (p.o.length?t(desc[k]):t("Drag to adjust or use Auto-fit|拖动调整位置，或直接推荐安装")) +
     '</small><div class="editor"></div><small id="socket"></small><div class="row">' +
     btn("undo", "Back|重选") +
     btn("rotate", "↻ R") +

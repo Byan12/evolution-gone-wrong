@@ -186,16 +186,17 @@ function player(w, p) {
       v.n = 0;
     }
   }
-  organs(w, p);
+if(!p.firstHunt&&p.o.length&&p.l===2&&p.age<22){p.firstHunt=true;let prey=spawn(w,0,point(p,p.a+p.o[0].a,p.r+54));prey.stun=1.6;prey.hp=8}
+ organs(w, p);
   if (
     !w.prompt &&
     p.xp >= need(p) &&
     p.l < 26 &&
     !w.boss &&
-    p.age >= (p.nextLevel ?? 3.6)
+    p.age >= (p.nextLevel ?? 5.8)
   ) {
     level(p);
-    p.nextLevel = p.age + (p.l === 2 ? 7.5 : Math.min(18, 8 + p.l * 0.85));
+    p.nextLevel = p.age + (p.l===2?10:p.l===3?13:p.l<=5?16:Math.min(18,10+p.l*.7));
     p.xp = Math.min(p.xp, need(p) * 0.38);
   }
 }

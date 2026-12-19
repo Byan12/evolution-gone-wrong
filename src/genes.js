@@ -274,7 +274,7 @@ export function draft(p, mutation = false) {
       f = pool.filter(ok);
     out.push(pick(f.length ? f : bag.filter(ok)));
   }
-  if (mutation) {
+  if(!mutation&&p.l===2&&!p.o.length&&!p.last.length&&!p.ban.length){out=[0,3,13]}else if (mutation) {
     if (count(p, 2) && bag.includes(24)) take([24]);
     while (out.length < 3) take(bag);
   } else {
@@ -286,7 +286,9 @@ export function draft(p, mutation = false) {
     });
     if (count(p, 3)) affinity.push(1, 22, 4);
     if (count(p, 11)) affinity.push(21, 10, 5);
-    take(
+    let finish=recipes.slice(0,12).flatMap((r,i)=>missing(p,i).length===1?missing(p,i):[]).filter(k=>bag.includes(k))
+ let up=p.o.filter(o=>!o.temp&&!o.path&&(o.lv<3||branches.includes(o.k))).map(o=>o.k)
+ take(up.length&&(!nodes(p).length||p.o.length>=36)?up:p.age>85&&finish.length&&p.l%2===0?finish:
       p.o.some((o) => attacks.includes(o.k))
         ? affinity.concat(p.o.filter((o) => !o.path).map((v) => v.k))
         : attacks,
@@ -356,7 +358,7 @@ export function choose(
     return false;
   p.choices = [];
   p.timer = 0;
-  if (!p.catchup && k < 24 && [5, 10, 15, 20].includes(p.l)) draft(p, true);
+  if (!p.catchup && k < 24 && [6, 11, 16, 21].includes(p.l)) draft(p, true);
   return true;
 }
 export function auto(p) {
