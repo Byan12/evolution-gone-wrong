@@ -13,7 +13,7 @@ const pressure = fs
   .trim()
   .split(/\r?\n/)
   .map((s) => JSON.parse(s));
-let html = `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海观察档案 · 失控的进化 0.2</title><style>
+let html = `<!doctype html><html lang="zh"><meta charset="utf-8"><link rel="icon" href="/icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海观察档案 · 失控的进化 0.2</title><style>
 *{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:4vw;background:radial-gradient(ellipse at top left,#0c404b,transparent 950px),#041728;color:#daeff7;font:16px/1.7 system-ui}h1{font-size:clamp(36px,5vw,70px);margin:10px 0}h2{margin-top:48px}small,a,b{color:#81f9d2}small{letter-spacing:.14em}a{text-decoration:none;margin-right:1em}nav{display:flex;flex-wrap:wrap}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(337px,100%),1fr));gap:18px}figure{margin:0;background:#103549;padding:9px;border-radius:15px}figure a{margin:0}img{width:100%;border-radius:10px;display:block}figcaption{font-weight:bold;padding:8px}article{border-top:1px solid #3f6674;padding:10px}div{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse}td,th{padding:8px 14px;text-align:right;border-bottom:1px solid #1e4552}td:first-child,th:first-child{text-align:left}p{max-width:79ch;color:#bfd3de}summary{cursor:pointer;color:#fddb99}</style>
 <small>UNSTABLE GENOME　 /　 LOCAL TEST　 0.2</small><h1>失控的进化 · 观察档案</h1>
 <nav><a href="/">▶ 本地体验</a><a href="#builds">构筑与配方</a><a href="#genes">器官与分支</a><a href="#test">测试与限制</a><a href="/Evolution.zip">下载本地包</a></nav>
@@ -131,3 +131,4 @@ html += `<p>瘟疫母体与寄生母体清场快，超音速猎手机动性突�
 <p>已验证双浏览器中英混合房间、共享巨兽事件与节点树。尚未验证六人长局、弱网断线、房主迁移、物理手机及所有分支的交叉效果。多器官重叠会影响点选，部分继承攻击和拟态使用简化判定。局部网格用于觅食，攻击仍有线性扫描。结果仅供开发测试，未发布。</p>
 <h2>下一步 · V0.3</h2><p>优先给节点快照与事件指令增加版本号、增量更新和断线重放。以玩家 ID 和节点 ID 组成稳定引用，将救援、基因池、临时连接、团队 Boss 和投票纳入房主校验，独立保存队友档案与合照所需姿态。</p><a href="/">返回游戏</a></html>`;
 fs.writeFileSync("gallery.html", html);
+
