@@ -779,3 +779,276 @@ dialog:has(.entries) #close {
     width: 80px;
   }
 }
+
+.menu:not(.report) .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(39vw, 540px);
+  gap: 9px;
+}
+.menu:not(.report) button {
+  min-width: 0;
+}
+.menu #quick {
+  grid-column: 1/-1;
+  font-size: 1.25em;
+  box-shadow: 0 0 32px #5affcf32;
+}
+.menu:not(.report) p {
+  margin: 0.7em 0 1.4em;
+}
+.menu:not(.report) h1 {
+  font-size: min(6.6vw, 11vh);
+}
+.menu:not(.report) .eyebrow {
+  margin-bottom: 1em;
+}
+select {
+  pointer-events: auto;
+  font: inherit;
+  color: #bfffee;
+  background: #153649;
+  padding: 6px;
+}
+.search {
+  text-align: center;
+  padding: 1em;
+}
+.search p {
+  font: bold 22px monospace;
+  margin: 1em;
+}
+.pods {
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+.pods i {
+  position: absolute;
+  background: radial-gradient(
+    circle,
+    #ff7091 12%,
+    #22a59b 20%,
+    #10445c 48%,
+    #79fce5
+  );
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 60% 45%;
+  border: 2px solid #aaffef;
+  box-shadow: 0 0 26px #72ffd680;
+  animation: orbit 3s infinite linear;
+}
+@keyframes orbit {
+  from {
+    transform: rotate(0) translateX(48px);
+  }
+  50% {
+    transform: rotate(180deg) translateX(24px) scale(0.58);
+  }
+  to {
+    transform: rotate(360deg) translateX(48px);
+  }
+}
+#mates,
+#offer,
+#actions,
+#alert,
+#status {
+  position: absolute;
+  font-size: 13px;
+  text-shadow: 0 2px 5px #01243f;
+}
+#mates {
+  left: 2vw;
+  top: 13vh;
+}
+#mates > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #032339b8;
+  color: var(--ink);
+  border-left: 3px solid;
+  border-radius: 8px;
+  margin: 4px 0;
+  padding: 4px 9px;
+}
+#mates canvas,
+#offer canvas {
+  width: 40px;
+  height: 40px;
+  vertical-align: middle;
+}
+#mates button {
+  padding: 5px 9px;
+}
+#mates small,
+#offer small,
+#mates meter {
+  display: block;
+  letter-spacing: 0;
+  max-width: 170px;
+}
+#mates meter {
+  width: 90px;
+  height: 9px;
+}
+#actions {
+  right: 2vw;
+  top: 11vh;
+  display: flex;
+  gap: 4px;
+}
+#offer,
+#alert,
+#status {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#offer {
+  bottom: 12vh;
+  width: 75%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#offer b {
+  width: 100%;
+  font-size: 16px;
+  color: #ffdf91;
+}
+#offer button {
+  border-radius: 15px;
+  background: #04273ef0;
+}
+#alert {
+  top: 18vh;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffe195;
+}
+#status {
+  top: 14vh;
+  color: #b4ffdc;
+}
+.wheel {
+  position: relative;
+  height: min(60vh, 440px);
+}
+.wheel button {
+  position: absolute;
+  top: calc(50% + var(--y));
+  left: calc(50% + var(--x));
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.final {
+  background: #02162ae8;
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  overflow: auto;
+  pointer-events: auto;
+  touch-action: pan-y;
+  padding: 4vh 3vw;
+  font-size: clamp(12px, 1.2vw, 19px);
+  line-height: 1.6;
+}
+.final canvas {
+  display: block;
+  margin: 10px auto;
+  width: min(86vw, 1150px);
+  max-height: 34vh;
+  object-fit: contain;
+}
+.final .row {
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.lobby .row,
+.players {
+  flex-wrap: wrap;
+}
+.lobby {
+  overflow: auto;
+  touch-action: pan-y;
+}
+@media (max-height: 560px) {
+  .menu:not(.report) .row {
+    width: 45vw;
+    gap: 4px;
+  }
+  .menu:not(.report) button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .menu:not(.report) p {
+    margin: 5px 0;
+  }
+  .footer {
+    display: none;
+  }
+  #mates {
+    top: 16vh;
+    transform: scale(0.72);
+    transform-origin: top left;
+  }
+  #actions {
+    top: 17vh;
+    font-size: 10px;
+  }
+  #offer {
+    font-size: 10px;
+    bottom: 6vh;
+    max-width: 63%;
+  }
+  #offer small {
+    display: none;
+  }
+  #alert {
+    top: 23vh;
+    font-size: 13px;
+  }
+}
+@media (orientation: portrait) {
+  .menu:not(.report) .row {
+    width: 88vw;
+    left: 6vw;
+    bottom: 4vh;
+    gap: 6px;
+  }
+  .menu:not(.report) p {
+    bottom: 32vh;
+  }
+  .menu:not(.report) h1 {
+    font-size: 10vw;
+  }
+  #mates {
+    transform: scale(0.68);
+    transform-origin: top left;
+  }
+  #offer {
+    bottom: 23vh;
+    width: 96%;
+    font-size: 11px;
+  }
+  #offer small {
+    display: none;
+  }
+  #actions {
+    top: 7vh;
+    font-size: 10px;
+  }
+  #alert {
+    top: 25vh;
+    width: 80%;
+  }
+  .lobby .row button {
+    font-size: 12px;
+  }
+}

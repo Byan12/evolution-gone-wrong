@@ -31,6 +31,7 @@ import {
   fog,
   push,
 } from "./combat.js";
+import { teamTick, award, active } from "./team.js";
 export const edge = 2050;
 export const reef = range(26).map((i) => ({
   ...point({ x: 0, y: 0 }, i * 2.4, 490 + ((i * 381) % 1400)),
@@ -52,7 +53,11 @@ export function food(w, loc, val = 1) {
 export function spawn(w, k, loc, dir = Math.random() * TAU) {
   const hp =
     [12, 18, 39, 80, 50, 6800, 105, 65, 33, 78, 95][k] *
-    (k === 5 ? 1 + 0.65 * (Object.keys(w.p).length - 1) : 1);
+    (w.team
+      ? 1 + (k === 5 ? 0.7 : 0.15) * (w.size - 1)
+      : k === 5
+        ? 1 + 0.65 * (Object.keys(w.p).length - 1)
+        : 1);
   const e = {
     ...{ x: loc.x, y: loc.y },
     id: ++w.serial,
@@ -128,6 +133,7 @@ export function world(ids = ["self"]) {
 }
 function player(w, p) {
   if (p.hp <= 0) return;
+  if (p.plan) return;
   if (p.choices.length) {
     p.timer -= dt;
     if (w.online && p.timer <= 0) auto(p);
@@ -156,6 +162,12 @@ function player(w, p) {
   }
   if (count(p, 26) && !(typeof __DEV__ !== "undefined" && __DEV__ && p.god))
     p.hp = Math.max(0, p.hp - 0.83 * dt * p.metabolic);
+  if (p.guard > 0) {
+    p.input.q = p.input.dash = false;
+    drive(w, p);
+    bounds(p);
+    return;
+  }
   drive(w, p);
   bounds(p);
   for (let v of w.food) {
@@ -166,7 +178,7 @@ function player(w, p) {
     v.x += (p.x - v.x) * force;
     v.y += (p.y - v.y) * force;
     if (d < p.r + 4) {
-      p.xp += v.n * (w.xpRate || 1);
+      award(w, p, v.n * (w.xpRate || 1));
       p.ingest = angle(p, v);
       p.eaten++;
       p.swallow = 0.23;
@@ -176,7 +188,13 @@ function player(w, p) {
     }
   }
   organs(w, p);
-  if (p.xp >= need(p) && p.l < 26 && !w.boss && p.age >= (p.nextLevel ?? 3.6)) {
+  if (
+    !w.prompt &&
+    p.xp >= need(p) &&
+    p.l < 26 &&
+    !w.boss &&
+    p.age >= (p.nextLevel ?? 3.6)
+  ) {
     level(p);
     p.nextLevel = p.age + (p.l === 2 ? 7.5 : Math.min(18, 8 + p.l * 0.85));
     p.xp = Math.min(p.xp, need(p) * 0.38);
@@ -187,7 +205,9 @@ function foe(w, e, players) {
   for (let f of ["stun", "slow", "acid", "fear"]) if (e[f] > 0) e[f] -= dt;
   e.cd -= dt * (e.slow > 0 ? 0.4 : 1);
   if (e.slow > 0) e.wait += dt * 0.5;
-  e.r = e.base * (w.event === 1 ? 1.3 : 1);
+  e.r =
+    e.base *
+    (w.global?.k === 0 && e.id % 2 && e.k !== 5 ? 2 : w.event === 1 ? 1.3 : 1);
 
   e.hit = Math.max(0, e.hit - dt);
   e.rush = Math.max(0, e.rush - dt);
@@ -195,7 +215,26 @@ function foe(w, e, players) {
     e.bleed -= dt;
     e.hp -= dt * 8;
   }
-  const p = nearest(players, e, 8000);
+  const p =
+    w.team && e.k === 5 && players.length
+      ? players[Math.floor(w.t / 4) % players.length]
+      : nearest(players, e, 8000);
+  if (e.node) {
+    let core = w.en.find((v) => v.k === 5);
+    if (!core || !p) return;
+    Object.assign(e, point(core, (e.slot * TAU) / 3 + w.t * 0.38, 177));
+    if (e.cd <= 0) {
+      if (e.node === 1) core.hp = Math.min(core.max * 0.35, core.hp + 30);
+      if (e.node === 2) {
+        e.ranged = true;
+        fx(w, "arc", e, "#ff6173", p);
+        hurt(w, p, e, 9);
+      }
+      if (e.node === 3) spawn(w, 2, point(e, e.a, 35));
+      e.cd = 2.1;
+    }
+    return;
+  }
   if (!p) return;
   let d = dist(e, p),
     aim = angle(e, p),
@@ -223,7 +262,29 @@ function foe(w, e, players) {
   }
   if (boss) {
     e.stage = angry ? 3 : e.hp <= 0.7 * e.max ? 2 : 1;
-    if (e.stage >= 2 && !e.copy) e.copy = copyOf(p, 2);
+    if (e.stage >= 2 && !e.copy)
+      e.copy =
+        w.team && players.length > 1
+          ? players.slice(0, 2).flatMap((q) => copyOf(q, 2))
+          : copyOf(p, 2);
+    if (w.team) {
+      e.target = p.id;
+      if (e.stage === 3 && w.teamPlayed && !e.nodes) {
+        e.nodes = true;
+        for (let j = 0; j < 3; j++) {
+          let v = spawn(w, 6, point(e, (j * TAU) / 3, 177));
+          Object.assign(v, {
+            node: j + 1,
+            slot: j,
+            hp: 200,
+            max: 200,
+            base: 30,
+            elite: true,
+            cd: 2,
+          });
+        }
+      }
+    }
     if (angry) {
       for (let q of players)
         if (dist(q, e) < 460) push(q, angle(q, e) + 0.4, dt * 480);
@@ -339,7 +400,9 @@ function foe(w, e, players) {
         : 0;
       if (e.action === 3)
         e.arms = range(6).map((i) => ({
-          ...point(e, aim + (i * TAU) / 6, 210),
+          ...(w.team && i < players.length
+            ? { x: players[i].x, y: players[i].y }
+            : point(e, aim + (i * TAU) / 6, 210)),
           id: i,
         }));
       if (e.action === 4)
@@ -414,7 +477,9 @@ function populate(w, alive) {
   w.next =
     w.t +
     (w.boss ? 2.5 : w.t < 24 ? 0.9 : Math.max(0.49, 1.45 - w.t / 165)) /
-      (Math.sqrt(alive.length) *
+      ((w.team
+        ? 1 + Math.min(3, w.size - 1) * 0.43 + Math.max(0, w.size - 4) * 0.3
+        : Math.sqrt(alive.length)) *
         (w.density || 1) *
         (w.event === 6 ? 2.2 : 1) *
         (w.t >= 270 && !w.boss ? 1.6 : 1));
@@ -422,8 +487,8 @@ function populate(w, alive) {
     for (let i = 0; i < 2; i++)
       food(w, point(p, rand(PI), 38 + Math.random() * 15));
   w.en = w.en
-    .filter((e) => e.k === 5 || alive.some((a) => dist(e, a) < 1220))
-    .sort((a, b) => +(a.k === 5) - +(b.k === 5))
+    .filter((e) => e.k === 5 || e.node || alive.some((a) => dist(e, a) < 1220))
+    .sort((a, b) => +(a.k === 5 || !!a.node) - +(b.k === 5 || !!b.node))
     .slice(-118);
   let k =
     w.t < 30
@@ -442,7 +507,8 @@ function populate(w, alive) {
 export function step(w) {
   if (w.result || (!w.online && w.p.self.choices.length)) return;
   w.t += dt;
-  let all = Object.values(w.p),
+  if (w.team) teamTick(w, spawn);
+  let all = Object.values(w.p).filter((p) => !p.off),
     alive = all.filter((p) => p.hp > 0);
   w.frame = (w.frame || 0) + 1;
   w.blasts = 0;
@@ -458,7 +524,8 @@ export function step(w) {
     const p = w.p[e.by];
     if (p) {
       p.kills++;
-      p.xp += (e.k === 1 ? 4 : 2) * (w.xpRate || 1);
+      award(w, p, (e.k === 1 ? 4 : 2) * (w.xpRate || 1));
+      if (w.global?.k === 6) p.hp = Math.min(p.max, p.hp + 4);
       if (p.m.includes(31) && (p.growth || 0) < 0.35) {
         p.growth = (p.growth || 0) + 0.002;
         p.max++;
@@ -537,7 +604,7 @@ export function step(w) {
       p.inv = 2;
       fx(w, "wave", p);
     }
-  if (!all.some((p) => p.hp > 0)) w.result = "loss";
+  if (!w.result && !all.some((p) => p.hp > 0)) w.result = "loss";
 }
 
 const gridEntities = new WeakMap();

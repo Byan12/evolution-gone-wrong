@@ -26,7 +26,14 @@ export function push(p, a, v) {
   p.vy += S(a) * v;
 }
 export function strike(w, p, e, dmg, k = 1, force = 0, from = p) {
-  if (e.hp <= 0) return;
+  if (
+    e.hp <= 0 ||
+    (w.team &&
+      (p.off || p.hp <= 0 || p.guard > 0 || p.plan || p.choices.length))
+  )
+    return;
+  if (e.k === 5 && e.nodes && w.en.some((v) => v.node && v.hp > 0)) return;
+  if (w.global?.k === 9 && [0, 1, 12].includes(k)) dmg *= 1.5;
   if (
     e.k === 6 &&
     !(e.acid > 0) &&
@@ -48,7 +55,7 @@ export function strike(w, p, e, dmg, k = 1, force = 0, from = p) {
       e.window = w.t + 1;
       e.total = 0;
     }
-    let limit = 120 * Math.pow(Object.keys(w.p).length, 0.58);
+    let limit = 120 * Math.pow(w.size || Object.keys(w.p).length, 0.7);
     dmg =
       Math.min(dmg, Math.max(0, limit - e.total)) +
       Math.max(0, dmg - Math.max(0, limit - e.total)) * 0.04;
@@ -56,6 +63,7 @@ export function strike(w, p, e, dmg, k = 1, force = 0, from = p) {
     if (dmg < 0.1) return;
   }
   let s = (p.stats[w.source || 0] ??= { damage: 0, kills: 0 });
+  if (w.team) p.damage += Math.min(dmg, e.hp);
   s.damage += Math.min(dmg, e.hp);
   e.hp -= dmg;
   e.last = w.source || 0;
@@ -77,6 +85,9 @@ export function hurt(w, p, e, dmg) {
     p.hp <= 0 ||
     p.inv > 0 ||
     p.choices.length ||
+    p.plan ||
+    p.guard > 0 ||
+    p.off ||
     (typeof __DEV__ !== "undefined" && __DEV__ && p.god)
   )
     return;
@@ -148,6 +159,7 @@ export function nearest(list, p, r, filter = null) {
   return best;
 }
 function zap(w, p, src, e, n, damage) {
+  if (w.team && e) p.spark = { x: e.x, y: e.y, end: w.t + 0.7 };
   let seen = [];
   while (e && n-- > 0) {
     seen.push(e);
@@ -227,7 +239,10 @@ export function drive(w, p) {
   p.y += p.vy * dt;
 }
 export function organs(w, p) {
-  const rate = (1 + 0.6 * (p.metabolic || 0)) * (p.rage > 0 ? 2 : 1),
+  const rate =
+      (w.global?.k === 6 ? 1.6 : 1) *
+      (1 + 0.6 * (p.metabolic || 0)) *
+      (p.rage > 0 ? 2 : 1),
     en = w.en;
   w.source = 0;
   special(w, p);
@@ -260,7 +275,7 @@ export function organs(w, p) {
       o.pulse = 0.3;
     }
     o.g = Math.min(1, o.g + dt * 1.8);
-    o.cd -= dt * rate;
+    o.cd -= dt * rate * (p.brood > w.t && [10, 11].includes(o.k) ? 1.7 : 1);
     o.pulse = Math.max(0, o.pulse - dt);
     let { k, lv } = o,
       { root, b, tip, len, scale } = pose(p, o),
@@ -350,6 +365,7 @@ export function organs(w, p) {
         nearest(en, root, g.reach * scale, front) ||
         nearest(w.food, root, g.reach * scale, front);
       if (e && o.cd <= 0) {
+        if (w.team && e.hp) p.grab = { id: e.id, end: w.t + 0.5 };
         o.tx = e.x;
         o.ty = e.y;
         o.hold = (o.hold || 0) + dt;
@@ -385,6 +401,7 @@ export function organs(w, p) {
       let e = nearest(en, root, len);
       if (e) {
         if (o.path === 2) {
+          if (w.team) p.spark = { ...root, end: w.t + 0.7 };
           fx(w, "wave", root, g.color);
           for (let v of en)
             if (dist(v, root) < len) {
@@ -424,7 +441,7 @@ export function organs(w, p) {
         ...tip,
         a: b,
         id: p.id,
-        hp: o.path === 1 ? 66 : 28,
+        hp: p.brood > w.t ? 56 : o.path === 1 ? 66 : 28,
         source: o.id,
         path: o.path,
         egg: k === 11 ? (count(p, 29) || w.event === 6 ? 0.55 : 1.7) : 0,
@@ -485,6 +502,7 @@ function zone(w, p, v, k, o) {
   });
 }
 function blast(w, p, v, r, dmg, k) {
+  if (w.team && k === 21) p.pop = { x: v.x, y: v.y, end: w.t + 0.35 };
   if ((w.blasts || 0) >= 5) return;
   w.blasts = (w.blasts || 0) + 1;
   fx(w, "wave", v, genes[k].color);
@@ -584,6 +602,7 @@ function advanced(w, p, o, root, b, len, dmg, fire) {
   if (k === 23) {
     let v = point(root, b, len * 0.49);
     field(w, p, v, len, p.combo.includes(9));
+    if (w.team) p.pull = { ...v, end: w.t + 0.6 };
     o.active = (o.active || 0) + dt;
     if (lv === 3)
       for (let e of w.en)

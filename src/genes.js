@@ -73,7 +73,7 @@ export const slots = (p) => Math.min(24, 8 + 4 * Math.floor(p.l / 4)),
   ratio = (p) =>
     (p.m.includes(24) ? 1.6 : p.m.includes(25) ? 0.65 : 1) *
     (1 + (p.growth || 0)) *
-    (p.giant ? 1.3 : 1);
+    (p.huge ? 2 : p.giant ? 1.3 : 1);
 export const radius = (p) =>
   Math.min(54, 26 + (p.l - 1) * 1.7) * ratio(p) * (p.fed > 0 ? 1.17 : 1);
 export const need = (p) =>
@@ -309,7 +309,7 @@ export function draft(p, mutation = false) {
     out[2] = pick(bag.filter((k) => !out.includes(k)));
   p.last = [...out];
   p.choices = out;
-  p.timer = 14;
+  p.timer = p.online ? 8 : 14;
 }
 export function level(p) {
   p.xp -= need(p);
@@ -356,7 +356,7 @@ export function choose(
     return false;
   p.choices = [];
   p.timer = 0;
-  if (k < 24 && [5, 10, 15, 20].includes(p.l)) draft(p, true);
+  if (!p.catchup && k < 24 && [5, 10, 15, 20].includes(p.l)) draft(p, true);
   return true;
 }
 export function auto(p) {

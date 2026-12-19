@@ -15,3 +15,34 @@ await build({
 });
 console.log(outdir, "ready");
 if (dev) fs.copyFileSync("gallery.html", ".dev/gallery.html");
+if (dev) {
+  const report = fs
+    .readFileSync("V03_PROGRESS.md", "utf8")
+    .split("## 怎样试玩")[1]
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(
+      /(?:^\|.*\|\r?\n)+/gm,
+      (t) =>
+        '<div class="scroll"><table>' +
+        t
+          .trim()
+          .split(/\r?\n/)
+          .filter((_, i) => i !== 1)
+          .map(
+            (row) =>
+              "<tr><td>" +
+              row.slice(1, -1).split("|").join("</td><td>") +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table></div>",
+    )
+    .replace(/^## (.*)$/gm, "<h2>$1</h2>");
+  fs.writeFileSync(
+    ".dev/chaos.html",
+    fs
+      .readFileSync("chaos.html", "utf8")
+      .replace("<!-- report -->", () => report),
+  );
+}

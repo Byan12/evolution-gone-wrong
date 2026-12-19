@@ -1,4 +1,8 @@
-import { world, step } from "./world.js";
+import * as social from "./social.js";
+import { networkLab } from "./networkLab.js";
+import { mount as testMount } from "./genes.js";
+import { prompt as testPrompt, globalEvent as testGlobal } from "./team.js";
+import { spawn as testSpawn, food as testFood, world, step } from "./world.js";
 import { PI, h, delta } from "./genes.js";
 import { zh, t, swap, combos } from "./text.js";
 import { c, W, H, time } from "./paint.js";
@@ -21,6 +25,7 @@ import { flags, showLab } from "./lab.js";
 import * as ui from "./ui.js";
 const modal = $("dialog"),
   aside = $("aside");
+let searchStart = 0;
 let solo = null,
   screen = "",
   key = "",
@@ -58,7 +63,7 @@ function open(id) {
   dialog = id;
   modal.innerHTML =
     id === "connecting"
-      ? t("Connecting…|连接中…") + btn("cancel", "Cancel|取消")
+      ? social.search()
       : ["boost", "move", "exclude"].includes(id)
         ? options(player(), id) + btn("close", "Back|返回")
         : ui.dialogBody(id, player());
@@ -67,38 +72,54 @@ function open(id) {
   if (id === "codex") ui.codexIcons();
   resetInput();
 }
-function failure(s) {
-  close();
-  toast(
-    s === "busy"
-      ? "Round in progress|已开局"
-      : s === "host"
-        ? "Host left the room|房主已离开"
-        : "Cannot join. Check code or connection.|加入失败，请检查房间码和网络。",
-  );
-  open("online");
+function failure(s = "") {
+  pending?.abort();
+  leave();
+  dialog = "error";
+  let msg =
+    {
+      version: "Incompatible room|版本不兼容",
+      busy: "Late joins closed|已停止中途加入",
+      ended: "Round ended|对局已结束",
+      expired: "Room expired|房间已过期",
+      offline: "Reconnect timed out|重连超时",
+    }[s] ||
+    (/full|capacity/i.test(s)
+      ? "Room full|房间已满"
+      : /not found|404|invalid/i.test(s)
+        ? "Room not found|房间不存在"
+        : "Cannot connect. Check the room code and network.|连接失败，请检查房间码或网络。");
+  modal.innerHTML =
+    "<h2>" +
+    t(msg) +
+    "</h2>" +
+    btn("quick", "Retry|重新匹配", "main") +
+    btn("createRoom", "Create room|创建房间") +
+    btn("solo", "Solo|单机") +
+    btn("home", "Home|返回主菜单");
+  modal.showModal();
 }
-async function connect(code) {
-  close();
+async function connect(options) {
+  if (dialog === "connecting") return;
+  leave();
+  searchStart = performance.now();
   pending = new AbortController();
-  const controller = pending;
-  const timeout = setTimeout(() => {
-    if (!room) {
-      controller.abort();
-      failure();
-    }
-  }, 25000);
+  let c = pending;
   open("connecting");
+  let timeout = setTimeout(() => {
+    if (!c.signal.aborted) failure("offline");
+  }, 18000);
   try {
-    await net.join(code, failure, controller.signal);
-    if (!controller.signal.aborted) close();
+    await net.join(options, failure, c.signal);
+    if (!c.signal.aborted) close();
   } catch (e) {
-    if (!controller.signal.aborted) failure(e.message);
+    if (!c.signal.aborted) failure(e.message);
   } finally {
     clearTimeout(timeout);
   }
 }
 function leave() {
+  pending?.abort();
   close();
   net.quit();
   solo = null;
@@ -123,6 +144,10 @@ function install(custom) {
   edit.k = -1;
 }
 function lab() {
+  if (__DEV__ && room) {
+    networkLab();
+    return;
+  }
   if (__DEV__ && solo && !solo.result) showLab(solo, reset);
 }
 document.addEventListener("click", async (e) => {
@@ -130,6 +155,22 @@ document.addEventListener("click", async (e) => {
   if (!id) return;
   unlock();
   let p = player();
+  let match = id.match(/^(vote|plan|trade|upgrade|ping)(\d+)$/);
+  if (match) {
+    if (dialog === "signals") close();
+    if (room && round)
+      net.command(round, {
+        type: match[1] === "upgrade" ? "trade" : match[1],
+        up: match[1] === "upgrade",
+        i: +match[2],
+        id: round.prompt?.id,
+      });
+    return;
+  }
+  if (id.startsWith("link-")) {
+    net.command(round, { type: "link", target: id.slice(5) });
+    return;
+  }
   if (/^move[0-9]/.test(id)) {
     close();
     let o = p.o.find((o) => o.id === +id.slice(4));
@@ -154,6 +195,56 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (id) {
+    case "quick":
+      connect({ quick: true });
+      break;
+    case "netlab":
+      lab();
+      break;
+    case "auto":
+    case "unlink":
+    case "wake":
+      net.command(round, { type: id });
+      break;
+    case "rename":
+      localStorage.evoNick = $("#nickText").value.trim().slice(0, 18);
+      close();
+      break;
+    case "leader":
+      open(id);
+      social.ranks("global");
+      break;
+    case "coop":
+    case "global":
+      social.ranks(id);
+      break;
+    case "lobby":
+      net.lobby();
+      break;
+    case "late":
+      net.toggleLate();
+      break;
+    case "ready":
+      room.setMyState({
+        ready: !net.members().find((v) => v.playerId === me)?.state.ready,
+      });
+      break;
+    case "share":
+      try {
+        if (navigator.share) await navigator.share({ url: location.href });
+        else await navigator.clipboard.writeText(location.href);
+        toast("Shared / copied|已分享或复制");
+      } catch {
+        toast(location.href);
+      }
+      break;
+    case "saveTeam": {
+      let a = document.createElement("a");
+      a.download = "ChaosTogether.png";
+      a.href = $("#photo").toDataURL();
+      a.click();
+      break;
+    }
     case "lang":
       swap();
       if (dialog) open(dialog);
@@ -162,8 +253,7 @@ document.addEventListener("click", async (e) => {
       close();
       break;
     case "cancel":
-      pending.abort();
-      close();
+      leave();
       break;
     case "solo":
       reset();
@@ -171,18 +261,24 @@ document.addEventListener("click", async (e) => {
     case "again":
     case "start":
       if (!room) reset();
-      else if (net.members().length >= 2) net.begin();
+      else if (net.settings.public || net.members().length >= 2) net.begin();
       else toast("Need two players|至少需要两人");
       break;
     case "home":
       leave();
       break;
     case "create":
-      connect();
+      connect({
+        name: $("#roomName").value.trim(),
+        max: +$("#max").value,
+        public: $("#opt0").checked,
+        late: $("#opt1").checked,
+        auto: $("#opt2").checked,
+      });
       break;
     case "join": {
       let code = $("#code").value.trim().toUpperCase();
-      if (code) connect(code);
+      if (code) connect({ code });
       break;
     }
     case "copy":
@@ -245,7 +341,12 @@ function resetInput() {
 window.onblur = resetInput;
 document.onvisibilitychange = resetInput;
 window.onkeydown = (e) => {
-  if (e.target.tagName === "INPUT") return;
+  if (["INPUT", "SELECT"].includes(e.target.tagName)) return;
+  if (e.code === "Tab" && room && screen === "play") {
+    e.preventDefault();
+    if (!dialog) open("signals");
+    return;
+  }
   if (e.code === "F2" && __DEV__) {
     e.preventDefault();
     lab();
@@ -265,10 +366,13 @@ window.onkeydown = (e) => {
   if (e.code === "KeyQ" && !e.repeat) q = true;
   keys.add(e.code);
 };
-window.onkeyup = (e) => keys.delete(e.code);
+window.onkeyup = (e) => {
+  keys.delete(e.code);
+  if (e.code === "Tab" && dialog === "signals") close();
+};
 window.onpointerdown = (e) => {
   unlock();
-  if (screen !== "play" || dialog) return;
+  if (screen !== "play" || dialog || e.target.closest("aside")) return;
   let b = e.target.closest("button");
   if (b) {
     if (b.id === "dash") dash = true;
@@ -424,11 +528,18 @@ function render(w, p) {
     p?.moves,
     p?.ban,
     room && next === "lobby"
-      ? net.members().map((v) => v.playerId + v.isHost)
+      ? [
+          net.settings.phase,
+          net.settings.late,
+          net.connected,
+          net.members().map((v) => v.playerId + v.isHost + v.state.ready),
+        ]
       : "",
   ].join("/");
   if (k === key) return;
-  if (dialog && ["move", "exclude", "boost"].includes(dialog)) close();
+  if (dialog && ["move", "exclude", "boost", "signals"].includes(dialog))
+    close();
+  if (next === "play" && screen === "lobby") close();
   if (next !== screen) {
     resetInput();
     if (next === "edit" || next === "choose") $("output").textContent = "";
@@ -448,6 +559,13 @@ function frame(ms) {
   time(ms / 1000);
   slow -= dt;
   shock = Math.max(0, shock - dt * 24);
+  net.poll();
+  if ($("#matchTime"))
+    $("#matchTime").textContent =
+      Math.floor((ms - searchStart) / 1000) +
+      "s　 ·　" +
+      net.members().length +
+      " / 4";
   const w = game(),
     p = player();
   if (w && p) {
@@ -456,10 +574,14 @@ function frame(ms) {
       if (!p.choices.length && !dialog) input(w);
       else net.input(w, 0, 0, false, false);
       const simulate = room
-        ? room.isHost
+        ? room.isHost && net.connected
         : !dialog && !dbg.paused && !p.choices.length;
       if (simulate) {
-        let rate = room ? 1 : dbg.speed;
+        let rate = room
+          ? __DEV__ && !net.settings.public
+            ? net.metrics.testSpeed || 1
+            : 1
+          : dbg.speed;
         if (!room && slow > 0) rate *= 0.35;
         clock += dt * rate;
         while (clock >= 1 / 60) {
@@ -475,7 +597,7 @@ function frame(ms) {
       }
       if (room?.isHost) {
         netEvents.push(...w.fx);
-        if (ms - lastState > 135 || w.result) {
+        if (ms - lastState >= 96 || w.result) {
           net.sync(netEvents);
           lastState = ms;
           netEvents = [];
@@ -486,8 +608,16 @@ function frame(ms) {
   }
   render(w, p);
   if (!w) showcase();
-  else if (w.result) showcase(p);
-  else {
+  else if (w.result) {
+    showcase(p);
+    if (w.team) social.photo(w);
+    else if ($("#score"))
+      $("#score").innerText = t(
+        net.scoreState === "ok"
+          ? "Score submitted|成绩已提交"
+          : "Local results|本地结算",
+      );
+  } else {
     if (room && !room.isHost) {
       const view = { ...w, p: {} };
       for (let a of Object.values(w.p)) {
@@ -495,7 +625,16 @@ function frame(ms) {
         a.rx = (a.rx ?? a.x) * (1 - f) + a.x * f;
         a.ry = (a.ry ?? a.y) * (1 - f) + a.y * f;
         a.ra = (a.ra ?? a.a) + delta(a.a - (a.ra ?? a.a)) * f;
-        view.p[a.id] = { ...a, x: a.rx, y: a.ry, a: a.ra };
+        let lead = Math.min(
+          0.12,
+          (performance.now() - net.metrics.last) / 1000 + 0.04,
+        );
+        view.p[a.id] = {
+          ...a,
+          x: a.rx + (a.id === me ? net.prediction.x * 170 : a.vx) * lead,
+          y: a.ry + (a.id === me ? net.prediction.y * 170 : a.vy) * lead,
+          a: a.ra,
+        };
       }
       scene(view, view.p[me], opt, {}, opt.shake ? 0 : shock);
     } else scene(w, p, opt, room ? {} : dbg, opt.shake ? 0 : shock);
@@ -507,6 +646,7 @@ function frame(ms) {
     if (ms - uiTime > 85) {
       if (screen === "choose") icons(p);
       ui.update(w, p);
+      if (w.team) social.update(w, p);
       uiTime = ms;
     }
     if (__DEV__) {
@@ -524,7 +664,17 @@ function frame(ms) {
   }
   requestAnimationFrame(frame);
 }
-if (__DEV__) window.evoWorld = game;
+if (__DEV__) {
+  window.evoWorld = game;
+  window.evoNet = net;
+  window.evoTools = {
+    mount: testMount,
+    spawn: testSpawn,
+    food: testFood,
+    prompt: testPrompt,
+    globalEvent: testGlobal,
+  };
+}
 if (__DEV__)
   window.inspectEvo = () => {
     let w = game();
@@ -545,4 +695,6 @@ if (__DEV__)
   };
 requestAnimationFrame(frame);
 const code = new URLSearchParams(location.search).get("room");
-if (code) connect(code);
+if (code) connect({ code });
+// Guest initialization is independent of rendering and never gates solo play.
+if (!code && navigator.onLine) net.guest().catch(() => {});

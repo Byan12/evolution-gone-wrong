@@ -1,0 +1,103 @@
+first ms 5865 {
+  id: 'ply_856756d62ad5e00c',
+  room: 'VZKUWV',
+  state: {
+    version: 'EGW03D',
+    mode: 'coop',
+    phase: 'play',
+    name: 'Pelagic Sea',
+    public: true,
+    max: 6,
+    auto: true,
+    quick: true,
+    late: true,
+    time: 0,
+    key: 1797649413982,
+    roster: [ 'ply_856756d62ad5e00c' ]
+  },
+  players: 1,
+  world: 0.31666666666666665,
+  me: 1,
+  ui: 'LV 1\n' +
+    '100 / 100\n' +
+    '0:00\n' +
+    '原始生命\n' +
+    '击杀 0\n' +
+    'EN\n' +
+    'Ⅱ\n' +
+    '移动吞噬 · WASD / 方向键 / 拖动 · 空格冲刺\n' +
+    '冲刺\n' +
+    'SPACE\n' +
+    '你是这片海域的第一个生命体。其他物种正在赶来……\n' +
+    'Tab ◌\n' +
+    '邀请\n' +
+    'F2'
+}
+after {
+  id: 'ply_856756d62ad5e00c',
+  room: 'VZKUWV',
+  state: {
+    version: 'EGW03D',
+    mode: 'coop',
+    phase: 'play',
+    name: 'Pelagic Sea',
+    public: true,
+    max: 6,
+    auto: true,
+    quick: true,
+    late: true,
+    time: 4,
+    key: 1797649413982,
+    roster: [ 'ply_856756d62ad5e00c', 'ply_952e1369e85ccf9b' ]
+  },
+  players: 2,
+  world: 6.433333333333316,
+  me: 2,
+  ui: 'EN\n' +
+    '选择进化器官\n' +
+    'NEW · 稀有 · ×0\n' +
+    '酸液囊\n' +
+    '喷射酸液，腐蚀区域内的护甲。\n' +
+    '核心\n' +
+    'NEW · 普通 · ×0\n' +
+    '黏液腺\n' +
+    '移动留下黏液，减速并限制转向。\n' +
+    '核心\n' +
+    '电磁沼泽 · 还差 黏液腺 ×1 + 放电器官 ×1 + 毒腺 ×1\n' +
+    'NE'
+} {
+  id: 'ply_952e1369e85ccf9b',
+  room: 'VZKUWV',
+  state: {
+    version: 'EGW03D',
+    mode: 'coop',
+    name: 'Pelagic Sea',
+    public: true,
+    max: 6,
+    auto: true,
+    quick: true,
+    late: true,
+    phase: 'play',
+    time: 4,
+    roster: [ 'ply_856756d62ad5e00c', 'ply_952e1369e85ccf9b' ],
+    key: 1797649413982
+  },
+  players: 2,
+  world: 6.317,
+  me: 2,
+  ui: 'LV 2\n' +
+    '106 / 106\n' +
+    '0:06\n' +
+    '原始生命\n' +
+    '击杀 0\n' +
+    'EN\n' +
+    'Ⅱ\n' +
+    '移动吞噬 · WASD / 方向键 / 拖动 · 空格冲刺\n' +
+    '冲刺\n' +
+    'SPACE\n' +
+    'CosmicManta98 · 2 ↑\n' +
+    '连接\n' +
+    '追赶 · 等级 2 · 6s\n' +
+    '掠食者\n' +
+    '雷电生物'
+}

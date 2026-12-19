@@ -1,3 +1,4 @@
+import * as social from "./social.js";
 import { preview, portrait } from "./paint.js";
 import {
   desc,
@@ -31,17 +32,21 @@ export const timer = (n) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 export function menu() {
   return (
-    '<div class="menu"><div class="eyebrow">UNSTABLE GENOME　 /　 0.2</div>' +
+    '<div class="menu"><div class="eyebrow">CHAOS TOGETHER　 /　 0.3</div>' +
     (zh
       ? '<h1 class="zh">失控的<br><b>进化</b></h1>'
       : "<h1>EVOLUTION<br><b>GONE WRONG</b></h1>") +
     "<p>" +
     t("Start as a cell. End as a mistake.|始于细胞，终于一场进化事故。") +
     '</p><div class="row">' +
-    btn("solo", "Play solo|单人生存", "main") +
-    btn("online", "Online co-op|多人合作") +
+    btn("quick", "Quick Play|快速匹配", "main") +
+    btn("solo", "Solo Survival|单人生存") +
+    btn("createRoom", "Create Room|创建房间") +
+    btn("online", "Join Room|加入房间") +
+    btn("leader", "Leaderboard|排行榜") +
     btn("codex", "Evolution Codex|进化图鉴") +
     '</div></div><div class="top">' +
+    btn("nick", "Nickname|昵称") +
     btn("settings", "Settings|设置") +
     language() +
     '</div><div class="footer">' +
@@ -51,37 +56,7 @@ export function menu() {
     "</div>"
   );
 }
-export function lobby() {
-  return (
-    '<div class="lobby"><small>' +
-    t("CO-OP TEST / ROOM CODE|合作测试 / 房间码") +
-    "</small><h1>" +
-    room.roomCode +
-    '</h1><div class="players">' +
-    members()
-      .map(
-        (v) =>
-          '<div><img src="' +
-          esc(v.avatarUrl) +
-          '">' +
-          esc(v.displayName) +
-          (v.isHost ? " · " + t("Host|房主") : "") +
-          "</div>",
-      )
-      .join("") +
-    "</div><p>" +
-    t("2–6 guests · 14 seconds to evolve|2～6 名游客 · 进化限时 14 秒") +
-    '</p><div class="row">' +
-    btn("copy", "Copy invite|复制邀请链接") +
-    (room.isHost
-      ? btn("start", "Begin|开始", "main")
-      : t("Waiting for host|等待房主")) +
-    btn("home", "Leave|离开") +
-    '</div><div class="top">' +
-    language() +
-    "</div></div>"
-  );
-}
+export const lobby = social.lobby;
 export function hud() {
   return (
     '<div class="hud"><div class="bars"><b id="lv"></b><b id="hp"></b></div><div class="bar"><i id="life"></i></div><div class="bar xp"><i id="xp"></i></div></div><div class="clock"></div><div class="top"><b id="kills"></b>' +
@@ -91,10 +66,12 @@ export function hud() {
     btn("q", "Q") +
     btn("dash", "Space") +
     "</div>" +
+    (room ? social.hud() : "") +
     (__DEV__ && !room ? btn("lab", "F2 LAB") : "")
   );
 }
 export function result(w, p) {
+  if (w.team) return social.result(w);
   const name = species(p);
   return (
     '<div class="menu report"><div class="eyebrow">' +
@@ -158,6 +135,7 @@ export function result(w, p) {
     btn("details", "Anatomy|身体细节") +
     btn("export", "Save PNG|保存图片") +
     btn("home", "Menu|菜单") +
+    '<small id="score"></small>' +
     '</div></div><div class="top">' +
     language() +
     "</div>"
@@ -172,6 +150,7 @@ export function overlay(p, install, error) {
     language() +
     "</div>" +
     (fit ? editor(p) : choices(p)) +
+    (room ? btn("auto", "Auto fit|自动安装") : "") +
     "</div>";
   if (fit) bind(p, install, error);
   else {
@@ -260,6 +239,8 @@ export function update(w, p) {
   }
 }
 export function dialogBody(id, p) {
+  let extra = social.form(id);
+  if (extra) return extra + btn("close", "Back|返回");
   let html = "";
   if (id === "settings" || id === "pause") {
     html =

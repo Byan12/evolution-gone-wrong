@@ -3,15 +3,17 @@
   "name": "Evolution Gone Wrong",
   "shortName": "Evolution",
   "tagline": "Start as a cell. End as a mistake.",
-  "description": "Assemble living organs, hunt in the microscopic sea and defeat the First Predator alone or with friends.",
-  "controls": "WASD / arrows or touch to swim, Space to dash, Q to burst, R to rotate a new organ.",
+  "description": "Hunt in a shared ocean, trade genes, revive allies and challenge The First One in a six-minute evolutionary survival game.",
+  "controls": "WASD / arrows or touch to swim, Space to dash, Q to burst, R to rotate, Tab for signals.",
   "genre": "arcade",
   "tags": [
     "iuiu-jam",
-    "arcade",
+    "multiplayer",
     "co-op",
-    "survival",
-    "evolution"
+    "evolution",
+    "roguelite",
+    "arcade",
+    "survival"
   ],
   "orientation": "any",
   "ageRating": "everyone",

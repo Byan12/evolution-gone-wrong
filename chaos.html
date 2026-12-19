@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>失控的进化 · V0.3 联机实测</title
+  ><link rel="icon" href="/icon.svg" />
+  <style>
+    body {
+      background:
+        radial-gradient(ellipse at top left, #103034, transparent 44rem),
+        #06111a;
+      color: #cae0e6;
+      font: 16px/1.7 system-ui;
+      margin: 5% auto;
+      padding: 0 5%;
+      max-width: 1260px;
+    }
+    a,
+    small {
+      color: #6ffad0;
+      text-decoration: none;
+    }
+    small {
+      letter-spacing: 0.2em;
+    }
+    h1,
+    h2 {
+      color: white;
+      margin: 0.5em 0;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 64px);
+    }
+    nav {
+      display: flex;
+      gap: 1em;
+      flex-wrap: wrap;
+    }
+    nav a {
+      border: 1px solid #337570;
+      padding: 0.45em 1em;
+      border-radius: 2em;
+    }
+    nav a:first-child {
+      background: #6ffad0;
+      color: #06111a;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: 24px;
+      margin: 2em 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      background: #020812;
+      border-radius: 12px;
+      margin-bottom: 0.5em;
+    }
+    a:hover {
+      color: white;
+      filter: brightness(1.12);
+    }
+    article {
+      white-space: pre-line;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 470px;
+    }
+    td {
+      padding: 0.6em;
+      border-bottom: 1px solid #23414c;
+    }
+    tr:first-child {
+      color: #6ffad0;
+      background: #113038;
+    }
+    td:nth-child(2) {
+      white-space: nowrap;
+    }
+  </style>
+  <small>V0.3　 /　 CHAOS TOGETHER</small>
+  <h1>失控的进化 · 联机实测</h1>
+  <nav>
+    <a href="/">进入游戏</a><a href="#results">18 项验收与性能</a
+    ><a href="/Evolution.zip">下载源码与构建</a>
+  </nav>
+  <p>
+    独立游客账号 · Edge 自动化实测 · 包含受控场景与完整对局。点击截图查看原图。
+  </p>
+  <section></section>
+  <script>
+    const shots = {
+      search: "快速匹配",
+      duo3: "双人进化",
+      links3: "跨玩家协同",
+      exchange3: "基因交换",
+      "public-boss3": "合作挑战 Boss",
+      "public-win3": "团队胜利",
+      menu3: "主菜单",
+      mobile3: "触控布局",
+      private3: "私人大厅",
+      rescue3: "队友救援",
+      "public-trade3": "公开房交换",
+      "public-sync3": "公开房同步",
+      vote3: "全队投票",
+      catch3: "中途加入",
+      group3: "团队合照",
+      complete3: "完整对局",
+      party2: "双人压力测试",
+      party4: "四人压力测试",
+      party6: "六人压力测试",
+      offline3: "离线单机",
+    };
+    for (const [file, label] of Object.entries(shots)) {
+      const a = document.createElement("a"),
+        img = new Image();
+      a.href = img.src = "/shots/" + file + ".png";
+      img.loading = "lazy";
+      img.alt = label;
+      a.append(img, label);
+      document.querySelector("section").append(a);
+    }
+  </script>
+  <h2 id="results">怎样试玩</h2>
+  <article><!-- report --></article>
+</html>

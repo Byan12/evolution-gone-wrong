@@ -675,7 +675,7 @@ export function portrait(ctx, p) {
   let z = 340 / bound;
   c.scale(z, z);
   c.translate(-p.x, -p.y);
-  creature(body, true);
+  creature(body, ctx.canvas.width > 100);
   c.restore();
   c = old;
 }

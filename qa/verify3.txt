@@ -1,0 +1,12 @@
+Running iuiu 8-step E2E verification against https://11i.xyz (proj_2241aa48146e8455)...
+
+  [1/8] Edge API health check ................... PASS
+  [2/8] Guest JWT auth & avatars ................ PASS (ply_7bfc83, ply_eb6f29)
+  [3/8] 2-Client Room WebSocket & Host Migrate .. PASS (Room MMWA3T)
+  [4/8] Signed Leaderboard submission ........... PASS (rank #1)
+  [5/8] Room Voice token negotiation ............ PASS (webrtc-p2p)
+  [6/8] Cloud Save (v1 + 409 lock) & Config .... PASS (0 keys)
+  [7/8] Persistent Chat IM & Profanity Filter ... PASS ("GG everyone, no **** allowed!")
+  [8/8] PWA Manifest + VAPID Web Push Dispatch .. PASS (undefined delivered)
+
+All 8 checks passed. Your game backend is production-ready!

@@ -11,6 +11,9 @@ importers:
       '@iuiu-game/sdk':
         specifier: 0.1.2
         version: 0.1.2
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
     devDependencies:
       '@iuiu-game/cli':
         specifier: 0.3.2
@@ -193,6 +196,9 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  fflate@0.8.2:
+    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
+
   playwright-core@1.66.0:
     resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
@@ -310,5 +316,7 @@ snapshots:
       '@esbuild/win32-arm64': 0.28.2
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
+
+  fflate@0.8.2: {}
 
   playwright-core@1.66.0: {}

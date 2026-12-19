@@ -1,3 +1,5 @@
+import { phrases } from "./social.js";
+import { t } from "./text.js";
 import {
   c,
   W,
@@ -350,7 +352,10 @@ function effects(opt) {
   }
 }
 export function scene(w, p, opt, dbg = {}, shake = 0) {
-  let m = camera;
+  let m = camera,
+    dense = w.team && w.size > 3;
+  if (dense && particles.length > 85)
+    particles.splice(0, particles.length - 85);
   m.x += (p.x - m.x) * 0.15;
   m.y += (p.y - m.y) * 0.15;
   m.z +=
@@ -388,9 +393,9 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
       let col = v.n > 1 ? "#ffd462" : "#6cffb0",
         r = v.n > 1 ? 7 : 4,
         y = v.y + S(v.id + now * 2) * 2;
-      glow(v.x, y, r * 4, col, 0.65);
+      if (!dense || v.n > 1) glow(v.x, y, r * 4, col, 0.65);
       dot(v.x, y, r, col);
-      dot(v.x - 1, y - 1, r * 0.47, "#ffffd5");
+      if (!dense) dot(v.x - 1, y - 1, r * 0.47, "#ffffd5");
     }
   for (let v of w.z) {
     c.globalAlpha = Math.min(1, v.life);
@@ -407,7 +412,42 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
 
   for (let e of w.en)
     if (seen(e, e.r * 4 + 100)) {
-      enemy(e);
+      if (
+        dense &&
+        e.k !== 5 &&
+        !e.node &&
+        e.wind <= 0 &&
+        !e.elite &&
+        !e.mark &&
+        dist(e, p) > 180
+      ) {
+        let col = palette[e.k];
+        dot(e.x, e.y, e.r, e.hit ? "#fff1cb" : col + "87", col, 2);
+        dot(
+          e.x + C(e.a) * e.r * 0.44,
+          e.y + S(e.a) * e.r * 0.44,
+          e.r * 0.33,
+          "#301738",
+          "#fff",
+          1.5,
+        );
+      } else enemy(e);
+      if (e.node) {
+        c.save();
+        c.textAlign = "center";
+        c.font = "bold 20px Arial";
+        c.fillStyle = "#fff";
+        c.fillText(["", "✚", "⚡", "✸"][e.node], e.x, e.y + 6);
+        line(
+          e.x - 23,
+          e.y - 40,
+          e.x - 23 + (46 * e.hp) / e.max,
+          e.y - 40,
+          "#ff6156",
+          4,
+        );
+        c.restore();
+      }
       if (dbg.box) dot(e.x, e.y, e.r, null, "#ff8365");
     }
   for (let v of w.kids) {
@@ -426,7 +466,50 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     }
     c.restore();
   }
+  if (w.team) {
+    for (let v of w.log) {
+      let f = (w.t - v.t) / 1.5,
+        a = w.p[v.a],
+        b = w.p[v.b];
+      if (f >= 1 || !a || !b) continue;
+      for (let j = 0; j < 13; j++) {
+        let u = (f + j * 0.03) % 1,
+          x = a.x + (b.x - a.x) * u,
+          y = a.y + (b.y - a.y) * u + Math.sin(u * 6 + j) * 16;
+        dot(x, y, (1 - f) * 5, j % 2 ? a.color : b.color);
+      }
+      if (v.type === "sync")
+        for (let j = 0; j < 5; j++) {
+          c.beginPath();
+          c.arc(
+            (a.x + b.x) / 2,
+            (a.y + b.y) / 2,
+            30 + f * (75 + v.k * 9) + j * 6,
+            j + now * 4,
+            j + now * 4 + 1.6,
+          );
+          fill(null, j % 2 ? a.color : b.color, 3 * (1 - f));
+        }
+    }
+    for (let l of w.links) {
+      let [a, b] = l.ids.map((i) => w.p[i]),
+        prev = a;
+      for (let j = 1; j <= 22; j++) {
+        let f = j / 22,
+          v = {
+            x: a.x + (b.x - a.x) * f,
+            y: a.y + (b.y - a.y) * f + S(f * 8 - now * 6) * S(f * PI) * 10,
+          };
+        line(prev.x, prev.y, v.x, v.y, "#7efadd66", 12);
+        line(prev.x, prev.y, v.x, v.y, j < 12 ? a.color : b.color, 4);
+        dot(v.x, v.y, j % 3 ? 1 : 3, "#edffff");
+        prev = v;
+      }
+    }
+  }
+  let labels = [];
   for (let q of Object.values(w.p)) {
+    if (q.off || !seen(q, 330)) continue;
     if (q.hp <= 0) c.globalAlpha = 0.2;
     if (q.dash > 0)
       for (let j = 1; j < 6; j++)
@@ -448,15 +531,60 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
           "#a1ffec95",
         );
       }
-    creature(q);
+    if (w.team && q.hp <= 0) {
+      c.globalAlpha = 1;
+      glow(q.x, q.y, 66, q.color);
+      dot(q.x, q.y, 14 + S(now * 5) * 3, "#ff78a2", "#fff", 2);
+      c.beginPath();
+      c.arc(q.x, q.y, 24, 0, ((q.rescue || 0) * TAU) / 3);
+      fill(null, "#fff", 4);
+    } else creature(q);
     if (q.inv > 0.4 || q.choices.length || q.rage > 0)
       dot(q.x, q.y, q.r + 10, null, q.rage > 0 ? "#ff946a" : "#8ffffe", 2);
     if (w.online) {
-      c.fillStyle = "#c3fff6";
+      c.fillStyle = q.color || "#c3fff6";
       c.textAlign = "center";
       c.font = "bold 14px Arial";
-      c.fillText(q.name || q.id.slice(-5), q.x, q.y - q.r - 20);
+      let top = q.y - q.r - 22;
+      while (
+        labels.some(
+          (v) => Math.abs(v.x - q.x) < 158 && Math.abs(v.top - top) < 23,
+        )
+      )
+        top -= 26;
+      labels.push({ top, x: q.x });
+      c.shadowColor = "#001722";
+      c.shadowBlur = 5;
+      c.fillText(
+        (q.id === p.id ? "▼ " : "") +
+          (q.hp <= 0 ? "✚ SOS " : "") +
+          (q.name || q.id.slice(-5)) +
+          "  ·  " +
+          q.l,
+        q.x,
+        top,
+      );
+      line(q.x - 31, top + 8, q.x + 31, top + 8, "#001632", 5);
+      line(
+        q.x - 31,
+        top + 8,
+        q.x - 31 + (62 * q.hp) / q.max,
+        top + 8,
+        q.color,
+        4,
+      );
+      if (q.ping && w.t - q.ping.t < 4) {
+        let v = q.ping,
+          obj =
+            w.en.find((e) => e.id === v.target) ||
+            w.food.find((e) => e.id === v.target) ||
+            w.p[v.target] ||
+            v;
+        c.fillText(t(phrases[v.i]), q.x, top - 22);
+        dot(obj.x, obj.y, 28 + S(now * 6) * 6, null, q.color, 3);
+      }
       c.textAlign = "left";
+      c.shadowBlur = 0;
     }
     c.globalAlpha = 1;
   }
@@ -477,6 +605,38 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
   }
   c.restore();
   let boss = w.en.find((e) => e.k === 5);
+  if (w.team)
+    for (let q of Object.values(w.p))
+      if (!q.off) {
+        let list = [q];
+        if (q.ping && w.t - q.ping.t < 4) list.push(q.ping);
+        for (let v of list)
+          if (!seen(v, 0)) {
+            let a = angle(p, v),
+              x = W / 2 + C(a) * W * 0.39,
+              y = H / 2 + S(a) * H * 0.36;
+            c.save();
+            c.translate(x, y);
+            c.textAlign = "center";
+            c.fillStyle = q.hp > 0 ? q.color : "#ff637a";
+            c.font = "bold 13px Arial";
+            c.fillText(
+              v === q
+                ? (q.hp <= 0
+                    ? "✚ SOS "
+                    : Math.round((100 * q.hp) / q.max) + "% ") +
+                    Math.round(dist(v, p)) +
+                    "m"
+                : t(phrases[v.i]),
+              0,
+              19,
+            );
+            c.rotate(a);
+            line(-6, -6, 4, 0, c.fillStyle, 3);
+            line(-6, 6, 4, 0, c.fillStyle, 3);
+            c.restore();
+          }
+      }
   if (boss && !seen(boss, 0)) {
     let a = angle(p, boss);
     c.save();
