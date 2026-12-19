@@ -10,10 +10,15 @@ require("./base.cjs")(async (page, wait, shot) => {
   await a.evaluate(() => {
     let dir = 0;
     setInterval(() => {
-      if (document.querySelector(".report")) return;
+      if (
+        document.querySelector(".report") ||
+        !window.evoWorld() ||
+        window.evoWorld().result
+      )
+        return;
       let cards = [...document.querySelectorAll(".gene")];
       let chosen =
-        [12, 4, 3, 7, 0, 5, 9, 2, 11, 10, 1, 8, 6]
+        [24, 4, 3, 7, 0, 5, 9, 2, 11, 10, 1, 8, 6]
           .map((i) => document.getElementById("pick" + i))
           .find(Boolean) || cards[0];
       if (chosen) chosen.click();
@@ -22,7 +27,7 @@ require("./base.cjs")(async (page, wait, shot) => {
       const event = (code, type = "keydown") =>
         window.dispatchEvent(new KeyboardEvent(type, { code }));
       let w = inspectEvo();
-      if (w.t < 180) {
+      if (w.t < 360) {
         let keys = ["KeyA", "KeyS", "KeyD", "KeyW"];
         event(keys[dir], "keyup");
         dir = Math.floor(w.t / 2) % 4;
@@ -32,16 +37,18 @@ require("./base.cjs")(async (page, wait, shot) => {
       event("KeyQ");
     }, 135);
   });
-  await a.waitForSelector(".report", { timeout: 100000 });
+  await a.waitForSelector(".report", { timeout: 165000 });
   console.log(await a.innerText(".report"));
   await shot(a, "victory");
-  await a.click("#again");
+  await a.reload();
+  await a.click("#solo");
   await a.waitForSelector("#lab");
   await a.keyboard.press("F2");
   await a.click("[data-lab=enemy5]");
+  await a.evaluate(() => (evoWorld().p.self.nextLevel = 9999));
   await a.click("[data-lab=speed5]");
   await a.keyboard.press("F2");
-  await a.waitForSelector(".report", { timeout: 20000 });
+  await a.waitForSelector(".report", { timeout: 60000 });
   console.log(await a.innerText(".report"));
   await shot(a, "defeat");
 });

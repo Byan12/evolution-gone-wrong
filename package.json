@@ -1,13 +1,13 @@
 {
   "name": "evolution-gone-wrong",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node build.js dev && node serve.js",
     "build": "node build.js",
     "preview": "node serve.js prod",
-    "test": "node qa/core.js",
+    "test": "node qa/core.js && node qa/genome.js",
     "verify": "iuiu verify"
   },
   "dependencies": {

@@ -47,7 +47,7 @@ for (let k = 0; k < 12; k++) {
 for (let [i, set] of recipes.entries()) {
   let w = start(),
     p = w.p.self;
-  set.forEach((k, j) => (k === 12 ? mutate(p, k) : mount(p, k, j * 1.51)));
+  set.forEach((k, j) => (k >= 24 ? mutate(p, k) : mount(p, k, j * 1.51)));
   ok(p.combo.includes(i));
 }
 let p = cell("x");
@@ -64,15 +64,15 @@ for (let [l, n] of [
 mount(p, 6, PI / 2, 0.2).g = 1;
 drive(start(), p);
 ok(p.w < 0);
-mutate(p, 12);
+mutate(p, 24);
 assert.equal(p.max, 150);
-mutate(p, 13);
+mutate(p, 25);
 assert.equal(p.max, 80);
-mutate(p, 15);
+mutate(p, 27);
 assert.equal(p.o.length, 2);
 let w = start();
 p = w.p.self;
-mutate(p, 14);
+mutate(p, 26);
 step(w);
 ok(p.hp < 100);
 let s = cell("z");
@@ -82,7 +82,7 @@ s.choices = [11];
 auto(s);
 ok(s.o.some((o) => o.k === 11));
 s.choices = [11];
-auto(s);
+choose(s, { k: 11, index: s.o.findIndex((o) => o.k === 11), mode: "boost" });
 ok(s.o.some((o) => o.lv === 2));
 for (let i = 0; i < 200; i++) {
   draft(s);
@@ -105,7 +105,7 @@ w.p.a.timer = 8;
 for (let i = 0; i < 486; i++) step(w);
 ok(w.p.a.o.length && w.t > 8);
 w = start();
-w.t = 180;
+w.t = 360;
 step(w);
 let b = w.en.find((e) => e.k === 5);
 ok(b);
@@ -117,6 +117,5 @@ w.p.self.hp = 0;
 step(w);
 assert.equal(w.result, "loss");
 console.log(
-  "PASS 12 organs, 4 combos, 4 mutations, mounts, choices, opening, co-op timeout, boss and outcomes",
+  "PASS 12 organs, 15 recipes, 4 mutations, mounts, choices, opening, co-op timeout, boss and outcomes",
 );
-

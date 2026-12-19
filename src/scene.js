@@ -111,6 +111,11 @@ const palette = [
   "#ff9447",
   "#b0ed43",
   "#ee426f",
+  "#8bbaef",
+  "#ff7962",
+  "#bf80ff",
+  "#46eeff",
+  "#e5acff",
 ];
 export function enemy(e) {
   const k = e.k,
@@ -120,7 +125,20 @@ export function enemy(e) {
   c.save();
   c.translate(e.x, e.y);
   if (e.wind > 0) {
-    if (e.action === 1) dot(0, 0, 235, "#ff3c492b", "#ff887a", 3);
+    if (e.action === 3) {
+      for (let u of e.arms) {
+        line(0, 0, u.x - e.x, u.y - e.y, "#ff666660", 12);
+        dot(u.x - e.x, u.y - e.y, 54, "#ff37444a", "#ffa18a", 2);
+      }
+    } else if (e.action === 1 || e.action === 4)
+      dot(
+        0,
+        0,
+        k === 9 ? 155 : k === 10 || e.action === 4 ? 300 : 235,
+        "#ff3c492b",
+        "#ff887a",
+        3,
+      );
     else if (!e.action) {
       c.save();
       c.rotate(e.a);
@@ -136,7 +154,11 @@ export function enemy(e) {
   c.lineCap = "round";
   glow(0, 0, 2.1, col, 0.34);
   if (k === 5 || k < 3)
-    for (let j = 0; j < (k === 5 ? 13 : k === 1 ? 2 : 5); j++) {
+    for (
+      let j = 0;
+      j < (k === 5 ? (e.stage === 3 ? 7 : 13) : k === 1 ? 2 : 5);
+      j++
+    ) {
       let a =
         (j - (k === 5 ? 6 : k === 1 ? 0.5 : 2)) * (k === 5 ? 0.39 : 0.32) + PI;
       c.save();
@@ -155,6 +177,64 @@ export function enemy(e) {
       fill(null, "#ffebce99", 0.028);
       c.restore();
     }
+  if (k === 6)
+    for (let j = -2; j <= 2; j++) {
+      c.beginPath();
+      c.arc(0, 0, 1.06, j * 0.5 - 0.21, j * 0.5 + 0.21);
+      fill(null, "#ccfaff", 0.32);
+    }
+  if (k === 7)
+    for (let j of [-1, 1]) dot(0, 0.71 * j, 0.6, col + "80", col, 0.06);
+  if (k === 8 || k === 9)
+    for (let i = -3; i <= 3; i++) {
+      line(
+        -0.5,
+        i * 0.23,
+        -2.3 + 0.4 * S(i + t),
+        i * 0.33 + 0.2 * S(t),
+        col,
+        0.075,
+      );
+      if (k === 8) c.scale(1.04, 0.94);
+    }
+  if (e.mark || e.elite)
+    dot(0, 0, 1.31, null, e.mark ? "#dd65ff" : "#ffc74e", 0.06);
+  if (e.stage === 3) {
+    for (let i = 0; i < 6; i++) {
+      c.beginPath();
+      c.arc(0, 0, 2 + i * 0.38, now * 3 + i, now * 3 + i + 2.6);
+      fill(null, "#ffa6aa78", 0.06);
+    }
+  }
+  for (let [i, g] of (e.copy || (e.wild != null ? [e.wild] : [])).entries()) {
+    c.save();
+    c.rotate(i ? -0.88 : 0.88);
+    let col = genes[g].color;
+    if ([0, 1, 12, 13].includes(g)) {
+      c.beginPath();
+      c.moveTo(0.55, -0.24);
+      c.lineTo(2.1, 0);
+      c.lineTo(0.55, 0.24);
+      fill("#ffe4bf", col, 0.05);
+    } else if (g === 3) {
+      c.beginPath();
+      c.moveTo(0.6, 0);
+      c.bezierCurveTo(1.1, S(t), 1.7, -0.5, 2.3, 0.4 * S(t));
+      fill(null, col, 0.16);
+    } else {
+      line(0.6, 0, 1.55, 0, col, 0.18);
+      for (let j = 0; j < 4; j++)
+        dot(
+          1.54 + C(j * 1.57) * 0.18,
+          S(j * 1.57) * 0.18,
+          0.14,
+          col,
+          "#fff",
+          0.025,
+        );
+    }
+    c.restore();
+  }
   if (k === 1) c.scale(1.34, 0.69);
   if (k === 2 || k === 3)
     for (let j of [-1, 1]) {
@@ -201,32 +281,40 @@ export function enemy(e) {
       c.lineTo(0.88, j * 0.18);
       fill("#ffe0ab", col, 0.06);
     }
-  if (k === 5 || k === 3)
+  if ((k === 5 && e.stage !== 3) || k === 3)
     for (let j = -2; j <= 2; j++) {
       c.beginPath();
       c.arc(0, 0, 0.97, j * 0.45 - 0.2, j * 0.45 + 0.2);
       fill(null, "#3e4360", 0.39);
       fill(null, "#ffc1a2", 0.095);
     }
+  if (e.stage === 3) {
+    dot(0, 0, 0.61, "#ff654d", "#fff5cc", 0.05);
+    for (let j = 0; j < 5; j++)
+      line(0, 0, C(j * 1.25), S(j * 1.25), "#ffdf7e", 0.05);
+  }
   let x = k === 5 ? -0.62 : 0.12;
   dot(x, 0, k === 5 ? 0.39 : 0.42, col + "77", "#ffe7d5", 0.045);
   dot(x, 0, 0.26, k === 5 ? "#fff59d" : "#300e36");
   dot(x + 0.06, -0.08, 0.1, "#fff");
   c.restore();
 }
-const particles = [];
+const particles = [],
+  pool = [];
 export function effect(v) {
   if (particles.length >= 320) particles.shift();
   let life =
     v.k === "arc" ? 0.2 : v.k === "cut" ? 0.14 : v.k === "wave" ? 0.56 : 0.37;
-  particles.push({ ...v, start: now, life });
+  particles.push(
+    Object.assign(pool.pop() || {}, { n: 0 }, v, { start: now, life }),
+  );
 }
 function effects(opt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     let v = particles[i],
       a = (now - v.start) / v.life;
     if (a >= 1) {
-      particles.splice(i, 1);
+      pool.push(...particles.splice(i, 1));
       continue;
     }
     c.globalAlpha = (1 - a) * (opt.flash ? 0.58 : 1);
@@ -266,7 +354,11 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
   m.x += (p.x - m.x) * 0.15;
   m.y += (p.y - m.y) * 0.15;
   m.z +=
-    (clamp(Math.min(W / 1180, H / 750) * 1.48, 0.82, 1.65) *
+    (clamp(
+      Math.min(W / 1180, H / 750) * (w.boss ? 1.02 : 1.48),
+      w.boss ? 0.6 : 0.82,
+      1.65,
+    ) *
       Math.min(1, Math.sqrt(38 / p.r)) -
       m.z) *
     0.04;
@@ -302,11 +394,17 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     }
   for (let v of w.z) {
     c.globalAlpha = Math.min(1, v.life);
-    glow(v.x, v.y, v.r * 1.35, v.id ? "#acff46" : "#fe4757", 0.82);
+    glow(v.x, v.y, v.r * 1.35, v.id ? genes[v.k ?? 5].color : "#fe4757", 0.82);
     dot(v.x, v.y, v.r, null, v.id ? "#bbed5470" : "#ff7985aa", 2);
     c.globalAlpha = 1;
   }
-  for (let v of w.b) dot(v.x, v.y, 6, "#d7fc6e");
+  for (let v of w.b) {
+    let col = genes[v.k].color;
+    if ([0, 13, 17].includes(v.k))
+      line(v.x, v.y, v.x - 18 * C(v.a), v.y - 18 * S(v.a), col, 3);
+    else dot(v.x, v.y, 6 + S(now * 9), col, "#ffffdf");
+  }
+
   for (let e of w.en)
     if (seen(e, e.r * 4 + 100)) {
       enemy(e);
@@ -316,6 +414,10 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     c.save();
     c.translate(v.x, v.y);
     c.rotate(v.a);
+    if (v.plant)
+      for (let i = 0; i < 6; i++)
+        dot(16 * C(i * 1.047), 16 * S(i * 1.047), 8, "#74ff97a0", "#dcffa7");
+    if (v.skin != null) dot(0, 0, 17, null, palette[v.skin], 4);
     dot(0, 0, v.egg > 0 ? 8 : 13, v.color + "9c", "#f5ffc7", 2);
     dot(1, 0, 5, "#ff90f2");
     if (v.egg <= 0) {
@@ -384,6 +486,17 @@ export function scene(w, p, opt, dbg = {}, shake = 0) {
     line(-12, 8, 0, 0, "#ff866b", 4);
     c.restore();
   }
+  if (w.event === 5) {
+    c.fillStyle = radial(
+      W / 2,
+      H / 2,
+      Math.max(320, W * 0.48),
+      "#00051400",
+      "#00051422",
+      "#000514ec",
+    );
+    c.fillRect(0, 0, W, H);
+  }
   if (p.hp < p.max * 0.26) {
     c.fillStyle = radial(
       W / 2,
@@ -438,6 +551,18 @@ export function showcase(p = specimen) {
   c.translate(x + S(now * 0.56) * 17, y + C(now * 0.78) * 17);
   let z =
     Math.min(W * (phone ? 0.146 : 0.11), H * (phone ? 0.083 : 0.19)) / p.r;
+  if (p !== specimen)
+    z = Math.min(
+      z,
+      Math.min(W * 0.23, H * 0.31) /
+        Math.max(
+          p.r,
+          ...p.o.map((o) => {
+            let u = pose(p, o);
+            return h(u.root.x - p.x, u.root.y - p.y) + Math.min(u.len, 120);
+          }),
+        ),
+    );
   c.scale(z, z);
   c.rotate(0.35 * S(now * 0.54) + (p === specimen ? -0.72 : now * 0.22));
   c.translate(-p.x, -p.y);

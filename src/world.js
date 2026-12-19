@@ -1,5 +1,7 @@
 import {
   cell,
+  attacks,
+  rebuild,
   dist,
   point,
   angle,
@@ -49,7 +51,7 @@ export function food(w, loc, val = 1) {
 }
 export function spawn(w, k, loc, dir = Math.random() * TAU) {
   const hp =
-    [12, 18, 39, 80, 50, 3150][k] *
+    [12, 18, 39, 80, 50, 6800, 105, 65, 33, 78, 95][k] *
     (k === 5 ? 1 + 0.65 * (Object.keys(w.p).length - 1) : 1);
   const e = {
     ...{ x: loc.x, y: loc.y },
@@ -57,7 +59,7 @@ export function spawn(w, k, loc, dir = Math.random() * TAU) {
     k,
     hp,
     max: hp,
-    r: [13, 17, 23, 31, 26, 104][k],
+    r: [13, 17, 23, 31, 26, 104, 32, 25, 14, 28, 27][k],
     a: dir,
     vx: 0,
     vy: 0,
@@ -69,7 +71,14 @@ export function spawn(w, k, loc, dir = Math.random() * TAU) {
     phase: 0,
     wait: 0,
   };
-  w.en.push(e);
+  e.base = e.r;
+  if (k !== 5 && w.t >= 90 && Math.random() < 0.085) {
+    e.elite = true;
+    e.max = e.hp *= 2;
+    e.base *= 1.28;
+  }
+  if (k !== 5 && w.t > 150 && Math.random() < 0.14) e.wild = pick([0, 4, 5]);
+  if (w.en.length < 135 || k === 5) w.en.push(e);
   if (k === 5) {
     w.boss = true;
     fx(w, "boss", e, "#ff686e");
@@ -80,6 +89,9 @@ export function world(ids = ["self"]) {
   let w = {
     p: {},
     t: 0,
+    event: -1,
+    upcoming: pick(range(8)),
+    when: 48,
     serial: 0,
     food: [],
     en: [],
@@ -135,37 +147,48 @@ function player(w, p) {
     p[key] = Math.max(0, p[key] - dt);
   p.age += dt;
   p.safe += dt;
+  p.giant = w.event === 1;
   p.r = radius(p);
-  if (count(p, 14) && !(typeof __DEV__ !== "undefined" && __DEV__ && p.god))
+  p.light = w.event !== 5 && lush.some((v) => dist(v, p) < 300);
+  if (count(p, 30) && p.age >= (p.unstable || 0)) {
+    temporary(p, 30);
+    p.unstable = p.age + 20;
+  }
+  if (count(p, 26) && !(typeof __DEV__ !== "undefined" && __DEV__ && p.god))
     p.hp = Math.max(0, p.hp - 0.83 * dt * p.metabolic);
   drive(w, p);
   bounds(p);
   for (let v of w.food) {
     if (!v.n) continue;
     let d = dist(p, v);
-    if (d > p.r + 66) continue;
+    if (d > p.r + (w.event === 0 || w.t >= 330 ? 125 : 76)) continue;
     let force = dt * (d < p.r + 60 ? 9 : 2.6);
     v.x += (p.x - v.x) * force;
     v.y += (p.y - v.y) * force;
     if (d < p.r + 4) {
-      p.xp += v.n;
+      p.xp += v.n * (w.xpRate || 1);
+      p.ingest = angle(p, v);
       p.eaten++;
       p.swallow = 0.23;
-      p.hp = Math.min(p.max, p.hp + v.n * 0.24);
+      p.hp = Math.min(p.max, p.hp + v.n * 0.48);
       fx(w, "eat", v, v.n > 1 ? "#ffe78c" : "#8fffcd", p);
       v.n = 0;
     }
   }
   organs(w, p);
-  if (p.xp >= need(p) && p.l < 25 && !w.boss && p.age >= (p.nextLevel ?? 3.6)) {
+  if (p.xp >= need(p) && p.l < 26 && !w.boss && p.age >= (p.nextLevel ?? 3.6)) {
     level(p);
-    p.nextLevel = p.age + (p.l === 2 ? 7.5 : Math.min(18, 6 + p.l * 0.91));
+    p.nextLevel = p.age + (p.l === 2 ? 7.5 : Math.min(18, 8 + p.l * 0.85));
     p.xp = Math.min(p.xp, need(p) * 0.38);
   }
 }
 function foe(w, e, players) {
   e.age += dt;
-  e.cd -= dt;
+  for (let f of ["stun", "slow", "acid", "fear"]) if (e[f] > 0) e[f] -= dt;
+  e.cd -= dt * (e.slow > 0 ? 0.4 : 1);
+  if (e.slow > 0) e.wait += dt * 0.5;
+  e.r = e.base * (w.event === 1 ? 1.3 : 1);
+
   e.hit = Math.max(0, e.hit - dt);
   e.rush = Math.max(0, e.rush - dt);
   if (e.bleed > 0) {
@@ -179,22 +202,109 @@ function foe(w, e, players) {
     speed = 0,
     turn = 3.2,
     boss = e.k === 5,
-    angry = boss && e.hp < e.max * 0.36;
+    angry = boss && e.hp <= e.max * 0.35;
+  if (d > 820 && !boss && (w.frame + e.id) % 6) return;
+  let prey = e.hunt && gridEntities.get(w)?.get(e.hunt);
+  if (!boss && e.k !== 4 && e.k !== 8 && d > p.r + 65 && !e.rush && !e.wind) {
+    if (prey && (prey.n || prey.hp > 0) && dist(e, prey) < Math.min(d, 265)) {
+      aim = angle(e, prey);
+      if (dist(e, prey) < e.r + (prey.r || 0)) {
+        if (prey.n) prey.n = 0;
+        else {
+          prey.hp = 0;
+          prey.by = null;
+        }
+        e.base = Math.min(e.base + 1, e.k < 2 ? 24 : 49);
+        e.max += 2;
+        e.hp = Math.min(e.max, e.hp + 6);
+        e.hunt = null;
+      }
+    }
+  }
+  if (boss) {
+    e.stage = angry ? 3 : e.hp <= 0.7 * e.max ? 2 : 1;
+    if (e.stage >= 2 && !e.copy) e.copy = copyOf(p, 2);
+    if (angry) {
+      for (let q of players)
+        if (dist(q, e) < 460) push(q, angle(q, e) + 0.4, dt * 480);
+    }
+  }
+  if (e.k === 10 && (!e.copy || e.age >= e.reset)) {
+    e.copy = copyOf(p, 1);
+    e.reset = e.age + 10;
+  }
+  if (e.attached) {
+    let q = w.p[e.attached];
+    if (
+      q.hp <= 0 ||
+      q.dash ||
+      Math.abs(q.w) > 2 ||
+      Math.abs(q.spin - (e.spin || 0)) > 0.09
+    ) {
+      e.attached = null;
+      e.cd = 2;
+      push(e, angle(q, e), 410);
+    } else {
+      e.spin = q.spin;
+      Object.assign(e, point(q, q.a + e.offset, q.r));
+      if (e.wait < w.t) {
+        hurt(w, q, e, 4);
+        e.wait = w.t + 0.9;
+      }
+      return;
+    }
+  }
+
   if (e.k < 2) {
     if (d < (e.k === 1 ? 144 : 80)) {
       aim += PI;
       speed = e.k === 1 ? 192 : 54;
     } else {
-      aim = e.a + S(e.age + e.id) * 0.55;
+      if (!prey?.n) aim = e.a + S(e.age + e.id) * 0.55;
       speed = e.k === 1 ? 43 : 20;
     }
   } else if (e.k === 2) {
     speed = e.cd > 0.51 && e.age > 1 ? -114 : 103 + Math.min(57, w.t * 0.32);
     aim += S(e.age * 4 + e.id) * 0.37;
+  } else if (e.k === 6) {
+    speed = 82;
+    turn = 1.4;
+  } else if (e.k === 7) {
+    speed = 94 + S(e.age * 5) * 48;
+    aim += S(e.age * 3) * 0.75;
+  } else if (e.k === 8) {
+    speed = e.cd > 0 ? 50 : 182;
+    aim += S(e.age * 11) * 0.32;
+    if (d < p.r + e.r && e.cd <= 0) {
+      e.attached = p.id;
+      e.offset = aim + PI - p.a;
+      e.spin = p.spin;
+    }
+  } else if (e.k === 9 || e.k === 10) {
+    speed = e.k === 9 ? 61 + 24 * S(e.age * 3) : d > 172 ? 125 : -30;
+    if (e.wind > 0) {
+      speed = 0;
+      e.wind -= dt;
+      if (e.wind <= 0) {
+        if (e.k === 9) {
+          e.ranged = true;
+          for (let q of players)
+            if (dist(q, e) < 155 + q.r) {
+              hurt(w, q, e, 16);
+              fx(w, "arc", e, "#aaffff", q);
+            }
+        } else mimic(w, e, players, e.copy[0]);
+        e.cd = 3;
+      }
+    } else if (e.cd <= 0 && d < (e.k === 9 ? 160 : 285)) {
+      e.wind = 0.85;
+      e.action = 1;
+    }
   } else if (e.k === 4) {
     speed = 57;
     aim += 0.8 * S(e.age * 2);
-    e.r = 26 + Math.max(0, 1 - e.hp / e.max) * 14;
+    e.r =
+      e.base * (w.event === 1 ? 1.3 : 1) + Math.max(0, 1 - e.hp / e.max) * 14;
   } else {
     if (e.wind > 0) {
       e.wind -= dt;
@@ -205,14 +315,37 @@ function foe(w, e, players) {
           fx(w, "wave", e, "#ff5766");
         } else if (e.action === 2) {
           for (let i = 0; i < 4; i++) spawn(w, 2, point(e, i * 1.57, 113));
-        } else e.rush = boss ? 0.62 : 0.48;
-        e.cd = boss ? (angry ? 1.25 : 2) : 2.65;
+        } else if (e.action === 3) {
+          for (let node of e.arms)
+            for (let q of players)
+              if (dist(q, node) < q.r + 54) {
+                hurt(w, q, e, 21);
+                fx(w, "arc", e, "#ff8866", node);
+              }
+        } else if (e.action === 4) mimic(w, e, players, e.skill);
+        else e.rush = boss ? 0.62 : 0.48;
+        e.cd = boss ? (angry ? 0.66 : 1.48) : 2.65;
       }
     } else if (e.rush > 0) {
       turn = 0;
       speed = boss ? 660 : 545;
     } else if (d < (boss ? 640 : 420) && e.cd <= 0) {
-      e.action = boss ? e.phase++ % 3 : 0;
+      e.action = boss
+        ? angry
+          ? pick([0, 1, 3, 4, 4])
+          : e.stage === 2
+            ? [4, 0, 4, 1, 3][e.phase++ % 5]
+            : [3, 0, 1, 2][e.phase++ % 4]
+        : 0;
+      if (e.action === 3)
+        e.arms = range(6).map((i) => ({
+          ...point(e, aim + (i * TAU) / 6, 210),
+          id: i,
+        }));
+      if (e.action === 4)
+        e.skill = angry
+          ? pick([4, 5, 10, 13, 0])
+          : e.copy[(e.copySeq = (e.copySeq || 0) + 1) % e.copy.length];
       e.a = aim;
       e.wind = angry ? 0.57 : 0.94;
     } else {
@@ -220,16 +353,44 @@ function foe(w, e, players) {
       turn = 2;
     }
   }
+  if (!boss && e.k === 2 && p.r > e.r * 2.6 && d < 140 && !e.elite) {
+    aim += PI;
+    speed = 125;
+  }
+  if (e.k < 2 && !prey?.n && e.flock != null && d > 160) aim = e.flock;
+  if (e.fear > 0) {
+    aim = angle(p, e) + PI;
+    speed = 170;
+  }
+  if (e.stun > 0 && !boss) speed = 0;
+  if (e.slow > 0 && !boss) {
+    speed *= 0.32;
+    turn *= 0.4;
+  }
+  if (e.wild === 4 && e.age > (e.spark || 2) && d < 118) {
+    e.spark = e.age + 3;
+    e.ranged = true;
+    fx(w, "arc", e, "#bbefff", p);
+    hurt(w, p, e, 6);
+  }
+  if (w.event === 1) speed *= 0.82;
+  if (w.event === 5 && d > 280 && !boss) speed *= 0.75;
   e.a = delta(e.a + clamp(delta(aim - e.a), -turn * dt, turn * dt));
   e.x += (C(e.a) * speed + e.vx) * dt;
   e.y += (S(e.a) * speed + e.vy) * dt;
-  e.vx *= 0.925;
-  e.vy *= 0.925;
+  e.vx *= w.event === 7 ? 0.966 : 0.925;
+  e.vy *= w.event === 7 ? 0.966 : 0.925;
   bounds(e);
-  if (e.k >= 2 && e.k !== 4 && e.age > 0.45)
+  if (e.k >= 2 && e.k !== 4 && e.k !== 8 && e.age > 0.45)
     for (let q of players) {
       if (dist(e, q) < e.r + q.r && e.wait <= w.t) {
-        hurt(w, q, e, boss ? 27 : e.k === 3 ? 19 : 11);
+        hurt(
+          w,
+          q,
+          e,
+          (boss ? (e.rush ? 27 : 13) : e.k === 3 ? 17 : 9) +
+            (e.wild != null ? 4 : 0),
+        );
         e.wait = w.t + 0.78;
         if (e.k === 2) e.cd = 1;
       }
@@ -239,36 +400,42 @@ function foe(w, e, players) {
 function populate(w, alive) {
   if (!alive.length) return;
   let p = pick(alive);
-  if (w.t >= w.more && w.food.length < 660) {
-    w.more = w.t + 0.23 / alive.length;
+  if (w.t >= w.more && w.food.length < 710) {
+    w.more = w.t + (w.event === 0 || w.t >= 330 ? 0.06 : 0.18) / alive.length;
     food(
       w,
       point(p, Math.random() * TAU, 60 + Math.random() * 350),
       Math.random() < 0.14 ? 3 : 1,
     );
   }
-  if (w.t >= 180 && !w.boss)
+  if (w.t >= 360 && !w.boss)
     spawn(w, 5, point(p, angle(p, { x: 0, y: 0 }), 465));
   if (w.t < w.next) return;
   w.next =
     w.t +
     (w.boss ? 2.5 : w.t < 24 ? 0.9 : Math.max(0.49, 1.45 - w.t / 165)) /
-      Math.sqrt(alive.length);
-  if (w.t < 18 && p.l < 3)
+      (Math.sqrt(alive.length) *
+        (w.density || 1) *
+        (w.event === 6 ? 2.2 : 1) *
+        (w.t >= 270 && !w.boss ? 1.6 : 1));
+  if (w.t < 30 && p.l < 3)
     for (let i = 0; i < 2; i++)
-      food(w, point(p, rand(PI), 65 + Math.random() * 20));
+      food(w, point(p, rand(PI), 38 + Math.random() * 15));
   w.en = w.en
     .filter((e) => e.k === 5 || alive.some((a) => dist(e, a) < 1220))
-    .slice(-100);
+    .sort((a, b) => +(a.k === 5) - +(b.k === 5))
+    .slice(-118);
   let k =
-    w.t < 21
+    w.t < 30
       ? pick([0, 0, 1])
-      : w.t < 60
-        ? pick([2, 2, 0])
-        : pick([2, 2, 3, 4, 0]);
-  if (w.t >= 21 && w.t < 23) k = 2;
+      : w.t < 90
+        ? pick([0, 2, 2, 1, 4])
+        : pick([0, 1, 2, 2, 3, 4, 6, 7, 8, 9, 10]);
   let a = rand(PI),
-    n = w.t > 120 && !w.boss && Math.random() < 0.2 ? 5 : 1;
+    n =
+      w.t > 150 && !w.boss && Math.random() < (w.t >= 210 ? 0.38 : 0.19)
+        ? 5
+        : 1;
   for (let i = 0; i < n; i++)
     spawn(w, k, point(p, a + i * 0.22, k < 2 ? 250 : 430), a + PI);
 }
@@ -277,7 +444,12 @@ export function step(w) {
   w.t += dt;
   let all = Object.values(w.p),
     alive = all.filter((p) => p.hp > 0);
+  w.frame = (w.frame || 0) + 1;
+  w.blasts = 0;
+  environment(w, alive);
   populate(w, alive);
+  if (w.frame % 15 === 1) hunt(w);
+
   for (let p of alive) player(w, p);
   companions(w);
   for (let e of w.en) {
@@ -286,8 +458,46 @@ export function step(w) {
     const p = w.p[e.by];
     if (p) {
       p.kills++;
-      p.xp += e.k === 1 ? 4 : 1;
-      if (count(p, 14)) p.hp = Math.min(p.max, p.hp + 5 * p.metabolic);
+      p.xp += (e.k === 1 ? 4 : 2) * (w.xpRate || 1);
+      if (p.m.includes(31) && (p.growth || 0) < 0.35) {
+        p.growth = (p.growth || 0) + 0.002;
+        p.max++;
+        p.hp++;
+      }
+      if (count(p, 26)) p.hp = Math.min(p.max, p.hp + 5 * p.metabolic);
+    }
+    if (e.k === 7 && !e.small) {
+      let n = pick([2, 3]);
+      for (let i = 0; i < n; i++) {
+        let v = spawn(w, 7, point(e, i * 2.4, 22));
+        v.small = true;
+        v.base = 12;
+        v.hp = v.max = 15;
+      }
+    }
+    if (e.mark && w.kids.length < 64) {
+      let q = w.p[e.mark];
+      if (
+        (q.combo.includes(10) || Math.random() < e.chance) &&
+        w.kids.filter((v) => v.id === q.id).length < 12
+      ) {
+        q.born = (q.born || 0) + 1;
+        w.kids.push({
+          x: e.x,
+          y: e.y,
+          id: q.id,
+          source: q.o.find((o) => o.k === 20)?.id,
+          skin: e.k,
+          attack: e.k === 9 ? 4 : 1,
+          hp: 28,
+          lv: q.combo.includes(10) ? 2 : 1,
+          egg: 0,
+          a: 0,
+          life: 11,
+          cd: 0,
+          color: "#ba8aff",
+        });
+      }
     }
     if (e.k === 4) fog(w, e, null);
     if (e.k === 5) w.result = "win";
@@ -295,7 +505,19 @@ export function step(w) {
       w,
       "burst",
       e,
-      ["#71f8bc", "#ffed74", "#fe6158", "#ffc088", "#c3f551", "#ff637e"][e.k],
+      [
+        "#71f8bc",
+        "#ffed74",
+        "#fe6158",
+        "#ffc088",
+        "#c3f551",
+        "#ff637e",
+        "#76baff",
+        "#ff9676",
+        "#cc78ff",
+        "#66eeff",
+        "#d092fe",
+      ][e.k],
     );
     for (let j = 0; j < (e.k === 1 ? 5 : 3); j++)
       food(
@@ -308,5 +530,144 @@ export function step(w) {
   w.food = w.food
     .filter((e) => e.n && Math.abs(e.x) < edge && Math.abs(e.y) < edge)
     .slice(-760);
+  for (let p of all)
+    if (p.hp <= 0 && p.m.includes(28) && !p.revived) {
+      p.revived = true;
+      p.hp = 0.4 * p.max;
+      p.inv = 2;
+      fx(w, "wave", p);
+    }
   if (!all.some((p) => p.hp > 0)) w.result = "loss";
+}
+
+const gridEntities = new WeakMap();
+function hunt(w) {
+  let grid = new Map(),
+    ids = new Map();
+  gridEntities.set(w, ids);
+  const key = (v) => Math.floor(v.x / 190) + 64 * Math.floor(v.y / 190);
+  for (let v of [...w.food, ...w.en]) {
+    let i = key(v);
+    if (!grid.has(i)) grid.set(i, []);
+    grid.get(i).push(v);
+    ids.set(v.id, v);
+  }
+  for (let e of w.en) {
+    if ([4, 5, 8].includes(e.k)) continue;
+    let i = key(e),
+      best = 220;
+    e.hunt = 0;
+    e.flock = null;
+    for (let off of [-65, -64, -63, -1, 0, 1, 63, 64, 65])
+      for (let v of grid.get(i + off) || []) {
+        if (v === e) continue;
+        if (v.k === e.k && e.k < 2) e.flock = v.a;
+        if (e.k < 2 ? !v.n : !v.hp || v.r >= e.r * (e.elite ? 0.9 : 0.74))
+          continue;
+        let score = dist(v, e) - (v.r || v.n) * 2;
+        if (score < best) {
+          best = score;
+          e.hunt = v.id;
+        }
+      }
+  }
+}
+function copyOf(p, n) {
+  let list = [
+    ...new Set(
+      p.o
+        .map((o) => o.k)
+        .filter((k) => attacks.includes(k) || k === 10 || k === 11),
+    ),
+  ];
+  return list.length ? list.slice(0, n) : [0];
+}
+function mimic(w, e, players, k) {
+  if (k === 10 || k === 11) {
+    for (let i = 0; i < 2; i++) spawn(w, 2, point(e, i * PI, e.r));
+    return;
+  }
+  e.ranged = [4, 5, 13, 14, 15, 20].includes(k);
+  for (let p of players)
+    if (dist(p, e) < p.r + (e.ranged ? 300 : 193)) {
+      if (k === 5 || k === 14) {
+        fog(w, p, null);
+        continue;
+      }
+      if (!e.ranged && Math.abs(delta(angle(e, p) - e.a)) > 1.32) continue;
+      fx(w, k === 4 ? "arc" : "cut", e, "#ff855b", p);
+      hurt(w, p, e, e.k === 5 ? 18 : 10);
+      if (k === 3) push(p, angle(p, e), 300);
+      if (k === 4)
+        for (let q of players)
+          if (q !== p && dist(q, p) < 140) {
+            fx(w, "arc", p, "#90faff", q);
+            hurt(w, q, e, 7);
+          }
+    }
+}
+function temporary(p, temp) {
+  p.o = p.o.filter((o) => o.temp !== temp);
+  p.o.push({
+    temp,
+    id: ++p.serial,
+    k: pick(attacks),
+    g: 0,
+    a: rand(PI),
+    d: 0,
+    parent: 0,
+    slot: 0,
+    path: 0,
+    lv: 1,
+    pulse: 0,
+    cd: 0,
+    children: [],
+  });
+}
+export function event(w, k) {
+  for (let p of Object.values(w.p)) {
+    p.o = p.o.filter((o) => o.temp !== 4);
+    p.giant = k === 1;
+    p.r = radius(p);
+    if (k === 4) temporary(p, 4);
+  }
+  for (let e of w.en) {
+    if (e.radiated) {
+      e.wild = e.original;
+      delete e.radiated;
+    }
+    if (k === 4 && e.k !== 5) {
+      e.original = e.wild;
+      e.radiated = true;
+      e.wild = pick(attacks);
+    }
+  }
+  w.event = k;
+  w.until = w.t + 20;
+  if (k < 0) return;
+  w.when = w.t + 45 + Math.random() * 15;
+  w.upcoming = pick(range(8).filter((i) => i !== k));
+  for (let p of Object.values(w.p)) {
+    if (k === 0)
+      for (let j = 0; j < 80; j++)
+        food(w, point(p, rand(PI), Math.random() * 390), 2);
+    if (k === 2)
+      for (let j = 0; j < 32; j++)
+        spawn(
+          w,
+          pick([0, 1, 2, 3, 4, 6, 7, 8, 9, 10]),
+          point(p, rand(PI), 215 + Math.random() * 290),
+        );
+  }
+}
+function environment(w, alive) {
+  if (w.event !== -1 && w.until <= w.t) event(w, -1);
+  if (w.when <= w.t && w.t < 360) event(w, w.upcoming);
+
+  if (w.event === 2 && w.frame % 60 === 0) for (let p of alive) food(w, p, 2);
+  if (w.event === 4)
+    for (let v of [...alive, ...w.food, ...w.en]) {
+      v.x += 65 * dt;
+      v.y -= 22 * dt;
+    }
 }

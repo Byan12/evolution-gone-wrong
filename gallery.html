@@ -1,69 +1,8 @@
-<!doctype html><meta charset="utf-8" /><meta
-  name="viewport"
-  content="width=device-width,initial-scale=1"
-/><title>失控的进化 · 游戏实测</title
-><style>
-  body {
-    color: #d9fffa;
-    background: #061c2d;
-    margin: 4vw;
-    font: 16px system-ui;
-  }
-  a {
-    color: #83ebcc;
-  }
-  main {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
-    gap: 2vw;
-  }
-  img {
-    width: 100%;
-    border-radius: 14px;
-  }
-  figure {
-    margin: 0;
-  }
-  figcaption {
-    padding: 0.7em 0;
-  }
-</style>
-<h1>失控的进化 · V0.1</h1>
-<a href="/">进入游戏</a>　<a href="/Evolution.zip">项目压缩包</a>
-<p>
-  Edge 浏览器实机截图。四种构筑与精英场景使用开发版 F2
-  生成，结算测试使用加速模式，胜利局开启无敌。
-</p>
-<main></main>
-<script>
-  for (let [f, s] of Object.entries({
-    menu: "主菜单",
-    english: "English",
-    cell: "初始细胞",
-    cards: "进化选择",
-    install: "器官安装",
-    blender: "生物绞肉机",
-    jelly: "雷电水母",
-    maw: "深渊吞噬者",
-    plague: "瘟疫母体",
-    boss: "原初捕食者",
-    lobby: "真实双人房间",
-    coop: "游客合作测试",
-    mobile: "移动端横屏模拟",
-    touch: "多点触控模拟",
-    victory: "胜利结算",
-    defeat: "失败结算",
-  }))
-    document
-      .querySelector("main")
-      .insertAdjacentHTML(
-        "beforeend",
-        '<figure><a href="shots/' +
-          f +
-          '.png"><img loading="lazy" src="shots/' +
-          f +
-          '.png"></a><figcaption>' +
-          s +
-          "</figcaption></figure>",
-      );
-</script>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海观察档案 · 失控的进化 0.2</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:4vw;background:radial-gradient(ellipse at top left,#0c404b,transparent 950px),#041728;color:#daeff7;font:16px/1.7 system-ui}h1{font-size:clamp(36px,5vw,70px);margin:10px 0}h2{margin-top:48px}small,a,b{color:#81f9d2}small{letter-spacing:.14em}a{text-decoration:none;margin-right:1em}nav{display:flex;flex-wrap:wrap}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(337px,100%),1fr));gap:18px}figure{margin:0;background:#103549;padding:9px;border-radius:15px}figure a{margin:0}img{width:100%;border-radius:10px;display:block}figcaption{font-weight:bold;padding:8px}article{border-top:1px solid #3f6674;padding:10px}div{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse}td,th{padding:8px 14px;text-align:right;border-bottom:1px solid #1e4552}td:first-child,th:first-child{text-align:left}p{max-width:79ch;color:#bfd3de}summary{cursor:pointer;color:#fddb99}</style>
+<small>UNSTABLE GENOME　 /　 LOCAL TEST　 0.2</small><h1>失控的进化 · 观察档案</h1>
+<nav><a href="/">▶ 本地体验</a><a href="#builds">构筑与配方</a><a href="#genes">器官与分支</a><a href="#test">测试与限制</a><a href="/Evolution.zip">下载本地包</a></nav>
+<p>WASD 或拖动游动，空格冲刺，Q 爆发。单人按 F2 打开实验室。以下为 Edge 实机浏览器截图，点击查看原图。构筑、Boss 分期及档案样例使用实验室预设和测试状态。</p><section><figure><a href="/shots/nested.png"><img loading="lazy" src="/shots/nested.png" alt="嵌套编辑 · 分支末端骨刺"><figcaption>嵌套编辑 · 分支末端骨刺</figcaption></a></figure><figure><a href="/shots/ecosystem.png"><img loading="lazy" src="/shots/ecosystem.png" alt="生态竞争 · 生物大爆发"><figcaption>生态竞争 · 生物大爆发</figcaption></a></figure><figure><a href="/shots/tower.png"><img loading="lazy" src="/shots/tower.png" alt="多枝远程炮台"><figcaption>多枝远程炮台</figcaption></a></figure><figure><a href="/shots/cards.png"><img loading="lazy" src="/shots/cards.png" alt="基因抽取"><figcaption>基因抽取</figcaption></a></figure><figure><a href="/shots/mutation.png"><img loading="lazy" src="/shots/mutation.png" alt="特殊畸变"><figcaption>特殊畸变</figcaption></a></figure><figure><a href="/shots/touch.png"><img loading="lazy" src="/shots/touch.png" alt="触控安装后"><figcaption>触控安装后</figcaption></a></figure></section><h2 id="builds">12 种组合</h2><section><figure><a href="/shots/blender.png"><img loading="lazy" src="/shots/blender.png" alt="生物绞肉机　 /　骨刺 + 骨刺 + 骨刺 + 旋转关节"><figcaption>生物绞肉机　 /　骨刺 + 骨刺 + 骨刺 + 旋转关节</figcaption></a></figure><figure><a href="/shots/jelly.png"><img loading="lazy" src="/shots/jelly.png" alt="雷电水母　 /　触手 + 触手 + 放电器官"><figcaption>雷电水母　 /　触手 + 触手 + 放电器官</figcaption></a></figure><figure><a href="/shots/maw.png"><img loading="lazy" src="/shots/maw.png" alt="深渊吞噬者　 /　巨颚 + 巨型化"><figcaption>深渊吞噬者　 /　巨颚 + 巨型化</figcaption></a></figure><figure><a href="/shots/plague.png"><img loading="lazy" src="/shots/plague.png" alt="瘟疫母体　 /　毒腺 + 分裂核心 + 产卵器"><figcaption>瘟疫母体　 /　毒腺 + 分裂核心 + 产卵器</figcaption></a></figure><figure><a href="/shots/reaper.png"><img loading="lazy" src="/shots/reaper.png" alt="血肉收割者　 /　骨刃 + 骨刃 + 吸血口器"><figcaption>血肉收割者　 /　骨刃 + 骨刃 + 吸血口器</figcaption></a></figure><figure><a href="/shots/armor.png"><img loading="lazy" src="/shots/armor.png" alt="荆棘堡垒　 /　甲壳 + 甲壳 + 荆棘组织"><figcaption>荆棘堡垒　 /　甲壳 + 甲壳 + 荆棘组织</figcaption></a></figure><figure><a href="/shots/swarm.png"><img loading="lazy" src="/shots/swarm.png" alt="自爆虫群　 /　分裂核心 + 爆裂孢子"><figcaption>自爆虫群　 /　分裂核心 + 爆裂孢子</figcaption></a></figure><figure><a href="/shots/hunter.png"><img loading="lazy" src="/shots/hunter.png" alt="超音速猎手　 /　喷射器 + 喷射器 + 骨刃"><figcaption>超音速猎手　 /　喷射器 + 喷射器 + 骨刃</figcaption></a></figure><figure><a href="/shots/forest.png"><img loading="lazy" src="/shots/forest.png" alt="移动森林　 /　光合作用器官 + 光合作用器官 + 孢子发射器"><figcaption>移动森林　 /　光合作用器官 + 光合作用器官 + 孢子发射器</figcaption></a></figure><figure><a href="/shots/gravity.png"><img loading="lazy" src="/shots/gravity.png" alt="黑洞巨兽　 /　引力器官 + 巨颚 + 旋转关节"><figcaption>黑洞巨兽　 /　引力器官 + 巨颚 + 旋转关节</figcaption></a></figure><figure><a href="/shots/parasite.png"><img loading="lazy" src="/shots/parasite.png" alt="异形寄生母体　 /　寄生器 + 产卵器 + 分支组织"><figcaption>异形寄生母体　 /　寄生器 + 产卵器 + 分支组织</figcaption></a></figure><figure><a href="/shots/marsh.png"><img loading="lazy" src="/shots/marsh.png" alt="电磁沼泽　 /　黏液腺 + 放电器官 + 毒腺"><figcaption>电磁沼泽　 /　黏液腺 + 放电器官 + 毒腺</figcaption></a></figure></section><details><summary>剧透 · 展开 3 种隐藏进化</summary><section><figure><a href="/shots/ancient.png"><img loading="lazy" src="/shots/ancient.png" alt="远古支配者　 /　触手 + 触手 + 触手 + 触手 + 巨型化 + 放电器官 + 分支组织"><figcaption>远古支配者　 /　触手 + 触手 + 触手 + 触手 + 巨型化 + 放电器官 + 分支组织</figcaption></a></figure><figure><a href="/shots/perpetual.png"><img loading="lazy" src="/shots/perpetual.png" alt="永动生命　 /　再生组织 + 再生组织 + 光合作用器官 + 吸血口器 + 双核生命"><figcaption>永动生命　 /　再生组织 + 再生组织 + 光合作用器官 + 吸血口器 + 双核生命</figcaption></a></figure><figure><a href="/shots/eater.png"><img loading="lazy" src="/shots/eater.png" alt="世界吞噬者　 /　巨颚 + 巨颚 + 引力器官 + 巨型化 + 无尽生长"><figcaption>世界吞噬者　 /　巨颚 + 巨颚 + 引力器官 + 巨型化 + 无尽生长</figcaption></a></figure></section></details><h2>原初生命与物种档案</h2><section><figure><a href="/shots/boss1.png"><img loading="lazy" src="/shots/boss1.png" alt="Ⅰ　触手与冲撞"><figcaption>Ⅰ　触手与冲撞</figcaption></a></figure><figure><a href="/shots/boss2.png"><img loading="lazy" src="/shots/boss2.png" alt="Ⅱ　复制器官"><figcaption>Ⅱ　复制器官</figcaption></a></figure><figure><a href="/shots/boss3.png"><img loading="lazy" src="/shots/boss3.png" alt="Ⅲ　核心裂变"><figcaption>Ⅲ　核心裂变</figcaption></a></figure><figure><a href="/shots/codex.png"><img loading="lazy" src="/shots/codex.png" alt="进化图鉴"><figcaption>进化图鉴</figcaption></a></figure><figure><a href="/shots/archive.png"><img loading="lazy" src="/shots/archive.png" alt="物种档案"><figcaption>物种档案</figcaption></a></figure><figure><a href="/shots/victory.png"><img loading="lazy" src="/shots/victory.png" alt="五倍速 · 预设无敌通关"><figcaption>五倍速 · 预设无敌通关</figcaption></a></figure><figure><a href="/shots/defeat.png"><img loading="lazy" src="/shots/defeat.png" alt="灭绝记录"><figcaption>灭绝记录</figcaption></a></figure><figure><a href="/shots/coop.png"><img loading="lazy" src="/shots/coop.png" alt="双人同房"><figcaption>双人同房</figcaption></a></figure><figure><a href="/shots/english-play.png"><img loading="lazy" src="/shots/english-play.png" alt="英文界面"><figcaption>英文界面</figcaption></a></figure></section><h2 id="genes">24 种器官 · 16 个分支 · 8 种畸变</h2><section><article><b>01　骨刺</b><br>用骨刺冲撞猎物，冲刺伤害 2.7 倍。<br>↳ 穿刺长矛 / 爆裂骨刺</article><article><b>02　尖牙</b><br>自动撕咬前方敌人，强化加快咬合。</article><article><b>03　巨颚</b><br>向内吸引并吞下小型猎物，恢复生命。<br>↳ 深渊巨口 / 多重颚骨</article><article><b>04　触手</b><br>抓住营养，把猎物拖回嘴边。<br>↳ 捕食触手 / 多头触手</article><article><b>05　放电器官</b><br>周期放电，追击周围目标。<br>↳ 连锁闪电 / 电磁脉冲</article><article><b>06　毒腺</b><br>向敌人喷出毒弹，留下扩散毒雾。<br>↳ 神经毒液 / 腐蚀剧毒</article><article><b>07　喷射器</b><br>装在尾部推进，偏置产生旋转。<br>↳ 超频推进 / 燃烧尾流</article><article><b>08　旋转关节</b><br>驱动挂载环旋转，配合骨刺切割。</article><article><b>09　甲壳</b><br>覆盖方向减伤 63%。<br>↳ 重型装甲 / 反射甲壳</article><article><b>10　再生组织</b><br>持续恢复生命，脱战后效率 2.5 倍。</article><article><b>11　分裂核心</b><br>分裂出继承一种攻击的临时分身。<br>↳ 精英分身 / 无限虫群</article><article><b>12　产卵器</b><br>产卵孵化，子代会主动捕猎。</article><article><b>13　骨刃</b><br>弧形挥斩，同时切割多个敌人。</article><article><b>14　骨针发射器</b><br>自动瞄准，快速发射骨针。</article><article><b>15　酸液囊</b><br>喷射酸液，腐蚀区域内的护甲。</article><article><b>16　孢子发射器</b><br>追踪孢子，命中时范围爆炸。</article><article><b>17　吸血口器</b><br>吸取附近敌人的生命。</article><article><b>18　荆棘组织</b><br>受击发射骨刺，可装在甲壳上。</article><article><b>19　黏液腺</b><br>移动留下黏液，减速并限制转向。</article><article><b>20　光合作用器官</b><br>绿光区回血并获得有限经验，静止更快。</article><article><b>21　寄生器</b><br>标记普通敌人，死亡时有概率转化为友军。</article><article><b>22　爆裂孢子</b><br>受伤或子代死亡时爆炸。</article><article><b>23　分支组织</b><br>长出两个可继续挂载的分支。</article><article><b>24　引力器官</b><br>定向吸引猎物和营养。</article><article><b>25　巨型化</b><br>体型 +60%，生命 +50%，速度 −15%。覆盖微型化。</article><article><b>26　微型化</b><br>体型 −35%，生命 −20%，速度 +35%。覆盖巨型化。</article><article><b>27　疯狂代谢</b><br>攻速 +60%，每秒失血 0.83，击杀回 5。</article><article><b>28　镜像复制</b><br>在身体对侧复制至多三个器官。</article><article><b>29　双核生命</b><br>首次死亡恢复40%生命，质量+20%。</article><article><b>30　过度繁殖</b><br>孵化加速，上限翻倍，本体伤害−20%。</article><article><b>31　不稳定基因</b><br>每20秒替换一个临时器官。</article><article><b>32　无尽生长</b><br>击杀增长生命和体型，灵活性下降。</article></section><h2>海域事件</h2><p>营养过剩　·　巨兽时代　·　生物大爆发　·　辐射突变　·　洋流涌动 ↗　·　深海黑暗　·　疯狂繁殖　·　重力异常</p><h2 id="test">运行验证</h2><p>Windows · i5-13400F · Edge 159 无头模式 · 触屏为同机模拟。每组预热 1.5 秒，记录 5 秒 requestAnimationFrame。维持至少 103 敌人、320 营养、24 器官、6 子代、3 片持续区域，包含毒雾、电击与粒子。加快孵化并补充实体。P99 为第 99 百分位帧耗时折算帧率。</p><div><table><tr><th>视口</th><th>平均 FPS</th><th>P99 折算</th><th>最慢帧折算</th><th>样本帧数</th></tr><tr><td>1366 × 768</td><td>158.1</td><td>80.0</td><td>63.7</td><td>791</td></tr><tr><td>844 × 390</td><td>152.1</td><td>64.1</td><td>45.9</td><td>761</td></tr></table></div><section><figure><a href="/shots/stress.png"><img loading="lazy" src="/shots/stress.png" alt="桌面压力场景"><figcaption>桌面压力场景</figcaption></a></figure><figure><a href="/shots/stress-phone.png"><img loading="lazy" src="/shots/stress-phone.png" alt="触屏模拟"><figcaption>触屏模拟</figcaption></a></figure><figure><a href="/shots/lab.png"><img loading="lazy" src="/shots/lab.png" alt="开发实验室"><figcaption>开发实验室</figcaption></a></figure></section><h2>同条件构筑对照</h2><p>固定种子，15 级本体，配方器官均为 Lv.2。清场和单独 Boss 各跑最多 20 秒，死亡提前停止。移速为每秒世界单位，成型为按基础安装次数及畸变门槛计算的理论最低等级，不含升到 Lv.2 的成本。Boss 列为累计伤害，最后一列是实际存活秒数。</p><div><table><tr><th>构筑</th><th>成型</th><th>清场 DPS</th><th>击杀</th><th>移速</th><th>余血 %</th><th>Boss 伤害</th><th>秒</th></tr><tr><td>生物绞肉机</td><td>5</td><td>40</td><td>13</td><td>265</td><td>100</td><td>1720</td><td>13</td></tr><tr><td>雷电水母</td><td>4</td><td>53</td><td>18</td><td>265</td><td>79</td><td>1060</td><td>13</td></tr><tr><td>深渊吞噬者</td><td>5</td><td>45</td><td>14</td><td>236</td><td>100</td><td>1527</td><td>18</td></tr><tr><td>瘟疫母体</td><td>4</td><td>106</td><td>39</td><td>265</td><td>81</td><td>1806</td><td>13</td></tr><tr><td>血肉收割者</td><td>4</td><td>55</td><td>17</td><td>264</td><td>100</td><td>2163</td><td>20</td></tr><tr><td>荆棘堡垒</td><td>4</td><td>50</td><td>14</td><td>266</td><td>99</td><td>2377</td><td>20</td></tr><tr><td>自爆虫群</td><td>3</td><td>33</td><td>10</td><td>263</td><td>78</td><td>1054</td><td>12</td></tr><tr><td>超音速猎手</td><td>4</td><td>31</td><td>10</td><td>575</td><td>100</td><td>1109</td><td>11</td></tr><tr><td>移动森林</td><td>4</td><td>60</td><td>17</td><td>248</td><td>70</td><td>1278</td><td>16</td></tr><tr><td>黑洞巨兽</td><td>4</td><td>70</td><td>23</td><td>262</td><td>97</td><td>1023</td><td>16</td></tr><tr><td>异形寄生母体</td><td>4</td><td>107</td><td>37</td><td>269</td><td>75</td><td>1404</td><td>14</td></tr><tr><td>电磁沼泽</td><td>4</td><td>82</td><td>31</td><td>262</td><td>81</td><td>2393</td><td>20</td></tr></table></div><p>瘟疫母体与寄生母体清场快，超音速猎手机动性突出，荆棘堡垒及电磁沼泽在贴身对抗中表现较好。自爆虫群的续航与爆发间隔仍需调校。</p>
+<h2>验收边界</h2><p>三局固定种子主动模拟均在 360 秒前达到 Lv.24，完成 23 次普通进化、4 次畸变，组合数为 1、4、3，Boss 耗时为 52.6、49.6、50.1 秒。静止样本在 126.8 秒灭绝。浏览器五倍速预设无敌通关为 7 分 10 秒，未据此评估正常难度。</p>
+<p>已验证双浏览器中英混合房间、共享巨兽事件与节点树。尚未验证六人长局、弱网断线、房主迁移、物理手机及所有分支的交叉效果。多器官重叠会影响点选，部分继承攻击和拟态使用简化判定。局部网格用于觅食，攻击仍有线性扫描。结果仅供开发测试，未发布。</p>
+<h2>下一步 · V0.3</h2><p>优先给节点快照与事件指令增加版本号、增量更新和断线重放。以玩家 ID 和节点 ID 组成稳定引用，将救援、基因池、临时连接、团队 Boss 和投票纳入房主校验，独立保存队友档案与合照所需姿态。</p><a href="/">返回游戏</a></html>

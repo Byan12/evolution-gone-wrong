@@ -93,11 +93,18 @@ const table = {
   wave: [93, 463, 0.58],
   spawn: [163, 323, 0.36],
 };
-let played = {};
+let played = {},
+  streak = {};
 export function sound(k) {
   if (!ctx || !table[k] || ctx.currentTime - played[k] < 0.09) return;
+  streak[k] =
+    ctx.currentTime - played[k] < 0.65 ? Math.min(7, (streak[k] || 0) + 1) : 0;
   played[k] = ctx.currentTime;
   let [a, b, d] = table[k];
+  if (k === "eat" || k === "burst") {
+    a *= 1 + streak[k] * 0.12;
+    b *= 1 + streak[k] * 0.12;
+  }
   tone(a, b, d, k === "arc" ? "sawtooth" : "sine", 0.19);
   tone(a * 3, b * 1.6, d * 0.92, "water", k === "dash" ? 0.84 : 0.31);
   if (d > 0.42)

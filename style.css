@@ -667,3 +667,115 @@ hr {
 .fit .editor {
   pointer-events: auto;
 }
+
+.entries {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 12px 0 22px;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 11px;
+  background: #00172c;
+  padding: 10px;
+  color: #679298;
+}
+.entry.known {
+  color: #bdfcdf;
+  background: #14535a;
+}
+.entries small {
+  color: inherit;
+}
+.menu .row,
+.overlay .row,
+.stats {
+  flex-wrap: wrap;
+}
+.report {
+  max-width: 52vw;
+}
+.report h2 {
+  font-size: clamp(22px, 2.35vw, 40px);
+}
+.fit {
+  gap: min(1.5vh, 14px);
+}
+.fit small {
+  text-align: center;
+  max-width: 85vw;
+}
+.clock small {
+  white-space: nowrap;
+}
+#tree {
+  white-space: pre-wrap;
+}
+@media (max-height: 510px) {
+  .fit small {
+    display: none;
+  }
+  .gene {
+    gap: 3px;
+  }
+  .overlay .row button,
+  .report button {
+    padding: 0.55em 0.75em;
+  }
+  .editor {
+    height: 53vh;
+    width: 53vh;
+  }
+  .report h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .report {
+    max-width: 90vw;
+  }
+  .overlay .row button {
+    padding: 0.6em;
+  }
+  .gene small {
+    font-size: 10px;
+  }
+}
+
+dialog:has(.entries) {
+  width: min(94vw, 870px);
+}
+dialog:has(.entries) #close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 1;
+  background: #0b4956;
+}
+.entries {
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+}
+.entry canvas {
+  width: 108px;
+  align-self: center;
+}
+.entry:not(.known) canvas {
+  filter: brightness(0) opacity(0.7);
+}
+.entry small {
+  letter-spacing: 0.03em;
+}
+@media (max-width: 480px) {
+  .entries {
+    grid-template-columns: 1fr 1fr;
+  }
+  .entry {
+    font-size: 13px;
+  }
+  .entry canvas {
+    width: 80px;
+  }
+}

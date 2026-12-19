@@ -3,7 +3,17 @@ import { PI, h, delta } from "./genes.js";
 import { zh, t, swap, combos } from "./text.js";
 import { c, W, H, time } from "./paint.js";
 import { scene, effect, showcase, camera } from "./scene.js";
-import { btn, $, edit, paintEditor, select, selection } from "./editor.js";
+import {
+  seen,
+  options,
+  icons,
+  btn,
+  $,
+  edit,
+  paintEditor,
+  select,
+  selection,
+} from "./editor.js";
 import * as net from "./online.js";
 import { room, me, round } from "./online.js";
 import { opt, save, unlock, sound } from "./audio.js";
@@ -49,8 +59,12 @@ function open(id) {
   modal.innerHTML =
     id === "connecting"
       ? t("Connecting…|连接中…") + btn("cancel", "Cancel|取消")
-      : ui.dialogBody(id, player());
+      : ["boost", "move", "exclude"].includes(id)
+        ? options(player(), id) + btn("close", "Back|返回")
+        : ui.dialogBody(id, player());
   modal.showModal();
+  modal.scrollTop = 0;
+  if (id === "codex") ui.codexIcons();
   resetInput();
 }
 function failure(s) {
@@ -104,8 +118,9 @@ function reset() {
 }
 function install(custom) {
   let p = player();
-  if (!p?.choices.length) return;
+  if (!p?.choices.length || (!custom && edit.k < 0)) return;
   net.command(game(), { ...(custom || selection(p)), type: "pick" });
+  edit.k = -1;
 }
 function lab() {
   if (__DEV__ && solo && !solo.result) showLab(solo, reset);
@@ -115,9 +130,26 @@ document.addEventListener("click", async (e) => {
   if (!id) return;
   unlock();
   let p = player();
+  if (/^move[0-9]/.test(id)) {
+    close();
+    let o = p.o.find((o) => o.id === +id.slice(4));
+    if (o) select(p, o.k, o.id);
+    return;
+  }
+  if (/^ban[0-9]/.test(id)) {
+    close();
+    net.command(game(), { type: "exclude", k: +id.slice(3) });
+    return;
+  }
+  if (/^up[0-9]/.test(id)) {
+    let [index, path] = id.slice(2).split("-").map(Number);
+    close();
+    install({ k: edit.k, mode: "boost", index, path });
+    return;
+  }
   if (id.startsWith("pick")) {
     let k = +id.slice(4);
-    if (k >= 12) install({ k });
+    if (k >= 24) install({ k });
     else select(p, k);
     return;
   }
@@ -173,12 +205,8 @@ document.addEventListener("click", async (e) => {
     case "install":
       install();
       break;
-    case "boost":
-      install({
-        k: edit.k,
-        mode: "boost",
-        index: p.o.findIndex((v) => v.k === edit.k && v.lv < 3),
-      });
+    case "export":
+      ui.exportImage(game(), p);
       break;
     case "roll":
       net.command(game(), { type: "roll" });
@@ -297,11 +325,28 @@ function track(w, p) {
     netEvents = [];
     net.startScore(w.online);
   }
+  let discoveries = [
+    ...p.o
+      .filter((o) => !o.temp)
+      .flatMap((o) => [
+        "g" + o.k,
+        ...(o.path ? ["b" + o.k + "-" + o.path] : []),
+      ]),
+    ...p.m.map((k) => "g" + k),
+    ...p.combo.map((i) => "c" + i),
+  ].join(",");
+  if (p.recorded !== discoveries) {
+    p.recorded = discoveries;
+    if (discoveries)
+      localStorage.evoGenome = JSON.stringify([
+        ...new Set([...seen(), ...discoveries.split(",")]),
+      ]);
+  }
   if (p.l > oldLevel) {
     sound("level");
     oldLevel = p.l;
   }
-  const genes = p.o.map((o) => o.id + ":" + o.lv).join();
+  const genes = p.o.map((o) => o.id + ":" + o.lv + ":" + o.path).join();
   if (genes !== oldGenes) {
     oldGenes = genes;
     if (genes) {
@@ -311,9 +356,25 @@ function track(w, p) {
   }
   for (let i of p.combo)
     if (!oldCombos.includes(i)) {
-      toast(t(combos[i]));
+      toast(
+        (i >= 12 ? "✧ ✧ ✧  " : "") +
+          p.combo
+            .filter((v) => !oldCombos.includes(v))
+            .map((v) => t(combos[v]))
+            .join(" + "),
+      );
       sound("combo");
-      slow = 0.65;
+      if (i >= 12) {
+        sound("win");
+        for (let j = 0; j < 8; j++)
+          effect({
+            k: "burst",
+            x: p.x + Math.cos(j * 0.785) * 86,
+            y: p.y + Math.sin(j * 0.785) * 86,
+            c: "#ce95ff",
+          });
+      }
+      slow = i >= 12 ? 1.2 : 0.65;
       effect({ k: "wave", x: p.x, y: p.y, c: "#ffd585" });
       if (!room)
         localStorage.evoFound = JSON.stringify([
@@ -337,7 +398,12 @@ function track(w, p) {
   }
 }
 function render(w, p) {
-  if (p && !p.choices.includes(edit.k)) edit.k = -1;
+  if (
+    p &&
+    !(edit.move && p.moves && p.choices.length) &&
+    !p.choices.includes(edit.k)
+  )
+    edit.k = -1;
   let next = !w
     ? room
       ? "lobby"
@@ -355,13 +421,17 @@ function render(w, p) {
     w?.key,
     edit.k,
     p?.choices,
+    p?.moves,
+    p?.ban,
     room && next === "lobby"
       ? net.members().map((v) => v.playerId + v.isHost)
       : "",
   ].join("/");
   if (k === key) return;
+  if (dialog && ["move", "exclude", "boost"].includes(dialog)) close();
   if (next !== screen) {
     resetInput();
+    if (next === "edit" || next === "choose") $("output").textContent = "";
     if (next === "result" || screen === "choose" || screen === "edit") close();
   }
   key = k;
@@ -401,6 +471,7 @@ function frame(ms) {
         effect(ev);
         sound(ev.k);
         if (ev.k === "hurt" || ev.n > 35) shock = 5;
+        if (ev.n > 60 && !room) slow = Math.max(slow, 0.056);
       }
       if (room?.isHost) {
         netEvents.push(...w.fx);
@@ -434,6 +505,7 @@ function frame(ms) {
       paintEditor(p);
     }
     if (ms - uiTime > 85) {
+      if (screen === "choose") icons(p);
       ui.update(w, p);
       uiTime = ms;
     }
@@ -452,6 +524,7 @@ function frame(ms) {
   }
   requestAnimationFrame(frame);
 }
+if (__DEV__) window.evoWorld = game;
 if (__DEV__)
   window.inspectEvo = () => {
     let w = game();

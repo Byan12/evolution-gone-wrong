@@ -11,20 +11,26 @@ import {
 } from "../src/genes.js";
 import { nearest } from "../src/combat.js";
 for (let run = 0; run < 4; run++) {
+  let seed = 938 + run;
+  Math.random = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   let w = world(),
     p = w.p.self,
     levels = [],
     bossTime;
-  for (let j = 0; j < 18000 && !w.result; j++) {
+  for (let j = 0; j < 30000 && !w.result; j++) {
     if (p.choices.length) {
-      if (p.choices[0] >= 12)
-        choose(p, { k: p.choices.includes(12) ? 12 : p.choices[0] });
+      if (p.choices[0] >= 24)
+        choose(p, { k: p.choices.includes(24) ? 24 : p.choices[0] });
       else {
         levels.push(Math.round(w.t));
         let k = [4, 3, 7, 0, 5, 9, 2, 1, 8, 11, 10, 6].find((k) =>
           p.choices.includes(k),
         );
-        if (!choose(p, { k, a: p.l * 2.4 })) auto(p);
+        let index = p.o.findIndex((o) => o.k === k && !o.temp && o.lv < 3);
+        if (run > 0 && index >= 0 && p.l % 3 !== 0)
+          choose(p, { k, index, mode: "boost" });
+        else if (!choose(p, { k, a: p.l * 2.4 })) auto(p);
       }
     }
     if (run !== 0 && j % 16 === 0) {

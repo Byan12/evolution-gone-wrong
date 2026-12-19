@@ -70,10 +70,22 @@ export function act(p, cmd) {
     };
     p.afk = 0;
   } else if (p.choices.length) {
+    let timer = p.timer;
+    if (
+      cmd.type === "exclude" &&
+      p.ban.length < 2 &&
+      cmd.k < 24 &&
+      p.choices.includes(cmd.k)
+    ) {
+      p.ban.push(cmd.k);
+      draft(p);
+      p.timer = timer;
+    }
     if (cmd.type === "pick") choose(p, cmd);
-    if (cmd.type === "roll" && p.free && p.choices[0] < 12) {
+    if (cmd.type === "roll" && p.free && p.choices[0] < 24) {
       p.free--;
       draft(p);
+      p.timer = timer;
     }
   }
 }
@@ -197,7 +209,20 @@ export function sync(events) {
       .map((v) => [Math.round(v.x), Math.round(v.y), v.n, v.id]),
   };
   let data = JSON.stringify(w, (k, v) =>
-    ["locks", "prev", "input"].includes(k)
+    [
+      "locks",
+      "prev",
+      "input",
+      "stats",
+      "hits",
+      "hunt",
+      "flock",
+      "last",
+      "recorded",
+      "base",
+      "safe",
+      "tick",
+    ].includes(k)
       ? undefined
       : typeof v === "number"
         ? Math.round(v * 100) / 100

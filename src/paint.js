@@ -8,6 +8,7 @@ import {
   delta,
   dist,
   angle,
+  ports,
   pose,
   point,
   genes,
@@ -96,10 +97,7 @@ function tentacle(o, p, z, electric, phase) {
     chain.get(o) ||
     range(12).map((i) => point(root, b, ((len * i) / 12) * 0.7));
   chain.set(o, pts);
-  const target =
-    o.tx != null
-      ? { x: o.tx, y: o.ty }
-      : point(root, b + 0.39 * S(phase), len * 0.68);
+  const target = z.tip;
   let prev = root;
   for (let i = 1; i < 12; i++) {
     let f = i / 11,
@@ -115,6 +113,7 @@ function tentacle(o, p, z, electric, phase) {
       pt.x = prev.x + ((pt.x - prev.x) * limit) / dis;
       pt.y = prev.y + ((pt.y - prev.y) * limit) / dis;
     }
+    if (i === 11) Object.assign(pt, target);
     let r = (8 - 6 * f) * scale,
       col = electric ? "#77eaff" : "#d0a1ff";
     line(prev.x, prev.y, pt.x, pt.y, col + "82", r * 2);
@@ -144,10 +143,155 @@ export function organ(o, p, preview = false) {
   c.save();
   c.lineCap = "round";
   if (k === 3) tentacle(o, p, z, p.combo.includes(1), t);
+  if (o.parent) {
+    let par = p.o.find((v) => v.id === o.parent);
+    if (par) {
+      let pt = pose(p, par).tip;
+      line(pt.x, pt.y, root.x, root.y, col + "aa", 8 * scale);
+    }
+  }
+  if (k === 22 || k === 7 || (o.path === 2 && k === 3)) {
+    let n = ports(o).n;
+    if (k !== 3) line(root.x, root.y, z.tip.x, z.tip.y, col + "a8", 13 * scale);
+    for (let j = 0; j < n; j++) {
+      let u = pose(
+        { ...p, o: p.o || [o] },
+        { parent: o.id, slot: j, k: 0, lv: 1, g: 1, d: 0, a: 0 },
+      ).root;
+      line(z.tip.x, z.tip.y, u.x, u.y, col + "aa", 8 * scale);
+      dot(u.x, u.y, 6 * scale, col, "#eaffdd");
+    }
+  }
+  if (o.link && v > 0) {
+    let u = o.link;
+    line(root.x, root.y, u.x, u.y, col, 3);
+    let f = (now * 3) % 1;
+    dot(root.x * f + u.x * (1 - f), root.y * f + u.y * (1 - f), 4, "#ffdfbf");
+  }
+  if (o.path) {
+    for (let j = 0; j < o.path + 1; j++) {
+      let u = point(root, b + (j - o.path / 2) * 0.65, 20 * scale);
+      dot(
+        u.x,
+        u.y,
+        5 * scale,
+        o.path === 1 ? "#ffa733" : "#9955ff",
+        "#ffffed",
+        1.4,
+      );
+    }
+  }
   c.translate(root.x, root.y);
   c.rotate(b);
   c.scale(scale, scale);
-  if (k === 0) {
+  if (o.path === 2) c.scale(1, 1.28);
+  if (o.path === 1) {
+    if (k === 4) for (let j of [-1, 1]) line(18, 0, 42, 20 * j, "#90f6ff", 3);
+    if (k === 8)
+      for (let i = -2; i <= 2; i++)
+        oval(23, i * 8, 13, 6, i * 0.3, "#294765", "#8df0ff", 2);
+    if (k === 6)
+      for (let i = -1; i <= 1; i++)
+        line(29, i * 6, 72 + S(t * 9) * 11, i * 5, "#abffff", 3);
+    if (k === 10) dot(15, 0, 22, null, "#ffe998", 2);
+    if (k === 5)
+      for (let i = -1; i <= 1; i++)
+        curve(24, 0, 31, 6 * i, 44, 10 * i, "#76eaff", 2);
+    if (k === 3)
+      for (let i = -1; i <= 1; i++)
+        curve(
+          z.len / scale,
+          0,
+          z.len / scale + 15,
+          i * 19,
+          z.len / scale + 17,
+          i * 9,
+          "#ffbd88",
+          3,
+        );
+  }
+  if (o.path === 2) {
+    if (k === 0 || k === 10 || k === 5)
+      for (let i = 0; i < 6; i++)
+        dot(
+          17 + 15 * C(i * 1.047),
+          15 * S(i * 1.047),
+          5,
+          k === 5 ? "#d9ff44" : "#ff8965",
+          "#fff",
+        );
+    if (k === 4 || k === 8)
+      for (let i = 0; i < 3; i++)
+        oval(16 + i * 6, 0, 8, 22 + i * 3, 0, null, "#acfcff99", 2);
+    if (k === 6) glow(42, 0, 46, "#ff7016", 0.95);
+    if (k === 2)
+      for (let i of [-1, 1]) curve(0, 0, 44, 60 * i, 63, 9 * i, "#ffbc9e", 6);
+  }
+
+  if (o.temp) glow(0, 0, 38, "#b36fff");
+  if (k >= 12) {
+    if (o.aim != null && [13, 14, 15, 20].includes(k)) c.rotate(o.aim - b);
+    if (k === 12) {
+      c.rotate(v * 6 - 0.64);
+      c.beginPath();
+      c.moveTo(-7, -9);
+      c.quadraticCurveTo(64, -25, 84, 43);
+      c.quadraticCurveTo(48, 2, 1, 11);
+      fill(radial(40, 0, 58, "#fffdeb", "#ffae95", "#933758"), "#fff4da", 2);
+      curve(0, -3, 57, -14, 78, 33, col, 2);
+      if (v) curve(6, 20, 80, 58, 90, -36, "#ffb3ae85", 4);
+    } else if (k === 22) {
+      curve(0, -5, 23, 6 * S(t), 51, 0, "#ccffdd", 2);
+    } else if (k === 23) {
+      for (let j = 0; j < 4; j++) {
+        oval(24, 0, 24, j + 6, t + j * 0.8, null, col, 2);
+      }
+      dot(24, 0, 11, "#100533", "#fff");
+      if (o.active > 0) {
+        for (let j = 0; j < 5; j++) {
+          c.beginPath();
+          c.arc(103, 0, 32 + j * 8, t * 4 + j, t * 4 + j + 2);
+          fill(null, col + "aa", 2);
+        }
+      }
+    } else if (k === 19) {
+      for (let j of [-1, 0, 1]) {
+        c.save();
+        c.rotate(j * 0.66 + 0.11 * S(t));
+        oval(26, 0, 29, 10, 0, "#64e86f85", col, 1.5);
+        line(0, 0, 52, 0, "#e6ffb3", 1.5);
+        for (let i = 1; i < 5; i++)
+          for (let side of [-1, 1]) line(8 * i, 0, 8 * i + 7, side * 7, col);
+        c.restore();
+      }
+    } else if (k === 13 || k === 20 || k === 17) {
+      c.translate(-v * 22, 0);
+      for (let j of [-1, 0, 1]) {
+        c.save();
+        c.rotate(j * (k === 17 ? 0.51 : 0.14));
+        c.beginPath();
+        c.moveTo(0, -6);
+        c.lineTo(k === 20 ? 49 : 38, 0);
+        c.lineTo(0, 6);
+        fill(col, "#ffffee");
+        c.restore();
+      }
+      oval(9, 0, 14, 10, 0, "#583248", col, 2);
+    } else if (k === 16) {
+      curve(1, 0, 12, 10 * S(t), 32, 0, col, 11);
+      oval(31, 0, 7, 12, 0, "#631330", "#ff7986", 3);
+      dot(33, 0, 5, "#180822");
+    } else {
+      for (let j = 0; j < (k === 21 ? 10 : 5); j++) {
+        let a = j * 2.4 + t * 0.5;
+        dot(18 + C(a) * 14, S(a) * 13, 5 + S(t + j), col + "ab", "#ffffff");
+      }
+      dot(16, 0, 14, radial(11, -3, 18, "#ffffff", col, "#073448"), col, 2);
+      if (k === 18)
+        for (let j = 0; j < 4; j++)
+          dot(27 + ((t + j / 4) % 1) * 29, 6 * S(j), 4, col + "ad");
+    }
+  } else if (k === 0) {
     c.beginPath();
     c.moveTo(-6, -10);
     c.quadraticCurveTo(12, -10, 50, -3);
@@ -295,11 +439,14 @@ function contour(p, a, t) {
     stretch +
     (p.swallow || 0) * 0.57;
   if (p.hit > 0) n -= p.hit * Math.exp(-7 * delta(a - p.ha) ** 2);
+  if (p.swallow && p.ingest != null)
+    n -= p.swallow * Math.exp(-10 * delta(a - p.ingest) ** 2);
   for (let o of p.o)
-    n +=
-      0.13 *
-      o.g *
-      Math.max(0, 1 - Math.abs(delta(a - p.a - p.spin - o.a)) * 2.7);
+    if (!o.parent)
+      n +=
+        0.13 *
+        o.g *
+        Math.max(0, 1 - Math.abs(delta(a - p.a - p.spin - o.a)) * 2.7);
   return n;
 }
 function tint(p) {
@@ -326,7 +473,24 @@ function tint(p) {
 export function creature(p, hero = false) {
   let t = now + p.x * 0.001,
     r = p.r,
-    ink = p.combo.includes(1) ? "#68d7ff" : tint(p);
+    ink =
+      [
+        "#ffae66",
+        "#68d7ff",
+        "#ff7659",
+        "#fa8aea",
+        "#ef5377",
+        "#8abfff",
+        "#ffad39",
+        "#ffe483",
+        "#9dff6a",
+        "#b07fff",
+        "#d18aff",
+        "#6df8bb",
+        "#b689ff",
+        "#b8ffb5",
+        "#aa77ff",
+      ][p.combo.at(-1)] || tint(p);
   c.save();
   c.lineJoin = c.lineCap = "round";
   glow(p.x, p.y, r * 2.5, ink, 0.3);
@@ -425,7 +589,8 @@ export function creature(p, hero = false) {
     let [x, y] = pts[i];
     line(x * 0.94, y * 0.94, x * 1.02, y * 1.02, "#dbfff9aa", 0.012);
   }
-  const core = 0.335 + 0.034 * S(t * 4);
+  const core =
+    0.335 + (p.o.some((o) => o.g < 0.8) ? 0.08 : 0) + 0.034 * S(t * 4);
   glow(0, 0, 0.77, "#ff47a6", 0.69);
   dot(0, 0, core * 1.2, "#81135d70", "#ffadee", 0.019);
   dot(
@@ -444,6 +609,38 @@ export function creature(p, hero = false) {
       "#ffdee8b0",
     );
   dot(-0.08, -0.11, 0.078, "#fff8ea");
+  if (p.m.includes(28) && !p.revived)
+    dot(0.46, 0, 0.22, "#ffc84d", "#fff", 0.024);
+  if (p.shield) dot(0, 0, 1.35, null, "#a1ffff", 0.038);
+  for (let i of p.combo) {
+    let a = t + i * 1.6;
+    for (let j = 0; j < 3 + (i % 5); j++) {
+      let z = a + (j * TAU) / (3 + (i % 5));
+      dot(C(z) * 0.8, S(z) * 0.8, 0.045, ink, "#fff", 0.01);
+    }
+  }
+  if (p.combo.includes(12))
+    for (let i = 0; i < 7; i++) {
+      let x = C(i * 0.898) * 0.59,
+        y = S(i * 0.898) * 0.59;
+      dot(x, y, 0.135, "#ffedbc");
+      dot(x + 0.04 * S(t), y, 0.08, "#2a0644");
+    }
+  if (p.combo.includes(14))
+    for (let i = 0; i < 5; i++) {
+      c.beginPath();
+      c.arc(0, 0, 1.6 + i * 0.2, t * 2 + i, t * 2 + i + 2.4);
+      fill(null, ink + "99", 0.04);
+    }
+  if (p.swallow > 0) {
+    let u = p.ingest || 0,
+      f = p.swallow * 3.6;
+    dot(C(u) * f, S(u) * f, 0.095, "#aeff9e");
+  }
+  if (p.m.includes(26))
+    dot(0, 0, 0.52 + 0.08 * S(t * 9), null, "#ff795f", 0.04);
+  if (p.m.includes(29))
+    for (let i = 0; i < 7; i++) dot(-0.54, 0.14 * (i - 3), 0.076, "#ff88ff");
   c.rotate(p.a);
   for (let j of [1, -1]) {
     c.save();
@@ -459,22 +656,56 @@ export function creature(p, hero = false) {
 function countVisual(p, k) {
   return p.o.some((o) => o.k === k);
 }
+export function portrait(ctx, p) {
+  let old = c;
+  c = ctx;
+  c.save();
+  c.translate(1200, 480);
+  let body = {
+    ...p,
+    o: p.o.map((o) => ({ ...o, tx: null, link: null, g: 1 })),
+  };
+  let bound = Math.max(
+    p.r * 2,
+    ...body.o.map((o) => {
+      let z = pose(body, o);
+      return dist(z.root, p) + Math.min(z.len, 140 * z.scale);
+    }),
+  );
+  let z = 340 / bound;
+  c.scale(z, z);
+  c.translate(-p.x, -p.y);
+  creature(body, true);
+  c.restore();
+  c = old;
+}
 export function preview(el, k) {
   const old = c;
   c = el.getContext("2d");
   c.clearRect(0, 0, 160, 112);
   c.translate(0, 0);
-  let p = { x: 42, y: 56, a: 0, r: 28, spin: 0, m: [], combo: [] };
+  let p = { x: 32, y: 56, a: 0, r: 28, age: now, spin: 0, m: [], combo: [] };
   glow(68, 56, 70, genes[k]?.color || "#97ffc8", 0.34);
-  if (k < 12) {
+  if (k < 24) {
     dot(32, 56, 24, "#14555d", "#64f4d8", 2);
-    organ({ id: k, k, g: k === 3 ? 0.66 : 1.28, a: 0, d: 0, lv: 1 }, p, true);
+    organ(
+      {
+        id: k,
+        k,
+        g: k === 3 ? 0.66 : k === 12 ? 0.98 : 1.2 + 0.06 * S(now * 3),
+        a: 0,
+        d: 0,
+        lv: 1,
+      },
+      p,
+      true,
+    );
   } else {
-    for (let i = 0; i < (k === 15 ? 2 : 1); i++) {
-      let x = k === 15 ? 55 + i * 50 : 80,
-        r = [44, 15, 29, 24][k - 12];
+    for (let i = 0; i < ([27, 28].includes(k) ? 2 : 1); i++) {
+      let x = [27, 28].includes(k) ? 55 + i * 50 : 80,
+        r = [44, 15, 29, 24, 21, 31, 35, 40][k - 24] + 2 * S(now * 4);
       dot(x, 56, r, "#114462", "#acffd9", 2);
-      dot(x, 56, r * 0.49, k === 14 ? "#ff7c59" : "#ff98cc");
+      dot(x, 56, r * 0.49, k === 26 ? "#ff7c59" : "#ff98cc");
       for (let j = 0; j < 9; j++)
         dot(
           x + C(j * 0.69) * r * 0.8,

@@ -1,5 +1,6 @@
-import { t, names, desc, rarity, combos, perk } from "./text.js";
+import { paths, t, names, desc, rarity, combos, perk } from "./text.js";
 import {
+  sockets,
   pose,
   genes,
   recipes,
@@ -37,11 +38,30 @@ export const edit = { k: -1, d: 0, index: 0, replace: false };
 export function choices(p) {
   let html = p.choices
     .map((k) => {
-      let combo = recipes.findIndex((r) => r.includes(k));
+      let combo = recipes
+        .slice(0, 12)
+        .map((r, i) => i)
+        .filter((i) => missing(p, i).includes(k))
+        .sort((a, b) => missing(p, a).length - missing(p, b).length)[0];
+      let own = p.o.find((o) => o.k === k && !o.temp && !o.path && o.lv < 3);
+      let fits =
+        k < 24
+          ? [
+              ...new Set(
+                sockets(p, k).map((v) =>
+                  v.parent
+                    ? t(names[p.o.find((o) => o.id === v.parent).k])
+                    : t("Core|核心"),
+                ),
+              ),
+            ].join(" / ")
+          : "";
+
       return (
         '<button id="pick' +
         k +
         '" class="gene"><small>' +
+        (!seen().includes("g" + k) ? "NEW · " : "") +
         t(rarity[genes[k]?.rarity ?? 3]) +
         " · ×" +
         count(p, k) +
@@ -50,7 +70,18 @@ export function choices(p) {
         "</b><span>" +
         t(desc[k]) +
         "</span>" +
-        (k < 12 && count(p, k) ? "<span>↑ " + t(perk[k]) + "</span>" : "") +
+        (own
+          ? "<span>Lv." +
+            own.lv +
+            " → " +
+            (own.lv + 1) +
+            " " +
+            t(perk[k]) +
+            "</span>"
+          : "") +
+        "<small>" +
+        fits +
+        "</small>" +
         "<em>" +
         (combo >= 0 ? list(p, combo) : "") +
         "</em></button>"
@@ -60,14 +91,20 @@ export function choices(p) {
   return (
     "<h2>" +
     t(
-      p.choices[0] < 12
+      p.choices[0] < 24
         ? "Evolve a new organ|选择进化器官"
         : "Unstable mutation|特殊畸变",
     ) +
     '</h2><div class="choices">' +
     html +
     '</div><div class="row">' +
-    (p.choices[0] < 12 ? btn("roll", t("Reroll|刷新") + " ×" + p.free) : "") +
+    (p.choices[0] < 24 ? btn("roll", t("Reroll|刷新") + " ×" + p.free) : "") +
+    (p.ban.length < 2 && p.choices[0] < 24
+      ? btn("exclude", t("Exclude|排除") + " ×" + (2 - p.ban.length))
+      : "") +
+    (p.moves && p.o.length
+      ? btn("move", t("Rewire|重构") + " ×" + p.moves)
+      : "") +
     btn("recipes", "Recipes|组合配方") +
     '<b id="limit"></b></div>'
   );
@@ -75,157 +112,193 @@ export function choices(p) {
 export function icons(p) {
   p.choices.forEach((k) => preview($("#pick" + k + " canvas"), k));
 }
-export function select(p, k) {
-  Object.assign(edit, { k, d: 0, replace: !nodes(p).length, index: 0 });
-  let a = mounts(p);
-  edit.index = a.indexOf(
-    a.reduce((x, y) =>
-      Math.abs(delta(x - autoAngle(k))) < Math.abs(delta(y - autoAngle(k)))
-        ? x
-        : y,
-    ),
-  );
+
+export const seen = () => JSON.parse(localStorage.evoGenome || "[]");
+export function select(p, k, move = 0) {
+  let seats = sockets(p, k, move);
+  let replace =
+    !seats.length || (!move && p.o.filter((o) => !o.temp).length >= 36);
+  if (replace)
+    seats = p.o.flatMap((o, i) =>
+      o.temp ? [] : [{ a: o.a, index: i, parent: 0, slot: 0 }],
+    );
+  let index = seats.findIndex((s) => s.parent);
+  if (index < 0)
+    index = seats.indexOf(
+      seats.reduce((x, y) =>
+        Math.abs(delta(x.a - autoAngle(k))) <
+        Math.abs(delta(y.a - autoAngle(k)))
+          ? x
+          : y,
+      ),
+    );
+  Object.assign(edit, { k, move, d: 0, index, seats, replace });
 }
-const mounts = (p) => (edit.replace ? p.o.map((o) => o.a) : nodes(p));
 export function editor(p) {
-  let o = p.o.find((v) => v.k === edit.k && v.lv < 3);
+  let { k, move, replace } = edit;
+  let eligible = p.o.filter(
+    (o) => o.k === k && !o.temp && !o.path && (o.lv < 3 || paths[k]),
+  );
   return (
     "<h3>" +
-    t(names[edit.k]) +
+    t(names[k]) +
     " · " +
     t(
-      edit.replace
-        ? "Tap an organ to replace|点选要替换的器官"
-        : "Drag or tap a socket|拖动预览或点选挂点",
+      replace
+        ? "Replace entire subtree|替换整条分支"
+        : "Mint · core　 Violet · organ|薄荷色 · 核心　紫色 · 器官",
     ) +
-    '</h3><div class="editor"></div><div class="row">' +
+    "</h3><small>" +
+    t(desc[k]) +
+    '</small><div class="editor"></div><small id="socket"></small><div class="row">' +
     btn("undo", "Back|重选") +
-    btn("rotate", "↻  R") +
+    btn("rotate", "↻ R") +
     btn(
       "install",
-      edit.replace ? "Replace|替换" : "Auto fit|自动安装",
+      replace ? "Replace|替换" : move ? "Move|移植" : "Fit / Auto|确认安装",
       "main",
     ) +
-    (o ? btn("boost", t("Boost|强化") + " Lv." + (o.lv + 1)) : "") +
+    (!move && eligible.length ? btn("boost", "Upgrade|强化") : "") +
     '<b id="limit"></b></div>'
   );
 }
-function pickIndex(e, p) {
+export function options(p, mode) {
+  if (mode === "exclude")
+    return p.choices
+      .map((k) => btn("ban" + k, t("Exclude |排除 ") + t(names[k])))
+      .join("");
+  return p.o
+    .map((o, i) => {
+      if (o.temp) return "";
+      let label = "#" + o.id + " " + t(names[o.k]) + " Lv." + o.lv;
+      if (mode === "move") return btn("move" + o.id, label);
+      if (o.k !== edit.k || o.path) return "";
+      return o.lv < 3
+        ? btn("up" + i, label + " → " + (o.lv + 1))
+        : (paths[o.k] || [])
+            .map((s, j) => btn("up" + i + "-" + (j + 1), label + " → " + t(s)))
+            .join("");
+    })
+    .join("");
+}
+function pickIndex(e) {
   let r = $(".editor").getBoundingClientRect(),
     x = e.clientX - r.left - r.width / 2,
     y = e.clientY - r.top - r.height / 2;
-  let a = mounts(p),
-    n = Math.atan2(y, x);
-  if (h(x, y) < 0.09 * r.width || h(x, y) > r.width * 0.6) return -1;
-  let index = a.indexOf(
-    a.reduce((v, u) =>
-      Math.abs(delta(v - n)) < Math.abs(delta(u - n)) ? v : u,
-    ),
-  );
-  return index;
+  let best = 25,
+    i = -1;
+  edit.points?.forEach((pt, j) => {
+    let d = h(pt.x - x, pt.y - y);
+    if (d < best) {
+      best = d;
+      i = j;
+    }
+  });
+  if (i >= 0) edit.index = i;
 }
-export function bind(p, install, invalid) {
+export function bind(p, install) {
+  let button = $("#install");
+  button.onpointerup = (e) => {
+    if (
+      e.pointerType === "touch" &&
+      document.elementFromPoint(e.clientX, e.clientY) === button
+    ) {
+      button.disabled = true;
+      install();
+    }
+  };
   let el = $(".editor");
   el.onpointerdown = (e) => {
     el.setPointerCapture(e.pointerId);
-    let i = pickIndex(e, p);
-    if (i >= 0) edit.index = i;
+    pickIndex(e);
   };
-  el.onpointermove = (e) => {
-    if (!el.hasPointerCapture(e.pointerId)) return;
-    let i = pickIndex(e, p);
-    if (i >= 0) edit.index = i;
-  };
-  el.onpointerup = (e) => {
-    let i = pickIndex(e, p);
-    if (i < 0) return invalid();
-    edit.index = i;
-    install();
-  };
+  el.onpointermove = pickIndex;
   el.onwheel = (e) => {
     e.preventDefault();
     edit.d += (Math.sign(e.deltaY) * PI) / 8;
   };
 }
-export function selection(p) {
-  let a = mounts(p);
+export function selection() {
   return {
+    ...edit.seats[edit.index],
     k: edit.k,
-    a: a[edit.index],
     d: edit.d,
-    index: edit.index,
+    move: edit.move,
     mode: edit.replace ? "replace" : "add",
   };
 }
 export function paintEditor(p) {
-  let rect = $(".editor").getBoundingClientRect(),
-    r = rect.width;
+  let r = $(".editor").getBoundingClientRect(),
+    q = {
+      ...p,
+      x: 0,
+      y: 0,
+      a: 0,
+      spin: 0,
+      vx: 0,
+      vy: 0,
+      swallow: 0,
+      hit: 0,
+      o: p.o.map((o) => ({ ...o, tx: null, link: null, g: 1 })),
+    };
+  let v = { ...selection(), id: 999, lv: 1, g: 1 },
+    z = pose(q, v);
+  let parent = q.o.find((o) => o.id === v.parent);
+  $("#socket").textContent =
+    (parent ? "#" + parent.id + " " + t(names[parent.k]) : t("Core|核心")) +
+    " → " +
+    t(names[v.k]) +
+    "  ·  " +
+    (Math.round((v.d * 180) / PI) % 360) +
+    "°  ·  " +
+    t("Reach |范围 ") +
+    Math.round(z.len);
+  let points = edit.seats.map((s) =>
+    edit.replace
+      ? pose(q, q.o[s.index]).root
+      : s.parent
+        ? pose(q, { ...v, ...s }).root
+        : point(q, s.a, q.r * 1.28),
+  );
+  let bound = Math.max(
+    q.r * 2.3,
+    ...points.map((u) => h(u.x, u.y) + 18),
+    ...q.o.map((o) => {
+      let u = pose(q, o);
+      return h(u.root.x, u.root.y) + Math.min(u.len, 90);
+    }),
+  );
+  let scale = (r.width * 0.46) / bound;
+  edit.points = points.map((pt) => ({ x: pt.x * scale, y: pt.y * scale }));
   c.save();
-  c.translate(rect.left + r / 2, rect.top + r / 2);
-  let q = {
-    ...p,
-    x: 0,
-    y: 0,
-    a: 0,
-    spin: 0,
-    vx: 0,
-    vy: 0,
-    swallow: 0,
-    hit: 0,
-    o: p.o.map((v) => ({ ...v, tx: null })),
-  };
-  let scale = (r * 0.176) / p.r;
+  c.translate(r.left + r.width / 2, r.top + r.height / 2);
   c.scale(scale, scale);
   creature(q);
-  let a = mounts(p),
-    v = { ...selection(p), id: 72, g: 1, lv: 1 };
-  let z = pose(q, v);
   c.save();
   c.setLineDash([5 / scale, 4 / scale]);
-  if (v.k === 6) {
-    let end = point(z.root, z.b, -p.r * 2);
-    line(z.root.x, z.root.y, end.x, end.y, "#ffc569", 3 / scale);
-    dot(end.x, end.y, 4 / scale, "#ffe397");
-  } else if (v.k < 6) {
-    let len = Math.min(p.r * 1.68, z.len);
-    c.beginPath();
-    c.moveTo(z.root.x, z.root.y);
-    c.arc(z.root.x, z.root.y, len, z.b - 0.65, z.b + 0.65);
-    c.closePath();
-    c.fillStyle = "#8affbb1c";
-    c.fill();
-    c.strokeStyle = "#b7ffda";
-    c.lineWidth = 1 / scale;
-    c.stroke();
-  }
+  c.beginPath();
+  c.moveTo(z.root.x, z.root.y);
+  let a = z.b + (v.k === 6 ? PI : 0);
+  c.arc(z.root.x, z.root.y, Math.min(z.len, bound * 1.15), a - 0.6, a + 0.6);
+  c.closePath();
+  c.fillStyle = "#8affbb21";
+  c.fill();
+  c.strokeStyle = "#afffdb";
+  c.lineWidth = 1 / scale;
+  c.stroke();
   c.restore();
-  c.save();
-  c.globalAlpha = 0.85;
   organ(v, q);
-  c.restore();
-  a.forEach((angle, i) => {
-    let x = C(angle) * p.r * 1.28,
-      y = S(angle) * p.r * 1.28;
+  points.forEach((pt, i) => {
+    let s = edit.seats[i],
+      on = i === edit.index;
     dot(
-      x,
-      y,
-      (edit.index === i ? 10 : 6) / scale,
-      edit.index === i ? "#fbe485" : "#064e58",
-      "#baffed",
-      2 / scale,
+      pt.x,
+      pt.y,
+      (on ? 9 : 6) / scale,
+      on ? "#ffdb75" : s.parent ? "#974dff" : "#096960",
+      s.parent ? "#eed5ff" : "#baffed",
+      1.7 / scale,
     );
   });
   c.restore();
-  if (v.k === 6) {
-    let n = S(v.d) + 0.45 * S(v.a);
-    c.fillStyle = "#ffeb9c";
-    c.font = "bold 22px Arial";
-    c.textAlign = "center";
-    c.fillText(
-      Math.abs(n) < 0.05 ? "↑" : n > 0 ? "↶" : "↷",
-      rect.left + r / 2,
-      rect.top + 26,
-    );
-    c.textAlign = "left";
-  }
 }

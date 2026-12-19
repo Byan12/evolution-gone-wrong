@@ -23,6 +23,7 @@ require("./base.cjs")(async (page, wait, shot) => {
   await a.mouse.down();
   await a.mouse.move(r.x + r.width * 0.5, r.y + r.height * 0.75, { steps: 8 });
   await a.mouse.up();
+  await a.click("#install");
   await wait(180);
   console.log(
     "installed",

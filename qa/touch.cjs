@@ -27,6 +27,9 @@ require("./base.cjs")(async (page, wait, shot) => {
     [box.x + box.width * 0.25, box.y + box.height * 0.5],
   ]);
   await send("touchEnd", []);
+  await wait(400);
+  await p.tap("#install");
+  await p.waitForSelector("#lv");
   await wait(350);
   console.log("fit", await p.evaluate(() => inspectEvo().people[0]));
   await shot(p, "touch");
