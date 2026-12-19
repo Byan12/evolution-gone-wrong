@@ -26,7 +26,26 @@ http
       !fs.existsSync(path)
     )
       return res.writeHead(404).end();
-    res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
-    fs.createReadStream(path).pipe(res);
+    const size = fs.statSync(path).size,
+      match =
+        type === "video/mp4" &&
+        /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+    const start = match ? Number(match[1]) : 0,
+      end = match && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+    if (start > end)
+      return res.writeHead(416, { "Content-Range": "bytes */" + size }).end();
+    res.writeHead(match ? 206 : 200, {
+      "Content-Type": type,
+      "Cache-Control": "no-store",
+      "Content-Length": end - start + 1,
+      ...(type === "video/mp4" ? { "Accept-Ranges": "bytes" } : {}),
+      ...(match
+        ? { "Content-Range": "bytes " + start + "-" + end + "/" + size }
+        : {}),
+    });
+    if (req.method === "HEAD") return res.end();
+    const stream = fs.createReadStream(path, { start, end });
+    res.on("close", () => stream.destroy());
+    stream.pipe(res);
   })
   .listen(port, "127.0.0.1", () => console.log("http://127.0.0.1:" + port));

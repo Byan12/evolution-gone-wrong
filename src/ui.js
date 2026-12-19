@@ -200,7 +200,7 @@ export function overlay(p, install, error) {
     language() +
     "</div>" +
     (fit ? editor(p) : choices(p)) +
-    (room ? btn("auto", "Auto fit|自动安装") : "") +
+    (room ? btn("auto", "Auto-fit|推荐安装") : "") +
     "</div>";
   if (fit) bind(p, install, error);
   else {

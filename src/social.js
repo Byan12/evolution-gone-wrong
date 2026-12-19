@@ -97,7 +97,7 @@ export function form(id) {
       '</h2><input id=nickText maxlength=18 value="' +
       escape(
         localStorage.evoNick ||
-          net.sdk.auth.getCachedPlayer()?.displayName ||
+          net.sdk?.auth.getCachedPlayer()?.displayName ||
           "",
       ) +
       '">' +

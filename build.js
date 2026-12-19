@@ -15,37 +15,39 @@ await build({
 });
 console.log(outdir, "ready");
 if (dev) fs.copyFileSync("gallery.html", ".dev/gallery.html");
-if (dev) {
-  const report = fs
-    .readFileSync("V03_PROGRESS.md", "utf8")
-    .split("## 怎样试玩")[1]
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(
-      /(?:^\|.*\|\r?\n)+/gm,
-      (t) =>
-        '<div class="scroll"><table>' +
-        t
-          .trim()
-          .split(/\r?\n/)
-          .filter((_, i) => i !== 1)
-          .map(
-            (row) =>
-              "<tr><td>" +
-              row.slice(1, -1).split("|").join("</td><td>") +
-              "</td></tr>",
-          )
-          .join("") +
-        "</table></div>",
-    )
-    .replace(/^## (.*)$/gm, "<h2>$1</h2>");
-  fs.writeFileSync(
-    ".dev/chaos.html",
-    fs
-      .readFileSync("chaos.html", "utf8")
-      .replace("<!-- report -->", () => report),
-  );
-}
-
-if (dev && fs.existsSync("life.html"))
-  fs.copyFileSync("life.html", ".dev/life.html");
+if (dev)
+  for (let [name, version, heading] of [
+    ["chaos", "03", "## 怎样试玩"],
+    ["life", "04", "## 10 · 验收"],
+  ]) {
+    const report = fs
+      .readFileSync("V" + version + "_PROGRESS.md", "utf8")
+      .split(heading)
+      .at(-1)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(
+        /(?:^\|.*\|\r?\n)+/gm,
+        (t) =>
+          '<div class="scroll"><table>' +
+          t
+            .trim()
+            .split(/\r?\n/)
+            .filter((_, i) => i !== 1)
+            .map(
+              (row) =>
+                "<tr><td>" +
+                row.slice(1, -1).split("|").join("</td><td>") +
+                "</td></tr>",
+            )
+            .join("") +
+          "</table></div>",
+      )
+      .replace(/^## (.*)$/gm, "<h2>$1</h2>");
+    fs.writeFileSync(
+      ".dev/" + name + ".html",
+      fs
+        .readFileSync(name + ".html", "utf8")
+        .replace("<!-- report -->", () => report),
+    );
+  }

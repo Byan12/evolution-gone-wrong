@@ -1,3 +1,13 @@
+# 失控的进化 · LIFE UNLEASHED V0.4
+
+[测试与开发记录](V04_PROGRESS.md) · [游戏](http://127.0.0.1:4190/) · [实录和版本对照](http://127.0.0.1:4190/life.html)
+
+Node 24、pnpm 11。运行 pnpm install --frozen-lockfile 和 pnpm dev。修改代码后运行 node build.js dev。生产预览运行 pnpm run build 和 pnpm preview，或用下载包里的 dist 直接运行 node serve.js prod。pnpm test 运行规则测试。联机脚本会使用真实 iuiu 游客和临时房间。
+
+方向键、WASD 或触屏摇杆移动，空格冲刺，Q 爆发，Tab 协作信号。点击卡片，使用推荐安装或点击合法挂点。拖动预览可以改位置，R 或旋转按钮调整朝向。开发版 F2 提供测试工具。线上版本未发布。
+
+<details><summary>旧版本文档</summary>
+
 # 失控的进化 · CHAOS TOGETHER V0.3
 
 请从 [V0.3 试玩、构建与联机测试报告](V03_PROGRESS.md) 开始。运行 pnpm install --frozen-lockfile 和 pnpm dev 后打开 [游戏](http://127.0.0.1:4190/) 或 [验收画廊](http://127.0.0.1:4190/chaos.html)。
@@ -17,5 +27,7 @@ WASD、方向键或左侧拖动游动，Space 冲刺，Q 超频，Esc 设置。�
 ## 代码与验证
 Canvas 2D、Web Audio、esbuild。genes.js 管理节点、变异、三选一和世界姿态。combat.js 处理推进、攻击、投射物和子代。world.js 以 60 Hz 更新 AI、海域和事件。paint.js 与 scene.js 绘制。editor.js、main.js、ui.js 管理交互，online.js 负责房间和成绩。
 pnpm test 执行核心和新增断言。node qa/sim.js 与 node qa/balance.js 分别执行整局和固定配方短测。预览启动后，node qa/v02.cjs 检查安装、图鉴、组合与分阶段 Boss，node qa/showcase.cjs 检查 24 器官、事件与结构文件，node qa/touch.cjs 验证触屏，node qa/end.cjs 快进验证胜负，node qa/load.cjs 执行压力采样。qa/tree.cjs 与 qa/multi.cjs 会通过 SDK 建立临时双人房间。node qa/gallery.js 根据 qa/balance.txt、qa/pressure.txt 及 shots 内容生成画廊。详见 V02_PROGRESS.md。
+
+</details>
 
 </details>

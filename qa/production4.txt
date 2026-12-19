@@ -1,0 +1,31 @@
+0 [
+  [ 'JSEventListeners', 56 ],
+  [ 'Nodes', 169 ],
+  [ 'JSHeapUsedSize', 4045612 ]
+] [ 0, 0, false ]
+1 [
+  [ 'JSEventListeners', 70 ],
+  [ 'Nodes', 243 ],
+  [ 'JSHeapUsedSize', 3822304 ]
+] [ 0, 0, false ]
+2 [
+  [ 'JSEventListeners', 76 ],
+  [ 'Nodes', 317 ],
+  [ 'JSHeapUsedSize', 3862004 ]
+] [ 0, 0, false ]
+3 [
+  [ 'JSEventListeners', 80 ],
+  [ 'Nodes', 391 ],
+  [ 'JSHeapUsedSize', 3930436 ]
+] [ 0, 0, false ]
+4 [
+  [ 'JSEventListeners', 76 ],
+  [ 'Nodes', 465 ],
+  [ 'JSHeapUsedSize', 3990048 ]
+] [ 0, 0, false ]
+prod PASS
+Failed to load resource: net::ERR_FAILED
+resource retry PASS
+Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+offline fallback PASS

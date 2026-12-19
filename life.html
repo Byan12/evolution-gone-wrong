@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>失控的进化 · 试玩与实测</title
+  ><link rel="icon" href="icon.svg" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1460px;
+      padding: 4vw;
+      background:
+        radial-gradient(ellipse 70% 35rem at 72% 3%, #1e4152, transparent),
+        #06121c;
+      color: #d7e9ef;
+      font: 16px/1.72 system-ui;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 76px);
+      margin: 6px 0;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+    h2 {
+      margin-top: 2em;
+      font-size: 26px;
+    }
+    small {
+      letter-spacing: 0.21em;
+      color: #84f3d6;
+    }
+    a,
+    button {
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      color: #91f9d9;
+    }
+    nav a,
+    button {
+      border: 1px solid #6898a066;
+      background: #0c2530;
+      padding: 8px 15px;
+      border-radius: 26px;
+    }
+    nav a:first-child,
+    button.active {
+      background: #93f6d8;
+      color: #00352e;
+    }
+    button:hover,
+    nav a:hover {
+      border-color: white;
+    }
+    p {
+      color: #abc5cf;
+    }
+    video {
+      width: 100%;
+      max-height: 70vh;
+      display: block;
+      margin: auto;
+      background: #030812;
+      border-radius: 15px;
+    }
+    figure {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      object-fit: contain;
+      max-height: 72vh;
+      border-radius: 12px;
+      background: #020a11;
+    }
+    figcaption {
+      color: #9ec4ce;
+      margin: 0.6em 0;
+    }
+    b {
+      color: #9af5d9;
+    }
+    article {
+      white-space: pre-line;
+    }
+    #tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: normal;
+    }
+    td {
+      padding: 0.6em;
+      border-bottom: 1px solid #203c47;
+    }
+    tr:first-child {
+      color: #9bfade;
+      background: #11303d;
+    }
+    td:first-child,
+    td:nth-child(2) {
+      white-space: nowrap;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    article h2 {
+      margin: 25px 0 0;
+    }
+    article {
+      font-size: 16px;
+    }
+    aside {
+      margin: 30px 0;
+      padding: 16px;
+      background: #143239;
+      border-left: 3px solid #89fddb;
+    }
+    @media (max-width: 700px) {
+      .row {
+        display: block;
+      }
+      body {
+        font-size: 14px;
+      }
+      td {
+        min-width: 64px;
+      }
+      table {
+        min-width: 480px;
+      }
+      #tabs {
+        max-height: 140px;
+        overflow: auto;
+      }
+      button {
+        padding: 6px 10px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>LIFE UNLEASHED　 /　 V0.4</small>
+      <h1>失控的进化</h1>
+    </div>
+    <nav>
+      <a href="/">进入游戏</a><a href="#compare">画面对照</a
+      ><a href="#test">实测报告</a><a href="/Evolution.zip">下载工程</a>
+    </nav>
+  </header>
+  <video
+    src="shots/life.mp4"
+    controls
+    playsinline
+    preload="metadata"
+    poster="shots/afterMenu.png"
+  ></video>
+  <p>
+    43 秒 · Edge 浏览器实录剪辑 ·
+    无声。开局与首次安装按实际流程操作，后半段用开发工具布置构筑、密集战斗、真实联机协同和
+    Boss。<a href="shots/life.mp4" download>下载视频</a>　<a
+      href="shots/before.mp4"
+      >查看升级前片段</a
+    >
+  </p>
+  <h2 id="compare">运行画面对照</h2>
+  <p>
+    选择场景切换两版原图，点击图片放大。使用相同视口和场景脚本，随机分布、拍摄时刻、首轮选项和玩家身份会变化。
+  </p>
+  <div id="tabs"></div>
+  <div class="row">
+    <figure>
+      <figcaption>V0.3　 /　 CHAOS TOGETHER</figcaption>
+      <a target="_blank"><img id="before" /></a>
+    </figure>
+    <figure>
+      <figcaption><b>V0.4　 /　 LIFE UNLEASHED</b></figcaption>
+      <a target="_blank"><img id="after" /></a>
+    </figure>
+  </div>
+  <aside>
+    完整对局记录　<a href="shots/soloBoss4.png">单人 Boss</a>　<a
+      href="shots/soloResult4.png"
+      >单人结算</a
+    >　<a href="shots/complete4.png">双人结算</a>　<a href="shots/stress4-6.png"
+      >六人压力测试</a
+    >　<a href="shots/view4-cards360.png">竖屏进化</a>
+  </aside>
+  <h2 id="test">测试记录与发布判断</h2>
+  <article><!-- report --></article>
+  <script>
+    const tabs = document.querySelector("#tabs");
+    for (let [id, name] of Object.entries({
+      Menu: "主菜单",
+      En: "英文首页",
+      Cell: "初始细胞",
+      Mass12: "复杂生物",
+      Hunt: "普通战斗",
+      Mass0: "大规模战斗",
+      Cards: "三选一",
+      Install: "安装",
+      Combo: "组合进化",
+      Boss: "Boss",
+      Search: "快速匹配",
+      Multi: "多人合作",
+      End: "结算",
+      844: "手机横屏",
+      360: "手机竖屏",
+    }).sort((a, b) => Number(a[0] === "Menu") * -1 + Number(b[0] === "Menu"))) {
+      let b = document.createElement("button");
+      b.textContent = name;
+      tabs.append(b);
+      b.onclick = () => {
+        tabs.querySelector(".active")?.classList.remove("active");
+        b.classList.add("active");
+        for (let el of document.querySelectorAll("figure img")) {
+          el.src = el.parentElement.href = "shots/" + el.id + id + ".png";
+          el.alt = name;
+        }
+      };
+    }
+    tabs.firstChild.click();
+  </script>
+</html>

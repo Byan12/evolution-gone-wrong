@@ -5,9 +5,9 @@ node:internal/process/promises:394
     ^
 
 page.waitForFunction: Timeout 18000ms exceeded.
-    at C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\stress4.cjs:19:11
-    at C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\stress4.cjs:18:15
-    at async module.exports (C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\base.cjs:28:5) {
+    at .\qa\stress4.cjs:19:11
+    at .\qa\stress4.cjs:18:15
+    at async module.exports (.\qa\base.cjs:28:5) {
   log: [],
   name: 'TimeoutError'
 }

@@ -44,7 +44,7 @@
         requestAnimationFrame(() => boot.remove());
       } catch {
         boot.innerHTML = zh
-          ? "��Դ����ʧ�� <button>���¼���</button>"
+          ? "资源加载失败 <button>重新加载</button>"
           : "Load failed <button>Retry</button>";
         boot.querySelector("button").onclick = () => location.reload();
       }

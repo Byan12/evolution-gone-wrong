@@ -4,7 +4,14 @@ import { world } from "./world.js";
 import { choose, draft, auto, pick } from "./genes.js";
 import { admit, action, setup } from "./team.js";
 import { encode, decode } from "./wire.js";
-export const sdk = createGameClient(cfg),
+function platform() {
+  try {
+    return createGameClient(cfg);
+  } catch {
+    return null;
+  }
+}
+export const sdk = platform(),
   version = __DEV__ ? "EGW04D" : "EGW04",
   metrics = {
     up: 0,
@@ -45,6 +52,7 @@ export function startScore(multi) {
   run = null;
   scoreState = "";
   if (
+    !sdk ||
     __DEV__ ||
     !navigator.onLine ||
     (multi && (!connected || round?.result || round?.p[me]?.age > 2))
@@ -218,7 +226,8 @@ function valid(r, quick) {
     return "busy";
   if (s.phase === "play" && r.isHost) return "expired";
 }
-export function guest() {
+export async function guest() {
+  if (!sdk) throw Error("offline");
   let nick =
     localStorage.evoNick ||
     pick(["Wobbly", "Turbo", "Tiny", "Cosmic", "Spicy", "Jolly"]) +
