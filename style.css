@@ -1071,3 +1071,32 @@ button:active{transform:scale(.96)}
 @media(hover:hover){.gene:hover{transform:translateY(-6px);border-color:var(--ink)}}
 @media(max-height:560px){.menu:not(.report) .row{gap:4px}.menu:not(.report) button{padding:4px 8px;min-height:39px}.menu:not(.report) h1{font-size:9.5vh}.menu:not(.report) .eyebrow{margin-bottom:.35em}}
 #skipGuide{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:12px;padding:6px 13px}.hint:empty{display:none}
+@media(pointer:coarse){
+body{-webkit-touch-callout:none;overscroll-behavior:none}
+.top{top:max(env(safe-area-inset-top),10px);right:max(3vw,env(safe-area-inset-right))}
+.hud{left:max(3vw,env(safe-area-inset-left));top:max(13px,env(safe-area-inset-top))}
+.controls{bottom:max(6vh,env(safe-area-inset-bottom));right:max(4vw,env(safe-area-inset-right))}
+.top button,.overlay .row button,.menu:not(.report) button{min-height:44px;min-width:44px}
+.hint{max-width:55vw;white-space:normal;text-align:center}
+#skipGuide{bottom:17%}
+}
+@media(orientation:portrait){
+.menu:not(.report) .row button,.report .row button{width:100%;min-width:0;padding:10px 5px}
+.menu:not(.report) .row{grid-template-columns:repeat(2,minmax(0,1fr));bottom:max(4vh,env(safe-area-inset-bottom))}
+.menu:not(.report) p{bottom:34vh}
+#skipGuide{bottom:15%}
+.report .row{display:grid;grid-template-columns:1fr 1fr;width:88vw}
+.report .stats{bottom:36vh}.report p{bottom:28vh;font-size:12px}
+#kills{display:none}.hint{width:66vw;max-width:75vw}
+.clock{top:max(14px,env(safe-area-inset-top))}
+}
+@media(max-height:430px){
+.menu:not(.report){padding-top:4vh;padding-bottom:4vh}
+.menu:not(.report) .row{width:41vw}
+.menu:not(.report) .row button{min-height:40px}
+.menu:not(.report) p,.footer{display:none}
+.gene{padding:5px}.gene canvas{height:49px;object-fit:contain}
+.overlay .row button{min-height:39px}
+.hint{bottom:4%}
+}
+.hint:not(:empty){width:fit-content;max-width:64vw;bottom:8%}#skipGuide{bottom:calc(8% + 48px)}@media(orientation:portrait){.hint:not(:empty){bottom:22%}#skipGuide{bottom:15%}}@media(max-height:450px){.hint:not(:empty){bottom:5%;font-size:12px}#skipGuide{bottom:18%}}

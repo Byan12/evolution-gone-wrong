@@ -24,7 +24,7 @@ export let c = canvas.getContext("2d"),
 export function resize() {
   W = innerWidth;
   H = innerHeight;
-  const d = Math.min(devicePixelRatio, 1.5, 1800 / W);
+  const d = Math.min(devicePixelRatio,[1,1.35,1.7][quality()],[1152,1600,2100][quality()]/W,Math.sqrt(2600000/(W*H)));
   canvas.width = W * d;
   canvas.height = H * d;
   c.setTransform(d, 0, 0, d, 0, 0);
@@ -73,7 +73,7 @@ export function glow(x, y, r, col, alpha = 0.5) {
     g.addColorStop(1, col + "00");
     b.fillStyle = g;
     b.fillRect(0, 0, 128, 128);
-    glows.set(col, a);
+    if(glows.size>=64)glows.delete(glows.keys().next().value);glows.set(col, a);
   }
   let old = c.globalAlpha;
   c.globalAlpha *= alpha;
@@ -742,4 +742,28 @@ export function preview(el, k) {
     }
   }
   c = old;
+}
+
+const atlas=new Map()
+export function remote(q){
+ let r=atlas.get(q.id)
+ if(!r){if(atlas.size>=6)atlas.delete(atlas.keys().next().value)
+ let el=document.createElement("canvas");el.width=el.height=480
+ r={el,t:-1};atlas.set(q.id,r)}
+ if(now-r.t>.087||r.n!==q.o.length){
+ let ctx=c;c=r.el.getContext("2d");c.clearRect(0,0,480,480);c.save();c.translate(240,240);c.scale(.75,.75);c.translate(-q.x,-q.y)
+ creature(q);c.restore();c=ctx;r.t=now;r.n=q.o.length}
+ c.drawImage(r.el,q.x-320,q.y-320,640,640)
+}
+
+const plankton=new Map()
+export function sprite(e,draw){
+ let key=e.k*4+(Math.floor(now*5+e.id)%4)
+ if(!plankton.has(key)){
+ let el=document.createElement("canvas");el.width=el.height=144;let ctx=c;c=el.getContext("2d");draw({k:e.k,id:key,x:72,y:72,age:2,a:0,r:24});c=ctx;plankton.set(key,el)}
+ c.save();c.translate(e.x,e.y);c.rotate(e.a)
+ let r=e.r*3*Math.min(1,e.age*3)
+ c.drawImage(plankton.get(key),-r,-r,r*2,r*2)
+ if(e.hit>0)dot(0,0,e.r,"#fff7e558")
+ c.restore()
 }

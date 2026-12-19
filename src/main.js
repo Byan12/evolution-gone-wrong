@@ -6,7 +6,7 @@ import { prompt as testPrompt, globalEvent as testGlobal } from "./team.js";
 import { spawn as testSpawn, food as testFood, world, step } from "./world.js";
 import { PI, h, delta } from "./genes.js";
 import { zh, t, swap, combos } from "./text.js";
-import { c, W, H, time } from "./paint.js";
+import { c, W, H, time,resize } from "./paint.js";
 import { scene, effect, showcase, camera } from "./scene.js";
 import {
   seen,
@@ -322,7 +322,7 @@ modal.oninput = (e) => {
   let el = e.target;
   if (el.id in opt) {
     opt[el.id] = el.id==="quality"?el.value:el.type === "checkbox" ? el.checked : +el.value;
-    save();
+    save();if(el.id==="quality")resize();
   }
 };
 modal.oncancel = (e) => {
@@ -340,8 +340,9 @@ function resetInput() {
   joy = null;
   ax = ay = 0;
   dash = q = false;
-  if ($(".pad b")) $(".pad b").style.transform = "";
+  if ($(".pad b")) {$(".pad b").style.transform = "";$(".pad").style.cssText=""}
 }
+addEventListener("resize",resetInput);window.visualViewport?.addEventListener("resize",resize);document.addEventListener("contextmenu",e=>{if(!e.target.closest("input"))e.preventDefault()})
 window.onblur = resetInput;
 document.onvisibilitychange = resetInput;
 window.onkeydown = (e) => {

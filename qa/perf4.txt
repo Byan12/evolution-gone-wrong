@@ -1,0 +1,15 @@
+{"n":2,"results":[{"fps":166,"p95":9.4,"heap":8,"low":105,"up":33253,"down":1524.6,"rtt":342,"hz":10.2,"input":0,"ticks":313,"players":2,"retries":0},{"fps":166,"p95":9.3,"heap":6,"low":105,"up":1476.2,"down":32233.2,"rtt":266,"hz":10,"input":17.1,"ticks":309,"players":2,"retries":0}]}
+{"n":4,"results":[{"fps":91,"p95":15.6,"heap":8,"low":53,"up":51363.7,"down":4262.7,"rtt":399,"hz":10,"input":0,"ticks":313,"players":4,"retries":0},{"fps":91,"p95":15.7,"heap":5,"low":53,"up":1441.6,"down":51247.3,"rtt":450,"hz":10,"input":16.5,"ticks":316,"players":4,"retries":0},{"fps":91,"p95":15.6,"heap":8,"low":53,"up":1432.7,"down":51460.4,"rtt":429,"hz":10,"input":16.5,"ticks":316,"players":4,"retries":0},{"fps":91,"p95":15.6,"heap":4,"low":53,"up":1431.7,"down":49507,"rtt":351,"hz":9.6,"input":16.7,"ticks":303,"players":4,"retries":0}]}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForFunction: Timeout 18000ms exceeded.
+    at C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\stress4.cjs:19:11
+    at C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\stress4.cjs:18:15
+    at async module.exports (C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\base.cjs:28:5) {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.24.0

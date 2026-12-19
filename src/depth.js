@@ -1,5 +1,6 @@
 import {opt} from './audio.js'
-export const quality=()=>({low:0,medium:1,high:2}[opt.quality]??(innerWidth<900?1:2))
+let pressure=false;export function loadLevel(dense){pressure=dense}
+export const quality=()=>({low:0,medium:1,high:2}[opt.quality]??(pressure?0:innerWidth<900?1:2))
 const tiles=[]
 function kelp(i){
  if(tiles[i]) return tiles[i]
@@ -38,8 +39,8 @@ export function depth(c,x,y,W,H,t,front=false){
  c.fillStyle=f;c.fillRect(0,0,W,H)})
  let zone=weights.findLastIndex(a=>a>.5)
  if(q)for(let i=0;i<2*q+1;i++){
- let z=i<2?.15:.49, u=mod(i*503-x*z,W+700)-350,v=mod(i*607-y*z,H+760)-380
- c.save();c.translate(u,v);c.rotate(Math.sin(t*.25+i)*.07+i*2);c.globalAlpha=i<2?.13:.26
+ let z=i<2?.15:.49, u=mod((i===0?480:i===1?W+264:i*503)-x*z,W+700)-350,v=mod((i===0?H+307:i===1?551:i*607)-y*z,H+760)-380
+ c.save();c.translate(u,v);c.rotate(Math.sin(t*.25+i)*.07+i*2);c.globalAlpha=i<2?.28:.32
  let size=i<2?840:380
  c.drawImage(kelp((zone+i%2)%4),-size*.5,-size*.5,size,size);c.restore()}
  }
