@@ -1,4 +1,4 @@
-import {inspect} from "./scene.js";
+import { inspect } from "./scene.js";
 import * as social from "./social.js";
 import { networkLab } from "./networkLab.js";
 import { mount as testMount } from "./genes.js";
@@ -6,7 +6,7 @@ import { prompt as testPrompt, globalEvent as testGlobal } from "./team.js";
 import { spawn as testSpawn, food as testFood, world, step } from "./world.js";
 import { PI, h, delta } from "./genes.js";
 import { zh, t, swap, combos } from "./text.js";
-import { c, W, H, time,resize } from "./paint.js";
+import { c, W, H, time, resize } from "./paint.js";
 import { scene, effect, showcase, camera } from "./scene.js";
 import {
   seen,
@@ -73,7 +73,9 @@ function open(id) {
   if (id === "codex") ui.codexIcons();
   resetInput();
 }
-let retryCode;function failure(s = "") {retryCode=room?.roomCode;
+let retryCode;
+function failure(s = "") {
+  retryCode = room?.roomCode;
   pending?.abort();
   leave();
   dialog = "error";
@@ -94,7 +96,9 @@ let retryCode;function failure(s = "") {retryCode=room?.roomCode;
     "<h2>" +
     t(msg) +
     "</h2>" +
-    (retryCode?btn("retry","Retry|重新连接","main"):btn("quick","Retry|重新匹配","main")) +
+    (retryCode
+      ? btn("retry", "Retry|重新连接", "main")
+      : btn("quick", "Retry|重新匹配", "main")) +
     btn("createRoom", "Create room|创建房间") +
     btn("solo", "Solo|单机") +
     btn("home", "Home|返回主菜单");
@@ -154,7 +158,8 @@ function lab() {
 document.addEventListener("click", async (e) => {
   let id = e.target.closest("button")?.id;
   if (!id) return;
-  unlock();sound("click");
+  unlock();
+  sound("click");
   let p = player();
   let match = id.match(/^(vote|plan|trade|upgrade|ping)(\d+)$/);
   if (match) {
@@ -196,10 +201,32 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (id) {
-    case "skipGuide":ui.tutorial(false);break;case "tutorial":ui.tutorial(true);key="";close();break;case "turn":inspect.angle+=PI/4;break
- case "zoom":inspect.zoom=inspect.zoom>=1.6?.8:inspect.zoom+.3;break
- case "full":try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast("Fullscreen unavailable|当前浏览器不支持全屏")}break
- case "retry":connect({code:retryCode});break;case "quick":
+    case "skipGuide":
+      ui.tutorial(false);
+      break;
+    case "tutorial":
+      ui.tutorial(true);
+      key = "";
+      close();
+      break;
+    case "turn":
+      inspect.angle += PI / 4;
+      break;
+    case "zoom":
+      inspect.zoom = inspect.zoom >= 1.6 ? 0.8 : inspect.zoom + 0.3;
+      break;
+    case "full":
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        toast("Fullscreen unavailable|当前浏览器不支持全屏");
+      }
+      break;
+    case "retry":
+      connect({ code: retryCode });
+      break;
+    case "quick":
       connect({ quick: true });
       break;
     case "netlab":
@@ -321,8 +348,14 @@ document.addEventListener("click", async (e) => {
 modal.oninput = (e) => {
   let el = e.target;
   if (el.id in opt) {
-    opt[el.id] = el.id==="quality"?el.value:el.type === "checkbox" ? el.checked : +el.value;
-    save();if(el.id==="quality")resize();
+    opt[el.id] =
+      el.id === "quality"
+        ? el.value
+        : el.type === "checkbox"
+          ? el.checked
+          : +el.value;
+    save();
+    if (el.id === "quality") resize();
   }
 };
 modal.oncancel = (e) => {
@@ -340,12 +373,20 @@ function resetInput() {
   joy = null;
   ax = ay = 0;
   dash = q = false;
-  if ($(".pad b")) {$(".pad b").style.transform = "";$(".pad").style.cssText=""}
+  if ($(".pad b")) {
+    $(".pad b").style.transform = "";
+    $(".pad").style.cssText = "";
+  }
 }
-addEventListener("resize",resetInput);window.visualViewport?.addEventListener("resize",resize);document.addEventListener("contextmenu",e=>{if(!e.target.closest("input"))e.preventDefault()})
+addEventListener("resize", resetInput);
+window.visualViewport?.addEventListener("resize", resize);
+document.addEventListener("contextmenu", (e) => {
+  if (!e.target.closest("input")) e.preventDefault();
+});
 window.onblur = resetInput;
 document.onvisibilitychange = resetInput;
 window.onkeydown = (e) => {
+  unlock();
   if (["INPUT", "SELECT"].includes(e.target.tagName)) return;
   if (e.code === "Tab" && room && screen === "play") {
     e.preventDefault();
@@ -376,7 +417,8 @@ window.onkeyup = (e) => {
   if (e.code === "Tab" && dialog === "signals") close();
 };
 window.onpointerdown = (e) => {
-  unlock();slow=0;
+  unlock();
+  slow = 0;
   if (screen !== "play" || dialog || e.target.closest("aside")) return;
   let b = e.target.closest("button");
   if (b) {
@@ -425,11 +467,31 @@ function input(w) {
   );
   dash = q = false;
 }
-let lastStage=0
-function track(w,p){
- let stage=w.en.find(e=>e.k===5)?.stage||0
- if(stage&&stage!==lastStage){toast(t(["","The First One · Target its back|原初生命 · 绕后攻击","Mimicry · Your organs copied|拟态 · 已复制器官","Frenzy · Core exposed|狂暴 · 核心暴露"][stage]));sound("boss");effect({k:"wave",x:p.x,y:p.y,c:"#ff8e74"})}
- lastStage=stage
+let victoryAt = 0,
+  prevHP,
+  prevEvent,
+  lastStage = 0;
+function track(w, p) {
+  if (prevHP > 0 && p.hp <= 0) sound("down");
+  prevHP = p.hp;
+  if (w.event >= 0 && prevEvent !== w.event) sound("event");
+  prevEvent = w.event;
+  let stage = w.en.find((e) => e.k === 5)?.stage || 0;
+  if (stage && stage !== lastStage) {
+    toast(
+      t(
+        [
+          "",
+          "The First One · Target its back|原初生命 · 绕后攻击",
+          "Mimicry · Your organs copied|拟态 · 已复制器官",
+          "Frenzy · Core exposed|狂暴 · 核心暴露",
+        ][stage],
+      ),
+    );
+    sound("boss");
+    effect({ k: "wave", x: p.x, y: p.y, c: "#ff8e74" });
+  }
+  lastStage = stage;
   if (notice !== w.key) {
     notice = w.key;
     oldLevel = 1;
@@ -463,7 +525,7 @@ function track(w,p){
   if (genes !== oldGenes) {
     oldGenes = genes;
     if (genes) {
-      sound(p.m.length&&p.l%5===0?"rare":"grow");
+      sound(p.m.length && p.l % 5 === 0 ? "rare" : "grow");
       effect({ k: "wave", x: p.x, y: p.y, c: "#85ffdf" });
     }
   }
@@ -476,7 +538,7 @@ function track(w,p){
             .map((v) => t(combos[v]))
             .join(" + "),
       );
-      sound(i>=12?"hidden":"combo");
+      sound(i >= 12 ? "hidden" : "combo");
       if (i >= 12) {
         sound("win");
         for (let j = 0; j < 8; j++)
@@ -497,6 +559,7 @@ function track(w,p){
   oldCombos = [...p.combo];
   if (w.result && done !== w.key) {
     done = w.key;
+    victoryAt = performance.now();
     sound(w.result);
     net.finishScore(p, w).catch(() => {});
     if (!room) {
@@ -577,7 +640,8 @@ function frame(ms) {
       " / 4";
   const w = game(),
     p = player();
-  score(w,p);if (w && p) {
+  score(w, p);
+  if (w && p) {
     track(w, p);
     if (!w.result) {
       if (!p.choices.length && !dialog) input(w);
@@ -600,7 +664,13 @@ function frame(ms) {
       }
       for (let ev of w.fx) {
         effect(ev);
-        sound(ev.k==="eat"&&ev.c==="#ffe78c"?"devour":ev.k==="hurt"&&p.o.some(o=>o.k===8)?"armor":ev.k);
+        sound(
+          ev.k === "eat" && ev.c === "#ffe78c"
+            ? "devour"
+            : ev.k === "hurt" && p.o.some((o) => o.k === 8)
+              ? "armor"
+              : ev.k,
+        );
         if (ev.k === "hurt" || ev.n > 35) shock = 5;
         if (ev.n > 60 && !room) slow = Math.max(slow, 0.056);
       }
@@ -619,6 +689,21 @@ function frame(ms) {
   if (!w) showcase();
   else if (w.result) {
     showcase(p);
+    if (w.result === "win" && !opt.flash && ms - victoryAt < 1250) {
+      let f = Math.max(0, (ms - victoryAt) / 1250);
+      c.save();
+      c.globalAlpha = (1 - f) * opt.intensity;
+      c.translate(W * (W / H < 1 ? 0.51 : 0.72), H * 0.47);
+      for (let i = 0; i < 36; i++) {
+        let a = i * 2.4,
+          d = (1 - (1 - f) ** 3) * (115 + i * 11);
+        c.beginPath();
+        c.arc(Math.cos(a) * d, Math.sin(a) * d, 2 + (i % 6), 0, PI * 2);
+        c.fillStyle = i % 2 ? "#fff6ab" : "#8dfbe2";
+        c.fill();
+      }
+      c.restore();
+    }
     if (w.team) social.photo(w);
     else if ($("#score"))
       $("#score").innerText = t(
@@ -630,13 +715,21 @@ function frame(ms) {
     if (room && !room.isHost) {
       const view = { ...w, p: {} };
       for (let a of Object.values(w.p)) {
-        let f=1-Math.exp(-dt*(Math.hypot((a.rx??a.x)-a.x,(a.ry??a.y)-a.y)>80?29:16));
+        let f =
+          1 -
+          Math.exp(
+            -dt *
+              (Math.hypot((a.rx ?? a.x) - a.x, (a.ry ?? a.y) - a.y) > 80
+                ? 29
+                : 16),
+          );
         a.rx = (a.rx ?? a.x) * (1 - f) + a.x * f;
         a.ry = (a.ry ?? a.y) * (1 - f) + a.y * f;
         a.ra = (a.ra ?? a.a) + delta(a.a - (a.ra ?? a.a)) * f;
         let lead = Math.min(
           0.15,
-          (performance.now() - net.metrics.last) / 1000 + Math.min(.065,(net.metrics.rtt||90)/2000),
+          (performance.now() - net.metrics.last) / 1000 +
+            Math.min(0.065, (net.metrics.rtt || 90) / 2000),
         );
         view.p[a.id] = {
           ...a,

@@ -254,7 +254,8 @@ async function find(options, signal) {
           a.roomCode.localeCompare(b.roomCode),
       );
       for (let v of rooms.slice(0, 5)) {
-        if (signal.aborted) return; if(now()-started>3300)break;
+        if (signal.aborted) return;
+        if (now() - started > 3300) break;
         try {
           let r = await sdk.rooms.join(v.roomCode, params);
           if (!valid(r, true)) return r;
@@ -429,7 +430,11 @@ function attach(r, options, fail) {
       request();
       return;
     }
-    if(Object.keys(parts).length>5){parts={};request()}let arr=(parts[i]??=[]);
+    if (Object.keys(parts).length > 5) {
+      parts = {};
+      request();
+    }
+    let arr = (parts[i] ??= []);
     arr[j] = d;
     if (arr.filter(Boolean).length !== n) return;
     try {

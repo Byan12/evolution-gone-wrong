@@ -1,4 +1,4 @@
-import { combos,t, names, desc } from "./text.js";
+import { combos, t, names, desc } from "./text.js";
 import { btn, $ } from "./editor.js";
 import * as net from "./online.js";
 import { room, settings, members, me } from "./online.js";
@@ -46,7 +46,7 @@ export function form(id) {
   if (id === "createRoom")
     return (
       "<h2>" +
-      t("Create room|创建房间") +
+      t("Create Room|创建房间") +
       "</h2><label>" +
       t("Name|名称") +
       '<input maxlength=26 id=roomName value="Pelagic Sea"></label><label>' +
@@ -75,7 +75,7 @@ export function form(id) {
   if (id === "online")
     return (
       "<h2>" +
-      t("Join room|加入房间") +
+      t("Join Room|加入房间") +
       '</h2><input id=code maxlength=12 placeholder="' +
       t("Room code|房间码") +
       '">' +
@@ -295,7 +295,7 @@ export function update(w, p) {
       "<b>" +
       t(
         e.kind === "trade"
-          ? "Gene exchange|基因交换"
+          ? "Gene Exchange|基因交换"
           : "Global mutation|全球变异投票",
       ) +
       " · " +
@@ -350,9 +350,11 @@ export function update(w, p) {
       save: "Revived|救援成功",
     }[v.type];
     msg = [a?.name, t(label), b?.name].filter(Boolean).map(escape).join(" · ");
-    if(v.type==="join"&&a?.o.length)msg+=" · "+t(combos[a.combo.at(-1)]||names[a.o[0].k])
- if(v.type==="sync")msg=t(label)+"!  "+escape(a?.name)+" × "+escape(b?.name)
- if (last !== w.key + "/" + v.id) {
+    if (v.type === "join" && a?.o.length)
+      msg += " · " + t(combos[a.combo.at(-1)] || names[a.o[0].k]);
+    if (v.type === "sync")
+      msg = t(label) + "!  " + escape(a?.name) + " × " + escape(b?.name);
+    if (last !== w.key + "/" + v.id) {
       last = w.key + "/" + v.id;
       sound(
         v.type === "sync"
@@ -366,7 +368,7 @@ export function update(w, p) {
               "burst",
               "combo",
             ][v.k]
-          : ({save:"rescue",join:"join",vote:"event"}[v.type]||"grow"),
+          : { save: "rescue", join: "join", vote: "event" }[v.type] || "grow",
       );
     }
   } else if (!list.length && w.t < 5)
@@ -387,7 +389,7 @@ export function result(w) {
   let list = Object.values(w.p),
     sum = (k) => list.reduce((n, p) => n + (p[k] || 0), 0);
   return (
-    "<div class=final><small>CHAOS TOGETHER　 /　 " +
+    "<div class=final><small>LIFE UNLEASHED　 /　 " +
     Math.floor(w.t) +
     "s</small><h2>" +
     t(
@@ -403,7 +405,8 @@ export function result(w) {
       sum("exchanges"),
       w.comboCount,
       w.saved || 0,
-      w.peak,w.bestChain||0,
+      w.peak,
+      w.bestChain || 0,
     ]
       .map(
         (v, i) =>
@@ -415,7 +418,8 @@ export function result(w) {
               "Trades|交换",
               "Synergies|协同",
               "Saves|救援",
-              "Peak brood|子代峰值","Best chain|最高连锁",
+              "Peak brood|子代峰值",
+              "Best chain|最高连锁",
             ][i],
           ) +
           " " +
@@ -468,7 +472,7 @@ export function result(w) {
     "<div class=row>" +
     btn("saveTeam", "Save photo|保存合照") +
     (room.isHost
-      ? btn("again", "Play again|原班再战", "main") +
+      ? btn("again", "Play Again|原班再战", "main") +
         btn("lobby", "Lobby|返回房间")
       : "") +
     btn("quick", "Quick play|重新匹配") +

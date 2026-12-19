@@ -5,8 +5,10 @@ require("./base.cjs")(async (page, wait, shot) => {
     errors = [];
   for (let p of [a, b]) p.on("pageerror", (e) => errors.push(e.message));
   await wait(2200);
-  let stop=await require("./record4.cjs")(a,"multi");let t=Date.now();
-  await a.click("#quick"); await shot(a,process.argv[2]+"Search");
+  let stop = await require("./record4.cjs")(a, "multi");
+  let t = Date.now();
+  await a.click("#quick");
+  await shot(a, process.argv[2] + "Search");
   await a.waitForSelector("#lv");
   console.log("first", Date.now() - t);
   await b.click("#quick");
@@ -50,7 +52,7 @@ require("./base.cjs")(async (page, wait, shot) => {
     Object.values(evoWorld().p).some((p) => p.ping?.i === 6),
   );
   await wait(450);
-  
+
   await a.evaluate(() => {
     let w = evoWorld();
     w.t = 59.95;
@@ -59,7 +61,7 @@ require("./base.cjs")(async (page, wait, shot) => {
     w.cool = {};
   });
   await b.waitForSelector("[id^=trade]");
-  
+
   await b.locator("[id^=trade]").first().click();
   await a.locator("[id^=trade]").first().click();
   await a.waitForFunction(() =>
@@ -78,7 +80,8 @@ require("./base.cjs")(async (page, wait, shot) => {
     for (let p of [a, b]) for (let o of p.o) o.cd = o.k === 4 ? 0.6 : 0;
   });
   await b.waitForFunction(() => evoWorld().comboCount > 0);
-  await shot(b,process.argv[2]+"Multi"); console.log(await b.evaluate(()=>evoNet.metrics));
+  await shot(b, process.argv[2] + "Multi");
+  console.log(await b.evaluate(() => evoNet.metrics));
   await a.evaluate(() => {
     let w = evoWorld();
     w.t = 360;
@@ -100,7 +103,7 @@ require("./base.cjs")(async (page, wait, shot) => {
   });
   await b.waitForFunction(() => evoWorld().en.some((e) => e.node));
   await wait(500);
-  
+
   await a.evaluate(() => {
     let w = evoWorld();
     for (let e of w.en)
@@ -117,11 +120,12 @@ require("./base.cjs")(async (page, wait, shot) => {
     }
   });
   for (let p of [a, b]) await p.keyboard.press("q");
-  await stop();await b.waitForSelector("#photo");
+  await stop();
+  await b.waitForSelector("#photo");
   await a.waitForSelector("#photo");
   for (let p of [a, b])
     assert.equal(await p.evaluate(() => evoWorld().result), "win");
-  
+
   let [download] = await Promise.all([
     b.waitForEvent("download"),
     b.click("#saveTeam"),
@@ -134,5 +138,3 @@ require("./base.cjs")(async (page, wait, shot) => {
   );
   assert.deepEqual(errors, []);
 });
-
-

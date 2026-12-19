@@ -1,0 +1,22 @@
+50 165 [ 315.4985039986511, 315.492 ]
+100 315.492 [ 428, 428 ]
+200 428 [ 428, 428 ]
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(xs[0]>x&&Math.abs(xs[0]-xs[1])<18)
+
+    at C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\net4.cjs:12:25
+    at async module.exports (C:\Users\Byan\Documents\Codex\2026-12-18\https-11i-xyz-skill-md-web\evolution-gone-wrong\qa\base.cjs:28:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

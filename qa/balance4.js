@@ -8,7 +8,7 @@ for (let i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
     i,
     Math.max(
       1 + recipes[i].filter((k) => k < 24).length,
-      recipes[i].some(k=>k>=24)?6:1,
+      recipes[i].some((k) => k >= 24) ? 6 : 1,
     ),
   ];
   for (let boss of [false, true]) {
@@ -34,8 +34,20 @@ for (let i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
       }
     refresh(p);
     let b = boss && spawn(w, 5, point(p, 0, 210));
-    let travel=0,taken=0,recovered=0,hp=p.hp
-Object.defineProperty(p,"hp",{get(){return hp},set(v){taken+=Math.max(0,hp-v);recovered+=Math.max(0,v-hp);hp=v}})
+    let travel = 0,
+      taken = 0,
+      recovered = 0,
+      hp = p.hp;
+    Object.defineProperty(p, "hp", {
+      get() {
+        return hp;
+      },
+      set(v) {
+        taken += Math.max(0, hp - v);
+        recovered += Math.max(0, v - hp);
+        hp = v;
+      },
+    });
     for (let j = 0; j < 1200 && !w.result; j++) {
       if (!boss && j % 24 === 0)
         spawn(w, [0, 2, 6, 9, 2][(j / 24) % 5], point(p, j * 1.41, 189));
@@ -54,7 +66,8 @@ Object.defineProperty(p,"hp",{get(){return hp},set(v){taken+=Math.max(0,hp-v);re
         ),
         p.kills,
         Math.round(travel / w.t),
-        +(taken/w.t).toFixed(2),+(recovered/w.t).toFixed(2),
+        +(taken / w.t).toFixed(2),
+        +(recovered / w.t).toFixed(2),
       );
   }
   console.log(out.join(" "));

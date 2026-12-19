@@ -14,15 +14,35 @@ require("./base.cjs")(async (page, wait, shot) => {
     }
     await a.waitForFunction((n) => evoNet.members().length === n, n);
     if (n === 2) await a.click("#start");
-    const watch=setInterval(async()=>console.log("watch",n,await Promise.all(players.map(p=>p.evaluate(()=>[evoNet.connected,evoNet.members().length,Object.keys(evoWorld()?.p||{}).length,evoNet.metrics.frames])))),4500); await Promise.all(
+    const watch = setInterval(
+      async () =>
+        console.log(
+          "watch",
+          n,
+          await Promise.all(
+            players.map((p) =>
+              p.evaluate(() => [
+                evoNet.connected,
+                evoNet.members().length,
+                Object.keys(evoWorld()?.p || {}).length,
+                evoNet.metrics.frames,
+              ]),
+            ),
+          ),
+        ),
+      4500,
+    );
+    await Promise.all(
       players.map((p) =>
         p.waitForFunction(
           (n) => evoWorld() && Object.keys(evoWorld().p).length === n,
-          n,{timeout:32000},
+          n,
+          { timeout: 32000 },
         ),
       ),
     );
-    clearInterval(watch);let ids = await Promise.all(
+    clearInterval(watch);
+    let ids = await Promise.all(
       players.map((p) => p.evaluate(() => evoNet.me)),
     );
     assert.equal(new Set(ids).size, n);
@@ -81,7 +101,11 @@ require("./base.cjs")(async (page, wait, shot) => {
             rate = (k) => +((m[k] - s[k]) / sec).toFixed(1);
           return {
             fps: Math.round(d.length / sec),
-            p95:+d.sort((a,b)=>a-b)[Math.floor(.95*d.length)].toFixed(2),heap:Math.round(performance.memory.usedJSHeapSize/1e6),low: Math.round(
+            p95: +d
+              .sort((a, b) => a - b)
+              [Math.floor(0.95 * d.length)].toFixed(2),
+            heap: Math.round(performance.memory.usedJSHeapSize / 1e6),
+            low: Math.round(
               1000 / d.sort((a, b) => a - b)[Math.floor(0.99 * d.length)],
             ),
             up: rate("up"),
@@ -104,5 +128,3 @@ require("./base.cjs")(async (page, wait, shot) => {
   }
   assert.deepEqual(errors, []);
 });
-
-

@@ -16,6 +16,38 @@
     <aside></aside>
     <dialog></dialog>
     <output></output>
-    <script type="module" src="game.js"></script>
+    <div
+      id="boot"
+      style="
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        background: #021924;
+        color: #9ef9da;
+        font: 16px system-ui;
+      "
+    >
+      LIFE UNLEASHED <progress max="2" value="0"></progress>
+    </div>
+    <script type="module">
+      const boot = document.querySelector("#boot"),
+        bar = boot.querySelector("progress"),
+        zh = (localStorage.evoLang || navigator.language).startsWith("zh");
+      try {
+        if (!document.querySelector("link[rel=stylesheet]").sheet)
+          throw Error("CSS");
+        bar.value = 1;
+        await import("./game.js");
+        bar.value = 2;
+        requestAnimationFrame(() => boot.remove());
+      } catch {
+        boot.innerHTML = zh
+          ? "��Դ����ʧ�� <button>���¼���</button>"
+          : "Load failed <button>Retry</button>";
+        boot.querySelector("button").onclick = () => location.reload();
+      }
+    </script>
   </body>
 </html>

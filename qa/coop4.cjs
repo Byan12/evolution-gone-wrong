@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
-require("./base.cjs")(async (page, wait, shot) => {const capture=(p,n)=>shot(p,n+"v4");
+require("./base.cjs")(async (page, wait, shot) => {
+  const capture = (p, n) => shot(p, n + "v4");
   let a = await page(),
     b,
     errors = [];
@@ -308,4 +309,3 @@ require("./base.cjs")(async (page, wait, shot) => {const capture=(p,n)=>shot(p,n
     throw e;
   }
 });
-

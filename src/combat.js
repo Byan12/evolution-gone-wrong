@@ -49,10 +49,10 @@ export function strike(w, p, e, dmg, k = 1, force = 0, from = p) {
         : Math.abs(delta(angle(e, from) - e.a - PI)) < 0.9
           ? 1.8
           : 0.72;
-  if(w.child&&p.combo.includes(3))dmg*=.88
- if(p.combo.includes(7)&&p.dash>0&&k===12)dmg*=1.45
- if(p.combo.includes(6)&&k===21)dmg*=1.25
- dmg *= p.rage > 0 ? 1.55 : p.fed > 0 ? 1.3 : 1;
+  if (w.child && p.combo.includes(3)) dmg *= 0.88;
+  if (p.combo.includes(7) && p.dash > 0 && k === 12) dmg *= 1.45;
+  if (p.combo.includes(6) && k === 21) dmg *= 1.25;
+  dmg *= p.rage > 0 ? 1.55 : p.fed > 0 ? 1.3 : 1;
   if (e.k === 5) {
     if (w.t >= (e.window || 0)) {
       e.window = w.t + 1;

@@ -58,7 +58,7 @@ export function encode(w, events, cache, full) {
     e.r,
     e.rush,
     e.stage,
-    Math.round(e.age*10)/10,
+    Math.round(e.age * 10) / 10,
     e.mark,
     e.attached,
   ]);
@@ -80,14 +80,21 @@ export function encode(w, events, cache, full) {
       attached,
       ...rest
     } = e;
-    if (full || !cache.ids?.has(e.id) || e.k === 5 || e.node || e.wind>0 || cache.i % 5 === 0)
+    if (
+      full ||
+      !cache.ids?.has(e.id) ||
+      e.k === 5 ||
+      e.node ||
+      e.wind > 0 ||
+      cache.i % 5 === 0
+    )
       extras[e.id] = rest;
   }
   cache.ids = new Set(en.map((e) => e.id));
   data.extra = extras;
   for (let [id, q] of Object.entries(p)) {
     let { o, ...body } = q;
- if(!full&&cache.i%4!==0)delete body.stats
+    if (!full && cache.i % 4 !== 0) delete body.stats;
     let structure = o.map(
       ({ id, k, lv, path, parent, slot, a, d, temp, children }) => ({
         id,
@@ -115,7 +122,9 @@ export function encode(w, events, cache, full) {
   return btoa(s);
 }
 export function decode(data, prev) {
-  let text=atob(data),raw=new Uint8Array(text.length);for(let i=0;i<text.length;i++)raw[i]=text.charCodeAt(i);
+  let text = atob(data),
+    raw = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) raw[i] = text.charCodeAt(i);
   let w = JSON.parse(
     strFromU8(inflateSync(raw, { out: new Uint8Array(512 * 1024) })),
   );
@@ -171,7 +180,8 @@ export function decode(data, prev) {
   delete w.extra;
   for (let q of Object.values(w.p)) {
     let last = prev?.p[q.id];
-    q.stats??=last?.stats||{};q.input = {};
+    q.stats ??= last?.stats || {};
+    q.input = {};
     q.rx = last?.rx ?? q.x;
     q.ry = last?.ry ?? q.y;
     q.ra = last?.ra ?? q.a;

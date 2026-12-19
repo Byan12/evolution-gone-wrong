@@ -175,7 +175,11 @@ function player(w, p) {
     let d = dist(p, v);
     if (d > p.r + (w.event === 0 || w.t >= 330 ? 125 : 76)) continue;
     let force = dt * (d < p.r + 60 ? 9 : 2.6);
-    let dx=p.x-v.x,dy=p.y-v.y,curl=v.id%2?.46:-.46;v.x+=(dx-dy*curl)*force;v.y+=(dy+dx*curl)*force;
+    let dx = p.x - v.x,
+      dy = p.y - v.y,
+      curl = v.id % 2 ? 0.46 : -0.46;
+    v.x += (dx - dy * curl) * force;
+    v.y += (dy + dx * curl) * force;
     if (d < p.r + 4) {
       award(w, p, v.n * (w.xpRate || 1));
       p.ingest = angle(p, v);
@@ -186,8 +190,13 @@ function player(w, p) {
       v.n = 0;
     }
   }
-if(!p.firstHunt&&p.o.length&&p.l===2&&p.age<22){p.firstHunt=true;let prey=spawn(w,0,point(p,p.a+p.o[0].a,p.r+54));prey.stun=1.6;prey.hp=8}
- organs(w, p);
+  if (!p.firstHunt && p.o.length && p.l === 2 && p.age < 22) {
+    p.firstHunt = true;
+    let prey = spawn(w, 0, point(p, p.a + p.o[0].a, p.r + 54));
+    prey.stun = 1.6;
+    prey.hp = 8;
+  }
+  organs(w, p);
   if (
     !w.prompt &&
     p.xp >= need(p) &&
@@ -196,7 +205,15 @@ if(!p.firstHunt&&p.o.length&&p.l===2&&p.age<22){p.firstHunt=true;let prey=spawn(
     p.age >= (p.nextLevel ?? 5.8)
   ) {
     level(p);
-    p.nextLevel = p.age + (p.l===2?10:p.l===3?13:p.l<=5?16:Math.min(18,10+p.l*.7));
+    p.nextLevel =
+      p.age +
+      (p.l === 2
+        ? 10
+        : p.l === 3
+          ? 13
+          : p.l <= 5
+            ? 16
+            : Math.min(18, 10 + p.l * 0.7));
     p.xp = Math.min(p.xp, need(p) * 0.38);
   }
 }
@@ -468,7 +485,9 @@ function populate(w, alive) {
     food(
       w,
       point(p, Math.random() * TAU, 60 + Math.random() * 350),
-      Math.random() < (p.y>850?.29:Math.abs(p.x)<520?.19:.11) ? 3 : 1,
+      Math.random() < (p.y > 850 ? 0.29 : Math.abs(p.x) < 520 ? 0.19 : 0.11)
+        ? 3
+        : 1,
     );
   }
   if (w.t >= 360 && !w.boss)
@@ -496,16 +515,18 @@ function populate(w, alive) {
       : w.t < 90
         ? pick([0, 2, 2, 1, 4])
         : pick([0, 1, 2, 2, 3, 4, 6, 7, 8, 9, 10]);
-  if(p.x<-600&&w.t>45&&Math.random()<.34)k=8
- if(p.x>600&&w.t>50&&Math.random()<.33)k=4
- if(p.y>850&&w.t>90&&Math.random()<.33)k=3
- let a = rand(PI),
+  if (p.x < -600 && w.t > 45 && Math.random() < 0.34) k = 8;
+  if (p.x > 600 && w.t > 50 && Math.random() < 0.33) k = 4;
+  if (p.y > 850 && w.t > 90 && Math.random() < 0.33) k = 3;
+  let a = rand(PI),
     n =
       w.t > 150 && !w.boss && Math.random() < (w.t >= 210 ? 0.38 : 0.19)
         ? 5
         : 1;
-  for (let i = 0; i < n; i++)
-{let pos=point(p,a+i*.22,k<2?250:430);if(alive.every(u=>dist(pos,u)>u.r+86))spawn(w,k,pos,a+PI)}
+  for (let i = 0; i < n; i++) {
+    let pos = point(p, a + i * 0.22, k < 2 ? 250 : 430);
+    if (alive.every((u) => dist(pos, u) > u.r + 86)) spawn(w, k, pos, a + PI);
+  }
 }
 export function step(w) {
   if (w.result || (!w.online && w.p.self.choices.length)) return;

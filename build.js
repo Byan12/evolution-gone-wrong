@@ -46,3 +46,6 @@ if (dev) {
       .replace("<!-- report -->", () => report),
   );
 }
+
+if (dev && fs.existsSync("life.html"))
+  fs.copyFileSync("life.html", ".dev/life.html");

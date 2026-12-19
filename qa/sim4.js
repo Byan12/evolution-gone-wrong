@@ -14,7 +14,8 @@ for (let run = 0; run < 12; run++) {
   let seed = 938 + run;
   Math.random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  let first=0,w = world(),
+  let first = 0,
+    w = world(),
     p = w.p.self,
     levels = [],
     bossTime;
@@ -41,7 +42,8 @@ for (let run = 0; run < 12; run++) {
       let a = v ? angle(p, v) : w.t / 4;
       p.input = { x: Math.cos(a), y: Math.sin(a), q: true, dash: false };
     }
-if(p.combo.length&&!first)first=w.t;step(w);
+    if (p.combo.length && !first) first = w.t;
+    step(w);
     w.fx.length = 0;
   }
   console.log(
@@ -51,7 +53,8 @@ if(p.combo.length&&!first)first=w.t;step(w);
     p.hp.toFixed(1),
     p.l,
     p.kills,
-Math.round(first),p.combo.join(","),
+    Math.round(first),
+    p.combo.join(","),
     levels.slice(0, 24).join("/"),
   );
 }

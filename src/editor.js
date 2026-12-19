@@ -60,7 +60,9 @@ export function choices(p) {
       return (
         '<button id="pick' +
         k +
-        '" class="gene" style="--ink:'+ (genes[k]?.color||"#d698ff")+'"><small>' +
+        '" class="gene" style="--ink:' +
+        (genes[k]?.color || "#d698ff") +
+        '"><small>' +
         (!seen().includes("g" + k) ? t("NEW · |新 · ") : "") +
         t(rarity[genes[k]?.rarity ?? 3]) +
         " · ×" +
@@ -82,7 +84,9 @@ export function choices(p) {
         "<small>" +
         fits +
         "</small>" +
-        (combo>=0&&missing(p,combo).length===1?"<em class=ready>✦ ":"<em>") +
+        (combo >= 0 && missing(p, combo).length === 1
+          ? "<em class=ready>✦ "
+          : "<em>") +
         (combo >= 0 ? list(p, combo) : "") +
         "</em></button>"
       );
@@ -149,10 +153,12 @@ export function editor(p) {
         : "Mint · core　 Violet · organ|薄荷色 · 核心　紫色 · 器官",
     ) +
     "</h3><small>" +
-    (p.o.length?t(desc[k]):t("Drag to adjust or use Auto-fit|拖动调整位置，或直接推荐安装")) +
+    (p.o.length
+      ? t(desc[k])
+      : t("Drag to adjust or use Auto-fit|拖动调整位置，或直接推荐安装")) +
     '</small><div class="editor"></div><small id="socket"></small><div class="row">' +
     btn("undo", "Back|重选") +
-    btn("rotate", "↻ R") +
+    btn("rotate", navigator.maxTouchPoints ? "↻" : "↻ R") +
     btn(
       "install",
       replace ? "Replace|替换" : move ? "Move|移植" : "Auto-fit|推荐安装",
@@ -194,7 +200,11 @@ function pickIndex(e) {
       i = j;
     }
   });
-  if(i>=0){if(edit.index!==i)navigator.vibrate?.(8);edit.index=i}return i
+  if (i >= 0) {
+    if (edit.index !== i) navigator.vibrate?.(8);
+    edit.index = i;
+  }
+  return i;
 }
 export function bind(p, install) {
   let button = $("#install");
@@ -212,11 +222,23 @@ export function bind(p, install) {
     el.setPointerCapture(e.pointerId);
     pickIndex(e);
   };
-let press=null
- el.addEventListener("pointerdown",e=>press=[e.clientX,e.clientY,pickIndex(e)])
- el.onpointercancel=()=>press=null
- el.onpointerup=e=>{if(press&&press[2]>=0&&h(e.clientX-press[0],e.clientY-press[1])<7&&!edit.replace)install();press=null}
- el.onpointermove = pickIndex;
+  let press = null;
+  el.addEventListener(
+    "pointerdown",
+    (e) => (press = [e.clientX, e.clientY, pickIndex(e)]),
+  );
+  el.onpointercancel = () => (press = null);
+  el.onpointerup = (e) => {
+    if (
+      press &&
+      press[2] >= 0 &&
+      h(e.clientX - press[0], e.clientY - press[1]) < 7 &&
+      !edit.replace
+    )
+      install();
+    press = null;
+  };
+  el.onpointermove = pickIndex;
   el.onwheel = (e) => {
     e.preventDefault();
     edit.d += (Math.sign(e.deltaY) * PI) / 8;
@@ -272,7 +294,11 @@ export function paintEditor(p) {
       return h(u.root.x, u.root.y) + Math.min(u.len, 90);
     }),
   );
-  let scale = (r.width * 0.46) / bound;
+  let scale = Math.min(
+    (r.width * 0.46) / bound,
+    (r.width * 0.46) / (h(z.root.x, z.root.y) + Math.min(155, z.len)),
+    (r.height * 0.46) / bound,
+  );
   edit.points = points.map((pt) => ({ x: pt.x * scale, y: pt.y * scale }));
   c.save();
   c.translate(r.left + r.width / 2, r.top + r.height / 2);

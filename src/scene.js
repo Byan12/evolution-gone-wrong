@@ -1,6 +1,7 @@
-import {sprite,remote,resize} from "./paint.js";import {depth,quality,loadLevel} from "./depth.js";
+import { sprite, remote, resize } from "./paint.js";
+import { depth, quality, loadLevel } from "./depth.js";
 import { phrases } from "./social.js";
-import { t,combos,names } from "./text.js";
+import { t, combos, names } from "./text.js";
 import {
   c,
   W,
@@ -32,7 +33,8 @@ import {
   nodes,
 } from "./genes.js";
 import { reef, lush, edge } from "./world.js";
-const gems=[];const dust = range(360).map((i) => [
+const gems = [];
+const dust = range(360).map((i) => [
   Math.random(),
   Math.random(),
   0.12 + Math.random() * 0.8,
@@ -84,7 +86,7 @@ export function sea(x, y) {
     fill(null, "#06183640", 9);
   }
   c.restore();
-  for (let i = 0; i < [45,110,205][quality()]; i++) {
+  for (let i = 0; i < [45, 110, 205][quality()]; i++) {
     let [u, v, d] = dust[i],
       px = mod(u * (W + 260) - x * d * 0.38 + now * d * 5, W + 260) - 130,
       py =
@@ -106,7 +108,7 @@ export function sea(x, y) {
     } else if (i < 58) glow(px, py, d * 14 + 3, "#59fff7", 0.53);
     else dot(px, py, d * 1.92, "#a4f4fa69");
   }
- depth(c,x,y,W,H,now)
+  depth(c, x, y, W, H, now);
 }
 const palette = [
   "#55f7ab",
@@ -154,7 +156,8 @@ export function enemy(e) {
   }
   c.rotate(e.a);
   let z = Math.min(1, e.age * 3) * r;
-  c.scale(z, z);if(e.hit>0)c.scale(.88,1.08);
+  c.scale(z, z);
+  if (e.hit > 0) c.scale(0.88, 1.08);
   c.lineCap = "round";
   glow(0, 0, 2.1, col, 0.34);
   if (k === 5 || k < 3)
@@ -260,7 +263,7 @@ export function enemy(e) {
   c.closePath();
   fill(
     e.hit > 0
-      ? radial(-.3,-.4,1.4,"#fffde3",col,"#421947")
+      ? radial(-0.3, -0.4, 1.4, "#fffde3", col, "#421947")
       : radial(-0.23, -0.18, 1.39, col + "c9", "#231539", col + "bf"),
     col,
     0.065,
@@ -321,7 +324,8 @@ function effects(opt) {
       pool.push(...particles.splice(i, 1));
       continue;
     }
-    c.globalAlpha = (.2+.8*opt.intensity)*(1 - a) * (opt.flash ? 0.58 : 1);
+    c.globalAlpha =
+      (0.2 + 0.8 * opt.intensity) * (1 - a) * (opt.flash ? 0.58 : 1);
     let { x, y, x2, y2, k } = v;
     if (k === "arc") {
       let u = x,
@@ -336,21 +340,41 @@ function effects(opt) {
         z = d;
       }
     } else if (k === "wave") dot(x, y, a * 215, null, v.c, 7 * (1 - a));
-    else if(k==="eat"){
- let u=1-(1-a)**3;for(let j=0;j<4;j++){let f=Math.max(0,u-j*.09);dot(x+(x2-x)*f+S(PI*f)*6,y+(y2-y)*f,4-j*.8,v.c)}}
- else if(k==="cut"||k==="jet"){
- let g=c.createLinearGradient(x,y,x2,y2);g.addColorStop(0,v.c+"00");g.addColorStop(1,v.c);line(x,y,x2,y2,g,10*(1-a));line(x,y,x2,y2,"#fffad6",1.6)}
- else if(k==="dash")dot(x,y,55*a,null,"#a0fff5",4*(1-a))
- else if(k==="toxin")for(let i=0;i<6;i++)dot(x+45*a*C(i),y+45*a*S(i),a*9,"#baff7060","#dcffa4")
- else if(k==="pierce")
-      line(x, y, x2, y2, v.c, k === "jet" ? 3 : 1.7);
+    else if (k === "eat") {
+      let u = 1 - (1 - a) ** 3;
+      for (let j = 0; j < 4; j++) {
+        let f = Math.max(0, u - j * 0.09);
+        dot(
+          x + (x2 - x) * f + S(PI * f) * 6,
+          y + (y2 - y) * f,
+          4 - j * 0.8,
+          v.c,
+        );
+      }
+    } else if (k === "cut" || k === "jet") {
+      let g = c.createLinearGradient(x, y, x2, y2);
+      g.addColorStop(0, v.c + "00");
+      g.addColorStop(1, v.c);
+      line(x, y, x2, y2, g, 10 * (1 - a));
+      line(x, y, x2, y2, "#fffad6", 1.6);
+    } else if (k === "dash") dot(x, y, 55 * a, null, "#a0fff5", 4 * (1 - a));
+    else if (k === "toxin")
+      for (let i = 0; i < 6; i++)
+        dot(
+          x + 45 * a * C(i),
+          y + 45 * a * S(i),
+          a * 9,
+          "#baff7060",
+          "#dcffa4",
+        );
+    else if (k === "pierce") line(x, y, x2, y2, v.c, k === "jet" ? 3 : 1.7);
     else {
       if (opt.numbers && v.n) {
         c.font = "bold 15px Arial";
         c.fillStyle = "#fff";
         c.fillText(v.n, x + 6, y - a * 49);
       }
-      let n=Math.ceil((k==="burst"?14:5)*opt.intensity);
+      let n = Math.ceil((k === "burst" ? 14 : 5) * opt.intensity);
       for (let j = 0; j < n; j++) {
         let d = (12 + j * 4) * a;
         dot(x + d * C(j * 2.4), y + d * S(j * 2.4), 4 * (1 - a), v.c);
@@ -359,10 +383,15 @@ function effects(opt) {
     c.globalAlpha = 1;
   }
 }
-let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
+let lastQuality = -1;
+export function scene(w, p, opt, dbg = {}, shake = 0) {
   let m = camera,
     dense = w.team && w.size > 3;
-  loadLevel(dense);if(lastQuality!==quality()){lastQuality=quality();resize()}
+  loadLevel(dense);
+  if (lastQuality !== quality()) {
+    lastQuality = quality();
+    resize();
+  }
   if (dense && particles.length > 85)
     particles.splice(0, particles.length - 85);
   m.x += (p.x - m.x) * 0.15;
@@ -402,12 +431,35 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
       let col = v.n > 1 ? "#ffd462" : "#6cffb0",
         r = v.n > 1 ? 7 : 4,
         y = v.y + S(v.id + now * 2) * 2;
-      let gem=gems[+(v.n>1)]
- if(!gem){gem=document.createElement("canvas");gem.width=gem.height=48;let b=gem.getContext("2d"),f=b.createRadialGradient(23,22,0,24,24,24);["#fffbd5",col,col+"88",col+"22",col+"00"].forEach((v,i)=>f.addColorStop([0,.16,.23,.5,1][i],v));b.fillStyle=f;b.fillRect(0,0,48,48);gems[+(v.n>1)]=gem}
- c.drawImage(gem,v.x-r*4,y-r*4,r*8,r*8)
+      let gem = gems[+(v.n > 1)];
+      if (!gem) {
+        gem = document.createElement("canvas");
+        gem.width = gem.height = 48;
+        let b = gem.getContext("2d"),
+          f = b.createRadialGradient(23, 22, 0, 24, 24, 24);
+        ["#fffbd5", col, col + "88", col + "22", col + "00"].forEach((v, i) =>
+          f.addColorStop([0, 0.16, 0.23, 0.5, 1][i], v),
+        );
+        b.fillStyle = f;
+        b.fillRect(0, 0, 48, 48);
+        gems[+(v.n > 1)] = gem;
+      }
+      c.drawImage(gem, v.x - r * 4, y - r * 4, r * 8, r * 8);
     }
   for (let v of w.z) {
-    if(!seen(v,v.r+40))continue;c.globalAlpha = Math.min(1, v.life)*(v.id&&v.id!==p.id?.46:1);if(v.id)for(let i=0;i<6;i++){let a=i*2.4+now*.7;dot(v.x+C(a)*v.r*.66,v.y+S(a)*v.r*.66,4+3*S(now*4+i),null,"#e6ff9d99")}
+    if (!seen(v, v.r + 40)) continue;
+    c.globalAlpha = Math.min(1, v.life) * (v.id && v.id !== p.id ? 0.46 : 1);
+    if (v.id)
+      for (let i = 0; i < 6; i++) {
+        let a = i * 2.4 + now * 0.7;
+        dot(
+          v.x + C(a) * v.r * 0.66,
+          v.y + S(a) * v.r * 0.66,
+          4 + 3 * S(now * 4 + i),
+          null,
+          "#e6ff9d99",
+        );
+      }
     glow(v.x, v.y, v.r * 1.35, v.id ? genes[v.k ?? 5].color : "#fe4757", 0.82);
     dot(v.x, v.y, v.r, null, v.id ? "#bbed5470" : "#ff7985aa", 2);
     c.globalAlpha = 1;
@@ -422,7 +474,7 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
   for (let e of w.en)
     if (seen(e, e.r * 4 + 100)) {
       if (
-        (dense||quality()===0||w.en.length>48) &&
+        (dense || quality() === 0 || w.en.length > 48) &&
         e.k !== 5 &&
         !e.node &&
         e.wind <= 0 &&
@@ -430,7 +482,8 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
         !e.mark &&
         dist(e, p) > 180
       ) {
-        if(e.wild==null)sprite(e,enemy);else enemy(e);
+        if (e.wild == null) sprite(e, enemy);
+        else enemy(e);
       } else enemy(e);
       if (e.node) {
         c.save();
@@ -538,7 +591,16 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
       c.beginPath();
       c.arc(q.x, q.y, 24, 0, ((q.rescue || 0) * TAU) / 3);
       fill(null, "#fff", 4);
-    } else {if(w.team&&q.id!==p.id){dot(q.x,q.y,q.r*1.16,null,q.color,2.5);c.globalAlpha=.84}if(dense&&q.id!==p.id&&!quality()&&!q.o.some(o=>o.parent))remote(q);else creature(q);c.globalAlpha=1}
+    } else {
+      if (w.team && q.id !== p.id) {
+        dot(q.x, q.y, q.r * 1.16, null, q.color, 2.5);
+        c.globalAlpha = 0.84;
+      }
+      if (dense && q.id !== p.id && !quality() && !q.o.some((o) => o.parent))
+        remote(q);
+      else creature(q);
+      c.globalAlpha = 1;
+    }
     if (q.inv > 0.4 || q.choices.length || q.rage > 0)
       dot(q.x, q.y, q.r + 10, null, q.rage > 0 ? "#ff946a" : "#8ffffe", 2);
     if (w.online) {
@@ -560,7 +622,10 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
           (q.hp <= 0 ? "✚ SOS " : "") +
           (q.name || q.id.slice(-5)) +
           "  ·  " +
-          q.l+(q.id!==p.id&&q.o.length?" · "+t(combos[q.combo.at(-1)]||names[q.o[0].k]):""),
+          q.l +
+          (q.id !== p.id && q.o.length
+            ? " · " + t(combos[q.combo.at(-1)] || names[q.o[0].k])
+            : ""),
         q.x,
         top,
       );
@@ -589,24 +654,31 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
     c.globalAlpha = 1;
   }
   effects(opt);
- for(let e of w.en)if(e.wind>0&&(e.k===5||e.elite||e.k===3)&&seen(e,420)){
- c.save();c.setLineDash([8,5]);if(e.action===1||e.action===4)dot(e.x,e.y,e.action===4?300:235,null,"#ffdfaa",2.6)
- else if(!e.action)line(e.x,e.y,e.x+C(e.a)*410,e.y+S(e.a)*410,"#ff9366",4)
- c.restore()}
+  for (let e of w.en)
+    if (e.wind > 0 && (e.k === 5 || e.elite || e.k === 3) && seen(e, 420)) {
+      c.save();
+      c.setLineDash([8, 5]);
+      if (e.action === 1 || e.action === 4)
+        dot(e.x, e.y, e.action === 4 ? 300 : 235, null, "#ffdfaa", 2.6);
+      else if (!e.action)
+        line(e.x, e.y, e.x + C(e.a) * 410, e.y + S(e.a) * 410, "#ff9366", 4);
+      c.restore();
+    }
   if (dbg.box) dot(p.x, p.y, p.r, null, "yellow");
   if (dbg.nodes)
     for (let a of nodes(p)) {
       let v = point(p, p.a + p.spin + a, p.r);
       dot(v.x, v.y, 4, "#fff");
     }
-  if(dbg.range||dbg.force)for (let o of p.o) {
-    let z = pose(p, o);
-    if (dbg.range) dot(z.root.x, z.root.y, z.len, null, "#aeff9988");
-    if (dbg.force && o.k === 6) {
-      let v = point(z.root, z.b, -105);
-      line(z.root.x, z.root.y, v.x, v.y, "#ffeb82", 4);
+  if (dbg.range || dbg.force)
+    for (let o of p.o) {
+      let z = pose(p, o);
+      if (dbg.range) dot(z.root.x, z.root.y, z.len, null, "#aeff9988");
+      if (dbg.force && o.k === 6) {
+        let v = point(z.root, z.b, -105);
+        line(z.root.x, z.root.y, v.x, v.y, "#ffeb82", 4);
+      }
     }
-  }
   c.restore();
   let boss = w.en.find((e) => e.k === 5);
   if (w.team)
@@ -650,7 +722,8 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
     line(-12, 8, 0, 0, "#ff866b", 4);
     c.restore();
   }
-  depth(c,m.x,m.y,W,H,now,true);if (w.event === 5) {
+  depth(c, m.x, m.y, W, H, now, true);
+  if (w.event === 5) {
     c.fillStyle = radial(
       W / 2,
       H / 2,
@@ -673,8 +746,12 @@ let lastQuality=-1;export function scene(w, p, opt, dbg = {}, shake = 0) {
     c.fillRect(0, 0, W, H);
   }
 }
-export let inspect={angle:0,zoom:1}
-let aim=0;addEventListener("pointermove",e=>aim=(e.clientY/innerHeight-.5)*.45)
+export let inspect = { angle: 0, zoom: 1 };
+let aim = 0;
+addEventListener(
+  "pointermove",
+  (e) => (aim = (e.clientY / innerHeight - 0.5) * 0.45),
+);
 const specimen = cell("hero");
 for (let [k, a] of [
   [3, 1.9],
@@ -689,12 +766,21 @@ for (let [k, a] of [
   o.g = 1;
 }
 export function showcase(p = specimen) {
- loadLevel(false);sea(now*8,0)
- if(p===specimen){
- let phase=Math.floor(now/9)%3;let forms=[[4,5,1,11],[4,4,3,10],[12,8,2,0]]
- specimen.combo=[ [1,3,0][phase] ]
- specimen.o.slice(3).forEach((o,i)=>{o.k=forms[phase][i];o.g=Math.min(1,.12+(now%9)*2)})
- }
+  loadLevel(false);
+  sea(now * 8, 0);
+  if (p === specimen) {
+    let phase = Math.floor(now / 9) % 3;
+    let forms = [
+      [4, 5, 1, 11],
+      [4, 4, 3, 10],
+      [12, 8, 2, 0],
+    ];
+    specimen.combo = [[1, 3, 0][phase]];
+    specimen.o.slice(3).forEach((o, i) => {
+      o.k = forms[phase][i];
+      o.g = Math.min(1, 0.12 + (now % 9) * 2);
+    });
+  }
   const phone = W / H < 1;
   const x = phone ? W * 0.51 : W * 0.723,
     y = phone ? H * 0.39 : H * 0.49;
@@ -718,13 +804,31 @@ export function showcase(p = specimen) {
       dot(u, v, 3, "#daffb6");
     }
   }
-  if(p===specimen){
- c.save();c.translate(x,y)
- for(let j=0;j<3;j++){let r=Math.min(W,H)*(.26+j*.082);c.rotate(now*.066+j);c.beginPath();c.ellipse(0,0,r*1.18,r,.4,0,TAU);fill(null,"#91ffe532",.8)
- for(let i=0;i<54;i++){let a=i*TAU/54;let u=r*1.18*C(a),v=r*S(a);dot(u*C(.4)-v*S(.4),v*C(.4)+u*S(.4),i%9?1:3,"#aaffed66")}}
- c.restore()}
- c.save();
- c.translate(x + S(now * 0.56) * 17, y + C(now * 0.78) * 17);
+  if (p === specimen) {
+    c.save();
+    c.translate(x, y);
+    for (let j = 0; j < 3; j++) {
+      let r = Math.min(W, H) * (0.26 + j * 0.082);
+      c.rotate(now * 0.066 + j);
+      c.beginPath();
+      c.ellipse(0, 0, r * 1.18, r, 0.4, 0, TAU);
+      fill(null, "#91ffe532", 0.8);
+      for (let i = 0; i < 54; i++) {
+        let a = (i * TAU) / 54;
+        let u = r * 1.18 * C(a),
+          v = r * S(a);
+        dot(
+          u * C(0.4) - v * S(0.4),
+          v * C(0.4) + u * S(0.4),
+          i % 9 ? 1 : 3,
+          "#aaffed66",
+        );
+      }
+    }
+    c.restore();
+  }
+  c.save();
+  c.translate(x + S(now * 0.56) * 17, y + C(now * 0.78) * 17);
   let z =
     Math.min(W * (phone ? 0.146 : 0.11), H * (phone ? 0.083 : 0.19)) / p.r;
   if (p !== specimen)
@@ -739,7 +843,11 @@ export function showcase(p = specimen) {
           }),
         ),
     );
-  if(p!==specimen){z*=inspect.zoom*1.22;c.rotate(inspect.angle)}else c.rotate(aim);c.scale(z, z);
+  if (p !== specimen) {
+    z *= inspect.zoom * 1.22;
+    c.rotate(inspect.angle);
+  } else c.rotate(aim);
+  c.scale(z, z);
   c.rotate(0.35 * S(now * 0.54) + (p === specimen ? -0.72 : now * 0.22));
   c.translate(-p.x, -p.y);
   if (p === specimen) {

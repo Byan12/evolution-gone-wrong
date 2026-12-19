@@ -274,7 +274,15 @@ export function draft(p, mutation = false) {
       f = pool.filter(ok);
     out.push(pick(f.length ? f : bag.filter(ok)));
   }
-  if(!mutation&&p.l===2&&!p.o.length&&!p.last.length&&!p.ban.length){out=[0,3,13]}else if (mutation) {
+  if (
+    !mutation &&
+    p.l === 2 &&
+    !p.o.length &&
+    !p.last.length &&
+    !p.ban.length
+  ) {
+    out = [0, 3, 13];
+  } else if (mutation) {
     if (count(p, 2) && bag.includes(24)) take([24]);
     while (out.length < 3) take(bag);
   } else {
@@ -286,13 +294,29 @@ export function draft(p, mutation = false) {
     });
     if (count(p, 3)) affinity.push(1, 22, 4);
     if (count(p, 11)) affinity.push(21, 10, 5);
-    let finish=recipes.slice(0,12).flatMap((r,i)=>missing(p,i).length===1?missing(p,i):[]).filter(k=>bag.includes(k))
- let up=p.o.filter(o=>!o.temp&&!o.path&&(o.lv<3||branches.includes(o.k))).map(o=>o.k)
- take(up.length&&(!nodes(p).length||p.o.length>=36)?up:p.age>85&&finish.length&&p.l%2===0?finish:
-      p.o.some((o) => attacks.includes(o.k))
-        ? affinity.concat(p.o.filter((o) => !o.path).map((v) => v.k))
-        : attacks,
+    let finish = recipes
+      .slice(0, 12)
+      .flatMap((r, i) => (missing(p, i).length === 1 ? missing(p, i) : []))
+      .filter((k) => bag.includes(k));
+    let up = p.o
+      .filter((o) => !o.temp && !o.path && (o.lv < 3 || branches.includes(o.k)))
+      .map((o) => o.k);
+    take(
+      up.length && (!nodes(p).length || p.o.length >= 36)
+        ? up
+        : p.age > 85 && finish.length && p.l % 2 === 0
+          ? finish
+          : p.o.some((o) => attacks.includes(o.k))
+            ? affinity.concat(p.o.filter((o) => !o.path).map((v) => v.k))
+            : attacks,
     );
+    if (p.o.length < 36 && nodes(p).length && p.last.length) {
+      let alternatives = bag.filter(
+        (k) => !out.includes(k) && count(p, k) < 3 && !p.last.includes(k),
+      );
+      if (count(p, out[0]) >= 3 && alternatives.length && Math.random() < 0.8)
+        out[0] = pick(alternatives);
+    }
     take(bag.filter((k) => !count(p, k)));
     take(
       p.hp < p.max * 0.42 && Math.random() < 0.75

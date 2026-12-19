@@ -1,4 +1,9 @@
-let master,ui,phase=0,moving=false,voices=0,ctx,
+let master,
+  ui,
+  phase = 0,
+  moving = false,
+  voices = 0,
+  ctx,
   fx,
   music,
   water,
@@ -12,25 +17,46 @@ export const opt = JSON.parse(localStorage.evoOpt || "null") || {
   shake: false,
   flash: false,
 };
-for(let [k,v] of Object.entries({master:.8,ui:.55,mute:false,quality:"auto",intensity:.85})) opt[k]??=v
-let prev="",last=0
-export function score(w,p){
- phase=!w?0:w.result?5:w.boss?4:w.t>250?3:w.t>85?2:1
- moving=!!p&&Math.hypot(p.vx,p.vy)>70
- let id=String(w?.key)+phase
- if(id!==prev){if(phase===4)sound("boss");prev=id}
- if(p&&p.hp>0&&p.hp<p.max*.25&&performance.now()-last>1400){sound("alarm");last=performance.now()}
+for (let [k, v] of Object.entries({
+  master: 0.8,
+  ui: 0.55,
+  mute: false,
+  quality: "auto",
+  intensity: 0.85,
+}))
+  opt[k] ??= v;
+let prev = "",
+  last = 0;
+export function score(w, p) {
+  phase = !w ? 0 : w.result ? 5 : w.boss ? 4 : w.t > 250 ? 3 : w.t > 85 ? 2 : 1;
+  moving = !!p && Math.hypot(p.vx, p.vy) > 70;
+  let id = String(w?.key) + phase;
+  if (id !== prev) {
+    if (phase === 4) sound("boss");
+    prev = id;
+  }
+  if (p && p.hp > 0 && p.hp < p.max * 0.25 && performance.now() - last > 1400) {
+    sound("alarm");
+    last = performance.now();
+  }
 }
 export function save() {
   localStorage.evoOpt = JSON.stringify(opt);
   if (ctx) {
-    master.gain.setTargetAtTime(opt.mute?0:opt.master,ctx.currentTime,.03);ui.gain.value=opt.ui;music.gain.value = opt.music;
+    master.gain.setTargetAtTime(
+      opt.mute ? 0 : opt.master,
+      ctx.currentTime,
+      0.03,
+    );
+    ui.gain.value = opt.ui;
+    music.gain.value = opt.music;
     water.gain.value = opt.water;
     fx.gain.value = opt.fx;
   }
 }
 function tone(hz, end, len, wave, gain, offset = 0, out = fx) {
-  if (!ctx||voices>=48)return;voices++;
+  if (!ctx || voices >= 48) return;
+  voices++;
   let a = ctx.currentTime + offset,
     g = ctx.createGain(),
     o;
@@ -54,10 +80,12 @@ function tone(hz, end, len, wave, gain, offset = 0, out = fx) {
   g.gain.setValueAtTime(0.0001, a);
   g.gain.exponentialRampToValueAtTime(gain, a + 0.017);
   g.gain.exponentialRampToValueAtTime(0.0001, a + len);
-  o.onended=()=>voices--;o.start(a);
+  o.onended = () => voices--;
+  o.start(a);
   o.stop(a + len);
 }
 export function unlock() {
+  if (typeof AudioContext === "undefined") return;
   if (ctx) {
     if (ctx.state === "suspended") ctx.resume();
     return;
@@ -66,28 +94,56 @@ export function unlock() {
   buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = buffer.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  master=ctx.createGain();master.connect(ctx.destination);const channel = () => {
+  master = ctx.createGain();
+  master.connect(ctx.destination);
+  const channel = () => {
     let g = ctx.createGain();
     g.connect(master);
     return g;
   };
-  ui=channel();music = channel();
+  ui = channel();
+  music = channel();
   fx = channel();
   water = channel();
   save();
   setInterval(() => {
     if (ctx.state !== "running") return;
-    let n=beat++,root=[146.83,130.81,110,98,73.42,146.83][phase],step=[4,4,3,2,1,8][phase]
- if(n%step===0){
- let f=root*2**([0,7,14,10,3,12,7,17,14,7,5,12,3,10,7,2][Math.floor(n/step)%16]/12)
- tone(f,f*.997,3.1,"sine",.16,0,music);tone(f*2,f*2.003,2,"triangle",.047,.12,music)
- if(phase>=2&&phase<5)tone(root*1.7,root*.49,.36,"sine",.29,0,music)}
- if(n%8===0){tone(root/2,root*.495,5,"sine",.28,0,music);tone(130,380,4,"water",.4,0,water)}
- if(moving)tone(310,105,.64,"water",.26,0,water)
- },340)
+    let n = beat++,
+      root = [146.83, 130.81, 110, 98, 73.42, 146.83][phase],
+      step = [4, 4, 3, 2, 1, 8][phase];
+    if (n % step === 0) {
+      let f =
+        root *
+        2 **
+          ([0, 7, 14, 10, 3, 12, 7, 17, 14, 7, 5, 12, 3, 10, 7, 2][
+            Math.floor(n / step) % 16
+          ] /
+            12);
+      tone(f, f * 0.997, 3.1, "sine", 0.16, 0, music);
+      tone(f * 2, f * 2.003, 2, "triangle", 0.047, 0.12, music);
+      if (phase >= 2 && phase < 5)
+        tone(root * 1.7, root * 0.49, 0.36, "sine", 0.29, 0, music);
+    }
+    if (n % 8 === 0) {
+      tone(root / 2, root * 0.495, 5, "sine", 0.28, 0, music);
+      tone(130, 380, 4, "water", 0.4, 0, water);
+    }
+    if (moving) tone(310, 105, 0.64, "water", 0.26, 0, water);
+  }, 340);
 }
 const table = {
- click:[510,820,.11],alarm:[105,69,.4],cut:[2350,177,.24],jet:[740,120,.3],join:[390,780,.48],down:[246,87,.67],rescue:[230,920,.85],armor:[980,331,.23],rare:[332,1328,.89],hidden:[196,1568,1.45],event:[88,660,.75],devour:[180,510,.34],
+  click: [510, 820, 0.11],
+  alarm: [105, 69, 0.4],
+  cut: [2350, 177, 0.24],
+  jet: [740, 120, 0.3],
+  join: [390, 780, 0.48],
+  down: [246, 87, 0.67],
+  rescue: [230, 920, 0.85],
+  armor: [980, 331, 0.23],
+  rare: [332, 1328, 0.89],
+  hidden: [196, 1568, 1.45],
+  event: [88, 660, 0.75],
+  devour: [180, 510, 0.34],
   eat: [315, 810, 0.16],
   hurt: [140, 41, 0.35],
   dash: [1200, 85, 0.59],
@@ -118,10 +174,31 @@ export function sound(k) {
     a *= 1 + streak[k] * 0.12;
     b *= 1 + streak[k] * 0.12;
   }
-  let detune=.96+Math.random()*.08;a*=detune;b*=detune
- if(k==="click"){tone(a,b,d,"sine",.15,0,ui);return}
- if(k==="win"||k==="loss") (k==="win"?[0,4,7,12,16,19]:[0,-2,-5,-9,-12]).forEach((n,i)=>{let f=262*2**(n/12);tone(f,f*.999,1.8,"triangle",.28,i*.22,music)})
- tone(a,b,d, k === "arc" ? "sawtooth" : ["bite","armor","cut"].includes(k)?"triangle":"sine", .13+Math.random()*.055);
+  let detune = 0.96 + Math.random() * 0.08;
+  a *= detune;
+  b *= detune;
+  if (k === "click") {
+    tone(a, b, d, "sine", 0.15, 0, ui);
+    return;
+  }
+  if (k === "win" || k === "loss")
+    (k === "win" ? [0, 4, 7, 12, 16, 19] : [0, -2, -5, -9, -12]).forEach(
+      (n, i) => {
+        let f = 262 * 2 ** (n / 12);
+        tone(f, f * 0.999, 1.8, "triangle", 0.28, i * 0.22, music);
+      },
+    );
+  tone(
+    a,
+    b,
+    d,
+    k === "arc"
+      ? "sawtooth"
+      : ["bite", "armor", "cut"].includes(k)
+        ? "triangle"
+        : "sine",
+    0.13 + Math.random() * 0.055,
+  );
   tone(a * 3, b * 1.6, d * 0.92, "water", k === "dash" ? 0.84 : 0.31);
   if (d > 0.42)
     for (let i = 1; i < 4; i++)

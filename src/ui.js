@@ -22,7 +22,7 @@ import {
   bind,
   list,
 } from "./editor.js";
-import { missing,recipes, mass, genes, need } from "./genes.js";
+import { missing, recipes, mass, genes, need } from "./genes.js";
 import { members, room, connected } from "./online.js";
 import { opt } from "./audio.js";
 const esc = (x) =>
@@ -40,14 +40,15 @@ export function menu() {
     t("Start as a cell. End as a mistake.|始于细胞，终于一场进化事故。") +
     '</p><div class="row">' +
     btn("quick", "Quick Play|快速匹配", "main") +
-    btn("solo", "Solo Survival|单人生存","single") +
+    btn("solo", "Solo Survival|单人生存", "single") +
     btn("createRoom", "Create Room|创建房间") +
     btn("online", "Join Room|加入房间") +
     btn("leader", "Leaderboard|排行榜") +
     btn("codex", "Evolution Codex|进化图鉴") +
     '</div></div><div class="top">' +
     btn("nick", "Nickname|昵称") +
-    btn("settings", "Settings|设置") + btn("full","⛶") +
+    btn("settings", "Settings|设置") +
+    btn("full", "⛶") +
     language() +
     '</div><div class="footer">' +
     t(
@@ -57,21 +58,51 @@ export function menu() {
   );
 }
 export const lobby = social.lobby;
-let guide=JSON.parse(localStorage.evoGuide||"{}")
-export function tutorial(reset){guide=reset?{}:{skip:true};localStorage.evoGuide=JSON.stringify(guide)}
-function coach(w,p){
- if(guide.skip)return ""
- function done(key){if(!guide[key]){guide[key]=true;localStorage.evoGuide=JSON.stringify(guide)}}
- if(Math.hypot(p.vx,p.vy)>40)done("move")
- if(!guide.move)return t(navigator.maxTouchPoints?"Drag left thumb to swim|左手拖动摇杆游动":"WASD · Swim|WASD · 游动")
- if(p.eaten>=4&&p.age>3||p.l>1)done("feed")
- if(!guide.feed)return t("Eat to grow.|吞噬营养，不断成长。")
- if(p.o.length&&p.kills)done("hunt")
- if(!guide.hunt&&p.o.length)return t("Approach prey to attack|靠近猎物，器官自动攻击")
- if(p.cd>0)done("dash")
- if(!guide.dash&&w.en.some(e=>e.k===3||e.wind>0))return t(navigator.maxTouchPoints?"Tap Dash to dodge|点击冲刺躲避":"Space · Dash to dodge|空格冲刺躲避")
- if(!guide.combo){let i=recipes.slice(0,12).findIndex((_,j)=>missing(p,j).length===1);if(i>=0){guide.since??=performance.now();if(performance.now()-guide.since>4200)done("combo");return list(p,i)}}
- return ""
+let since = 0,
+  guide = JSON.parse(localStorage.evoGuide || "{}");
+export function tutorial(reset) {
+  since = 0;
+  guide = reset ? {} : { skip: true };
+  localStorage.evoGuide = JSON.stringify(guide);
+}
+function coach(w, p) {
+  if (guide.skip) return "";
+  function done(key) {
+    if (!guide[key]) {
+      guide[key] = true;
+      localStorage.evoGuide = JSON.stringify(guide);
+    }
+  }
+  if (Math.hypot(p.vx, p.vy) > 40) done("move");
+  if (!guide.move)
+    return t(
+      navigator.maxTouchPoints
+        ? "Drag left thumb to swim|左手拖动摇杆游动"
+        : "WASD · Swim|WASD · 游动",
+    );
+  if ((p.eaten >= 4 && p.age > 3) || p.l > 1) done("feed");
+  if (!guide.feed) return t("Eat to grow.|吞噬营养，不断成长。");
+  if (p.o.length && p.kills) done("hunt");
+  if (!guide.hunt && p.o.length)
+    return t("Approach prey to attack|靠近猎物，器官自动攻击");
+  if (p.cd > 0) done("dash");
+  if (!guide.dash && w.en.some((e) => e.k === 3 || e.wind > 0))
+    return t(
+      navigator.maxTouchPoints
+        ? "Tap Dash to dodge|点击冲刺躲避"
+        : "Space · Dash to dodge|空格冲刺躲避",
+    );
+  if (!guide.combo) {
+    let i = recipes
+      .slice(0, 12)
+      .findIndex((_, j) => missing(p, j).length === 1);
+    if (i >= 0) {
+      since ||= performance.now();
+      if (performance.now() - since > 4200) done("combo");
+      return list(p, i);
+    }
+  }
+  return "";
 }
 export function hud() {
   return (
@@ -82,7 +113,8 @@ export function hud() {
     btn("q", "Q") +
     btn("dash", "Space") +
     "</div>" +
-    (!guide.skip?btn("skipGuide","Skip|跳过引导"):"") + (room ? social.hud() : "") +
+    (!guide.skip ? btn("skipGuide", "Skip|跳过引导") : "") +
+    (room ? social.hud() : "") +
     (__DEV__ && !room ? btn("lab", "F2 LAB") : "")
   );
 }
@@ -148,7 +180,9 @@ export function result(w, p) {
     ) +
     '</p><div class="row">' +
     (!room || room.isHost ? btn("again", "Play Again|再次游玩", "main") : "") +
-    btn("turn","↻") + btn("zoom","＋ / −") + btn("details", "Anatomy|身体细节") +
+    btn("turn", "↻") +
+    btn("zoom", "＋ / −") +
+    btn("details", "Anatomy|身体细节") +
     btn("export", "Save PNG|保存图片") +
     btn("home", "Menu|菜单") +
     '<small id="score"></small>' +
@@ -194,7 +228,7 @@ export function update(w, p) {
   $("#xp").style.width = Math.min(100, (p.xp / need(p)) * 100) + "%";
   let boss = w.en.find((e) => e.k === 5);
   $(".clock").innerHTML =
-    timer(w.boss?w.t:Math.ceil(360-w.t)) +
+    timer(w.boss ? w.t : Math.ceil(360 - w.t)) +
     "<small>" +
     (w.event >= 0
       ? t(events[w.event]) + " " + Math.ceil(w.until - w.t) + "s"
@@ -227,27 +261,33 @@ export function update(w, p) {
     : p.hp <= 0
       ? t("Spectating|观战中")
       : boss && boss.wind > 0
-            ? t(
-                [
-                  "Dodge sideways!|侧向躲避！",
-                  "Escape the ring!|离开红圈！",
-                  "Incoming swarm!|虫群来袭！",
-                  "Tentacles!|躲开触手！",
-                  "Mutation!|畸变攻击！",
-                ][boss.action],
-              )
-            : "";
-  if(boss&&!$(".hint").textContent)$(".hint").textContent=w.en.some(e=>e.node)?t("Destroy the three nodes|击破三个护盾节点"):boss.stage===3?t("Core exposed · Strike now|核心暴露 · 全力攻击"):t("Strike the golden spot from behind|绕后攻击金色弱点")
- if(!$(".hint").textContent&&!boss)$(".hint").textContent=coach(w,p)
- if($("#skipGuide"))$("#skipGuide").hidden=guide.skip||!$(".hint").textContent||!!boss
- for (let id of ["dash", "q"]) {
+        ? t(
+            [
+              "Dodge sideways!|侧向躲避！",
+              "Escape the ring!|离开红圈！",
+              "Incoming swarm!|虫群来袭！",
+              "Tentacles!|躲开触手！",
+              "Mutation!|畸变攻击！",
+            ][boss.action],
+          )
+        : "";
+  if (boss && !$(".hint").textContent)
+    $(".hint").textContent = w.en.some((e) => e.node)
+      ? t("Destroy the three nodes|击破三个护盾节点")
+      : boss.stage === 3
+        ? t("Core exposed · Strike now|核心暴露 · 全力攻击")
+        : t("Strike the golden spot from behind|绕后攻击金色弱点");
+  if (!$(".hint").textContent && !boss) $(".hint").textContent = coach(w, p);
+  if ($("#skipGuide"))
+    $("#skipGuide").hidden = guide.skip || !$(".hint").textContent || !!boss;
+  for (let id of ["dash", "q"]) {
     let el = $("#" + id),
       cd = id === "dash" ? p.cd : p.q;
     el.hidden = id === "q" && !p.o.length;
     el.innerHTML =
       (cd > 0 ? cd.toFixed(1) : t(id === "dash" ? "Dash|冲刺" : "Burst|爆发")) +
       "<small>" +
-      (navigator.maxTouchPoints?"":id === "q" ? "Q" : "SPACE") +
+      (navigator.maxTouchPoints ? "" : id === "q" ? "Q" : "SPACE") +
       "</small>";
   }
 }
@@ -260,10 +300,50 @@ export function dialogBody(id, p) {
       "<h2>" +
       t("Settings|设置") +
       "</h2>" +
-Object.entries({master:"Master|总音量",music:"Music|音乐",water:"Ambience|环境音",fx:"Combat|战斗音效",ui:"Interface|界面音效",mute:"Mute|静音",intensity:"Visual effects|特效强度",numbers:"Damage numbers|伤害数字",shake:"Reduce shake|减少震动",flash:"Reduce flashes|减少闪烁"}).map(([k,label])=>'<label>'+t(label)+'<input id="'+k+'" '+(typeof opt[k]==="number"?'type="range" min="0" max="1" step=".01" value="'+opt[k]+'"':'type="checkbox" '+(opt[k]?'checked':''))+'></label>').join("")+
- '<label>'+t("Graphics|画质")+'<select id="quality">'+['auto','low','medium','high'].map((k,i)=>'<option value="'+k+'" '+(opt.quality===k?'selected':'')+'>'+t(['Auto|自动','Low|低','Medium|中','High|高'][i])+'</option>').join("")+'</select></label>'+
+      Object.entries({
+        master: "Master|总音量",
+        music: "Music|音乐",
+        water: "Ambience|环境音",
+        fx: "Combat|战斗音效",
+        ui: "Interface|界面音效",
+        mute: "Mute|静音",
+        intensity: "Visual effects|特效强度",
+        numbers: "Damage numbers|伤害数字",
+        shake: "Reduce shake|减少震动",
+        flash: "Reduce flashes|减少闪烁",
+      })
+        .map(
+          ([k, label]) =>
+            "<label>" +
+            t(label) +
+            '<input id="' +
+            k +
+            '" ' +
+            (typeof opt[k] === "number"
+              ? 'type="range" min="0" max="1" step=".01" value="' + opt[k] + '"'
+              : 'type="checkbox" ' + (opt[k] ? "checked" : "")) +
+            "></label>",
+        )
+        .join("") +
+      "<label>" +
+      t("Graphics|画质") +
+      '<select id="quality">' +
+      ["auto", "low", "medium", "high"]
+        .map(
+          (k, i) =>
+            '<option value="' +
+            k +
+            '" ' +
+            (opt.quality === k ? "selected" : "") +
+            ">" +
+            t(["Auto|自动", "Low|低", "Medium|中", "High|高"][i]) +
+            "</option>",
+        )
+        .join("") +
+      "</select></label>" +
       language() +
-      btn("tutorial","Restart tips|重新开启引导")+btn("recipes", "Recipes|组合配方") +
+      btn("tutorial", "Restart tips|重新开启引导") +
+      btn("recipes", "Recipes|组合配方") +
       (p ? btn("home", "Quit|退出") : "");
   } else if (id === "online")
     html =
