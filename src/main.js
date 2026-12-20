@@ -588,6 +588,7 @@ function track(w, p) {
     victoryAt = performance.now();
     sound(w.result);
     net.finishScore(p, w).catch(() => {});
+    net.progress(true).catch(() => {});
     if (!room) {
       const best = JSON.parse(localStorage.evoBest || "[0,0,0]");
       localStorage.evoBest = JSON.stringify(
@@ -645,6 +646,7 @@ function render(w, p) {
   }
   key = k;
   screen = next;
+  net.showSocial(next === "menu", zh);
   if (next === "choose" || next === "edit")
     ui.overlay(p, install, () => toast("Aim for a socket|请指向膜上的挂点"));
   else $("#ui").innerHTML = next === "play" ? ui.hud() : ui[next](w, p);
@@ -745,16 +747,7 @@ function frame(ms) {
     if (room && !room.isHost) {
       const view = { ...w, p: {} };
       for (let a of Object.values(w.p)) {
-        let f =
-          1 -
-          Math.exp(
-            -dt *
-              (Math.hypot((a.rx ?? a.x) - a.x, (a.ry ?? a.y) - a.y) > 80
-                ? 29
-                : 16),
-          );
-        a.rx = (a.rx ?? a.x) * (1 - f) + a.x * f;
-        a.ry = (a.ry ?? a.y) * (1 - f) + a.y * f;
+        const f = net.smooth(w.key, a, dt);
         a.ra = (a.ra ?? a.a) + delta(a.a - (a.ra ?? a.a)) * f;
         let lead = Math.min(
           0.15,
@@ -829,4 +822,7 @@ requestAnimationFrame(frame);
 const code = new URLSearchParams(location.search).get("room");
 if (code) connect({ code });
 // Guest initialization is independent of rendering and never gates solo play.
-if (!code && navigator.onLine) net.guest().catch(() => {});
+if (navigator.onLine) {
+  if (!code) net.guest().catch(() => {});
+  net.progress().catch(() => {});
+}

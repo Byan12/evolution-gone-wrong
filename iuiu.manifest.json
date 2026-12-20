@@ -3,7 +3,7 @@
   "name": "Evolution Gone Wrong",
   "shortName": "Evolution",
   "tagline": "Start as a cell. End as a mistake.",
-  "description": "Hunt in a shared ocean, trade genes, revive allies and challenge The First One in a six-minute evolutionary survival game.",
+  "description": "从一枚细胞开始，捕猎、安装器官，与最多五名队友交换基因、救援彼此，挑战海底的原初生命。 Hunt, evolve and survive in a shared ocean for 1–6 players.",
   "controls": "WASD / arrows or touch to swim, Space to dash, Q to burst, R to rotate, Tab for signals.",
   "genre": "arcade",
   "tags": [
@@ -20,12 +20,22 @@
   "themeColor": "#0a0a0a",
   "splashBgColor": "#070910",
   "assets": {
-    "icon": "./public/icon.svg"
+    "icon": "./icon.png",
+    "localizedScreenshots": {
+      "zh": {
+        "landscape": "./shots/zh-landscape.jpg",
+        "portrait": "./shots/zh-portrait.jpg"
+      },
+      "en": {
+        "landscape": "./shots/en-landscape.jpg",
+        "portrait": "./shots/en-portrait.jpg"
+      }
+    }
   },
   "build": {
     "dir": "./dist",
     "entryFile": "index.html",
-    "uiMode": "custom",
+    "uiMode": "overlay",
     "autoInjectSdk": true
   },
   "distribute": {

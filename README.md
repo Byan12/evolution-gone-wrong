@@ -4,7 +4,7 @@
 
 Node 24、pnpm 11。运行 pnpm install --frozen-lockfile 和 pnpm dev。修改代码后运行 node build.js dev。生产预览运行 pnpm run build 和 pnpm preview，或用下载包里的 dist 直接运行 node serve.js prod。pnpm test 运行规则测试。联机脚本会使用真实 iuiu 游客和临时房间。
 
-方向键、WASD 或触屏摇杆移动，空格冲刺，Q 爆发，Tab 协作信号。点击卡片，使用推荐安装或点击合法挂点。拖动预览可以改位置，R 或旋转按钮调整朝向。开发版 F2 提供测试工具。线上版本未发布。
+方向键、WASD 或触屏摇杆移动，空格冲刺，Q 爆发，Tab 协作信号。点击卡片，使用推荐安装或点击合法挂点。拖动预览可以改位置，R 或旋转按钮调整朝向。开发版 F2 提供测试工具。[线上试玩](https://11i.xyz/byan12/evolution-gone-wrong-2hme) · iuiu 项目 proj_a0f2c43bcdfb0b02，托管版本 v2。语音和聊天关闭，CLI 全量校验会在语音步骤收到 403。已单独验证云存档和沙箱好友推送。外部分发未绑定渠道。
 
 <details><summary>旧版本文档</summary>
 

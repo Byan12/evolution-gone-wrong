@@ -1,4 +1,5 @@
-import { createGameClient } from "@iuiu-game/sdk";
+import { mountGameOverlay } from "@iuiu-game/ui";
+import { createGameClient, createInterpolator } from "@iuiu-game/sdk";
 import cfg from "../iuiu.config.json";
 import { world } from "./world.js";
 import { choose, draft, auto, pick } from "./genes.js";
@@ -59,7 +60,12 @@ export function startScore(multi) {
   )
     return;
   let board = multi ? "coop" : "global";
-  run = { board, token: sdk.leaderboards.startRun(board).catch(() => null) };
+  run = {
+    board,
+    token: guest()
+      .then(() => sdk.leaderboards.startRun(board))
+      .catch(() => null),
+  };
 }
 export async function finishScore(p, w) {
   if (__DEV__) return;
@@ -98,6 +104,8 @@ export function quit() {
   let r = room;
   resumeSince = 0;
   room = null;
+  overlay?.setRoom(null);
+  motion.clear();
   r?.leave();
   me = "self";
   round = null;
@@ -226,7 +234,103 @@ function valid(r, quick) {
     return "busy";
   if (s.phase === "play" && r.isHost) return "expired";
 }
-let signingIn;
+let signingIn,
+  overlay,
+  menuVisible = true,
+  locale,
+  hostedReady;
+async function identity(displayName) {
+  if (!hostedReady && window.iuiu?.getSession) {
+    try {
+      const session = await Promise.race([
+        window.iuiu.getSession(),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
+      if (session?.token && session.player) sdk.auth.hydrateSession(session);
+    } catch {}
+  }
+  hostedReady = true;
+  const session = await sdk.auth.ensureSession({ displayName });
+  if (!overlay) {
+    try {
+      overlay = mountGameOverlay(sdk, {
+        position: "bottom-right",
+        tabs: ["profile", "friends", "leaderboard"],
+        leaderboardBoard: "global",
+        locale,
+        visible: menuVisible,
+        themeTokens: { accent: "#82ffe1" },
+      });
+      if (room) overlay.setRoom(room);
+    } catch {}
+  }
+  return session;
+}
+export function showSocial(menu, zh) {
+  // Use one SDK HUD tied to this game's lobby, outside the combat controls.
+  window.iuiu?.setOverlayVisible?.(false);
+  menuVisible = menu;
+  locale = zh ? "zh-CN" : "en";
+  if (overlay) {
+    overlay.setLocale(locale);
+    overlay.setVisible(menu);
+    if (!menu) overlay.close();
+  }
+}
+const motion = new Map();
+let motionKey;
+export function smooth(key, a, dt) {
+  if (motionKey !== key) {
+    motion.clear();
+    motionKey = key;
+  }
+  let interp = motion.get(a.id);
+  if (!interp) {
+    interp = createInterpolator(
+      { x: a.x, y: a.y },
+      { smoothSpeed: 16, snapDistance: 420 },
+    );
+    motion.set(a.id, interp);
+  }
+  const prev = interp.getCurrent();
+  const step = dt * (Math.hypot(prev.x - a.x, prev.y - a.y) > 80 ? 29 / 16 : 1);
+  interp.push({ x: a.x, y: a.y });
+  const { x, y } = interp.sample(step);
+  a.rx = x;
+  a.ry = y;
+  return 1 - Math.exp(-16 * step);
+}
+export async function progress(save = false) {
+  if (__DEV__ || !navigator.onLine) return;
+  await guest();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const slot = await sdk.storage.get("evolution");
+    const data = slot.data || {};
+    const best = JSON.parse(localStorage.evoBest || "[0,0,0]").map((v, i) =>
+      Math.max(v, Number(data.best?.[i]) || 0),
+    );
+    localStorage.evoBest = JSON.stringify(best);
+    const genome = [
+      ...new Set([
+        ...JSON.parse(localStorage.evoGenome || "[]"),
+        ...(Array.isArray(data.genome) ? data.genome : []),
+      ]),
+    ];
+    localStorage.evoGenome = JSON.stringify(genome);
+    if (!save) return;
+    try {
+      await sdk.storage.set(
+        "evolution",
+        { best, genome },
+        { expectedVersion: slot.version || 0 },
+      );
+      return;
+    } catch (e) {
+      if (attempt) throw e;
+    }
+  }
+}
+
 export async function guest() {
   if (signingIn) return signingIn;
   if (!sdk) throw Error("offline");
@@ -235,11 +339,9 @@ export async function guest() {
     pick(["Wobbly", "Turbo", "Tiny", "Cosmic", "Spicy", "Jolly"]) +
       pick(["Krill", "Squid", "Puff", "Blob", "Manta", "Polyp"]) +
       Math.floor(Math.random() * 100);
-  return (signingIn = sdk.auth
-    .ensureSession({ displayName: nick })
-    .finally(() => {
-      signingIn = null;
-    }));
+  return (signingIn = identity(nick).finally(() => {
+    signingIn = null;
+  }));
 }
 export async function publicRooms() {
   await guest();
@@ -402,6 +504,7 @@ async function converge(r, signal, fail) {
 }
 function attach(r, options, fail) {
   room = r;
+  overlay?.setRoom(r);
   me = r.myPlayerId;
   onError = fail;
   settings = { ...r.state };
